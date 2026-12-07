@@ -2403,13 +2403,14 @@ const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0
 function giftList(g){const o=[];for(const [k,ic,n] of GIFTK)if(g[k]>0)o.push(ic+' '+fmt(g[k])+' '+n);
  if(g.ess)for(const r in g.ess)if(g.ess[r]>0&&RAR[r])o.push('✨ '+g.ess[r]+' essence'+(g.ess[r]>1?'s':'')+' '+RAR[r].n);
  if(g.items)for(const gr in g.items)if(g.items[gr]>0&&IG[gr])o.push('⚔️ '+g.items[gr]+' équipement'+(g.items[gr]>1?'s':'')+' '+IG[gr].n+' '+'★'.repeat(IG[gr].st));
- if(g.skin&&SKD[g.skin])o.push('👗 Tenue « '+SKD[g.skin].n+' »');return o}
+ if(g.skin&&SKD[g.skin])o.push('👗 Tenue « '+SKD[g.skin].n+' »');if(g.hero&&RAR[g.hero])o.push('👑 '+(g.heroN||1)+' héros '+RAR[g.hero].n+' aléatoire');return o}
 // remise des cadeaux (les données viennent de la base partagée : tout est vérifié et borné)
 function grantGift(g){const n=(v,mx)=>Math.max(0,Math.min(mx,Math.floor(+v||0)));const got=[];
  for(const [k,ic,nm,mx] of GIFTK){const v=n(g[k],mx);if(v){S[k]=(S[k]||0)+v;got.push('+'+fmt(v)+' '+ic+' '+nm)}}
  if(g.ess&&typeof g.ess==='object'){S.ess=S.ess||{};for(const r in g.ess){if(!RAR[r])continue;const v=n(g.ess[r],200);if(v){S.ess[r]=(S.ess[r]||0)+v;got.push('+'+v+' ✨ essence '+RAR[r].n)}}}
  if(g.items&&typeof g.items==='object'){for(const gr in g.items){const G=+gr;if(!(G>=0&&G<=4))continue;const v=n(g.items[gr],20);for(let i=0;i<v;i++){const it=makeItem(Math.max(3,S.cleared),true,Math.min(4,Math.floor(S.cleared/STAGES)),G);S.items.push(it);got.push('⚔️ '+it.name)}}}
  if(g.skin&&SKD[g.skin]){if(!S.skins.includes(g.skin)){S.skins.push(g.skin);got.push('👗 '+SKD[g.skin].n)}else{S.cr+=20;got.push('+20 💎 (tenue déjà possédée)')}}
+ if(g.hero&&RAR[g.hero]){const nh=n(g.heroN||1,5)||1;for(let i=0;i<nh;i++){const all=HEROES.filter(h=>h.rar===g.hero);if(!all.length)break;const fresh=all.filter(h=>!S.heroes.some(x=>x.id===h.id));const d=pick(fresh.length?fresh:all);const dup=S.heroes.some(x=>x.id===d.id);if(dup)S.soul[d.id]=(S.soul[d.id]||0)+1;else addHero(d.id);(window._gh=window._gh||[]).push({d,dup});got.push('👑 '+RAR[g.hero].n+' : '+d.n+(dup?' (+1 cristal d\'âme)':''))}}
  return got}
 async function redeemCode(raw){const code=cleanCode(raw);if(!code){toast('Entre un code');return}
  S.codes=S.codes||[];if(S.codes.includes(code)){toast('🎁 Code déjà utilisé sur ce compte');return}
@@ -2417,9 +2418,9 @@ async function redeemCode(raw){const code=cleanCode(raw);if(!code){toast('Entre 
  let snap;try{snap=await db.doc('codes/'+code).get()}catch(e){toast('Impossible de vérifier le code pour le moment');return}
  if(!snap.exists){toast('❌ Code inconnu');return}const c=snap.data()||{};
  if(c.off){toast('❌ Ce code a été désactivé');return}if(c.exp&&Date.now()>c.exp){toast('⌛ Ce code a expiré');return}
- const got=grantGift(c.gifts||{});if(!got.length){toast('Ce code ne contient aucun cadeau');return}
+ window._gh=[];const got=grantGift(c.gifts||{});if(!got.length){toast('Ce code ne contient aucun cadeau');return}
  S.codes.push(code);save();render();window.SFX&&SFX.chest&&SFX.chest();
- modal(`<div style="text-align:center"><div style="font-size:54px">🎁</div><h2 style="font-size:26px;color:var(--gold)">Cadeau reçu !</h2>${c.msg?`<p class="cdmsg"></p>`:''}<p style="font-weight:900;line-height:1.8">${got.map(esc).join('<br>')}</p><button class="btn" style="width:100%" onclick="closeM()">Merci !</button></div>`,'center');
+ modal(`<div style="text-align:center"><div style="font-size:54px">🎁</div><h2 style="font-size:26px;color:var(--gold)">Cadeau reçu !</h2>${c.msg?`<p class="cdmsg"></p>`:''}<p style="font-weight:900;line-height:1.8">${got.map(esc).join('<br>')}</p><button class="btn" style="width:100%" onclick="closeM();if(window._gh&&_gh.length)showSummon2(_gh)">Merci !</button></div>`,'center');
  if(c.msg){const p=document.querySelector('#modal .cdmsg');if(p)p.textContent='« '+String(c.msg).slice(0,200)+' »'}}
 function codeBox(){return `<div class="cdbox"><b>🎁 Code cadeau</b><div class="row" style="gap:6px"><input id="cdin" maxlength="24" placeholder="EX. ETHER-NOEL" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn mini" onclick="redeemCode(document.getElementById('cdin').value)">Valider</button></div></div>`}
 // ---- administration ----
