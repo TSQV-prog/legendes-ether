@@ -9,8 +9,8 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=4';
-import {BIOMES,makeProp,v3} from './biomes.js?v=4';
+import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
+import {BIOMES,makeProp,v3} from './biomes.js?v=5';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -146,12 +146,13 @@ export async function startExpedition3D(cfg){
  const A={};
  const pGrass=loadTex('tex/grass.jpg'),pDirt=loadTex('tex/dirt.jpg');
  const ENV=['treeA','treeB','rocks','bush','mush','log','arch','chest'];const pEnv=ENV.map(n=>loadG('env/'+n+'.json'));
+ const QN=BIO.qn?[...new Set([...(BIO.qn.trees||[]),...(BIO.qn.bush||[]),...(BIO.qn.fl||[])].map(t=>t[0]))]:[];const pQN=QN.map(n=>loadG('env/qn/'+n+'.json'));
  const pMon={};for(const m of needMon)pMon[m]=loadG(MON3D[m].file);
  const pHero=heroesCfg.map(h=>{const d=HERO3D[h.id];if(!d)return Promise.resolve(null);
   const pc=loadG(d.glb||d.char);const pa=d.glb?Promise.resolve(null):d.pack?getJ(d.pack):Promise.all(Object.values(d.gltfClips).map(n=>loadG('hero/baldo_m_'+n+'.json')));return Promise.all([pc,pa])});
  const pArt=heroesCfg.map(h=>HERO3D[h.id]?Promise.resolve(null):job(new Promise(ok=>texL.load(h.art,t=>{t.colorSpace=THREE.SRGBColorSpace;ok(t)},undefined,()=>ok(null)))));
  let grassT,dirtT,envG,monG={},heroG,artT;
- try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt)}
+ try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt);const qnG=await Promise.all(pQN);QN.forEach((n,i)=>A['qn_'+n]=qnG[i])}
  catch(e){console.error(e);$('.x3-lm').textContent='Impossible de charger la 3D.';throw e}
  ENV.forEach((n,i)=>A[n]=envG[i]);
 
@@ -250,6 +251,11 @@ export async function startExpedition3D(cfg){
   m.customProgramCacheKey=()=>'cutleaf';return m}
  function scatter(name,list,shadow=true,opt){if(!list.length)return;let {geo,mat,h}=prep(A[name]);if(opt&&opt.pal){mat=leafy(mat,opt);geo=geo.clone();const a=new Float32Array(list.length*3),c=new THREE.Color();list.forEach((p,i)=>{c.set(opt.pal[Math.floor(rng()*opt.pal.length)]);c.offsetHSL((rng()-.5)*.04,0,(rng()-.5)*.08);a.set([c.r,c.g,c.b],i*3)});geo.setAttribute('aLeaf',new THREE.InstancedBufferAttribute(a,3))}const im=new THREE.InstancedMesh(geo,mat,list.length);im.castShadow=shadow;im.receiveShadow=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion();
   list.forEach((p,i)=>{const s=p.h/h;Q.setFromEuler(new THREE.Euler(p.tx||0,p.ry,p.tz||0));M.compose(V(p.x,H(p.x,p.z)-(p.sink||.05)*p.h,p.z),Q,V(s*(p.sx||1),s*(p.sy||1),s*(p.sz||p.sx||1)));im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im);return im}
+ // modèles du pack « Ultimate Stylized Nature » (Quaternius, CC0) : un maillage, plusieurs matériaux (écorce / feuillage)
+ const qnPrep={};function scatterQ(name,list,shadow=true){if(!list.length||!A['qn_'+name])return;let P=qnPrep[name];if(!P){const parts=[];const sc=A['qn_'+name].scene;sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isMesh){const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);const m=o.material;m.metalness=0;m.roughness=.9;if(m.map)m.map.anisotropy=4;if(m.alphaTest>0)m.side=THREE.DoubleSide;cutaway(m);parts.push({g,m})}});let h=0;parts.forEach(q=>{q.g.computeBoundingBox();h=Math.max(h,q.g.boundingBox.max.y)});P=qnPrep[name]={parts,h}}
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion();const mats=list.map(p=>{const s=p.h/P.h;Q.setFromEuler(new THREE.Euler(0,p.ry,0));return new THREE.Matrix4().compose(V(p.x,H(p.x,p.z)-(p.sink||.04)*p.h,p.z),Q.clone(),V(s,s,s))});
+  for(const q of P.parts){const im=new THREE.InstancedMesh(q.g,q.m,list.length);im.castShadow=shadow;im.receiveShadow=true;mats.forEach((m,i)=>im.setMatrixAt(i,m));im.instanceMatrix.needsUpdate=true;scene.add(im)}}
+ const qnSplit=(list,types)=>{const out=types.map(()=>[]);const tot=types.reduce((a,t)=>a+(t[1]||1),0);list.forEach(p=>{let x=rng()*tot,k=0;for(;k<types.length-1;k++){x-=types[k][1]||1;if(x<0)break}out[k].push(Object.assign({},p,{h:p.h*(types[k][2]||1)}))});types.forEach((t,k)=>scatterQ(t[0],out[k]))};
  const okSpot=(x,z,minD)=>{const d=Math.abs(x-px(z));if(d<minD)return false;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+1.2)return false;if(clearing(x,z)>.15&&minD<9)return false;return true};
  const trees=[],trees2=[],bushes=[],rocks=[],mush=[],logs=[];
  for(let z=-24;z<LEN+30;z+=1.9){for(const side of [-1,1]){for(let k=0;k<Math.round(3*BIO.trees.n);k++){const d=rnd(8,14)+(BIO.treeOff||0)+k*(BIO.trees.n>1?4:6),x=px(z)+side*d+rnd(-1,1);if(!okSpot(x,z,7))continue;const big=d>16;(rng()<.55?trees:trees2).push({x,z:z+rnd(-1,1),ry:rng()*6.3,h:(big?rnd(10,14):rnd(7,10.5))*(BIO.trees.hs||1)})}}}
@@ -264,7 +270,7 @@ export async function startExpedition3D(cfg){
  // couronne d'arbres autour de l'arène
  for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=ARENA.r+rnd(3,6);const x=px(ARENA.z)+Math.cos(a)*r,z=ARENA.z+Math.sin(a)*r;if(Math.abs(x-px(z))>4){if(BIO.trees.n>0)trees.push({x,z,ry:a,h:rnd(11,15)*(BIO.trees.hs||1)});else rocks.push({x,z,ry:a,h:rnd(2,4.5),sink:.2})}}
  const tint=(im,c)=>{if(im&&c!=null)im.material.color.set(c)};
-   if(BIO.trees.proc){
+   if(BIO.qn&&BIO.qn.trees){qnSplit(trees.concat(trees2),BIO.qn.trees)}else if(BIO.trees.proc){
     // arbres « peints » façon Genshin : tronc clair et fin, houppiers ronds en dégradé vert tendre / fleuris
     const colG=(g,lo,hi,h0,h1)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),A=C(lo),B=C(hi),t=new THREE.Color();for(let i=0;i<p.count;i++){const k=Math.min(1,Math.max(0,(p.getY(i)-h0)/(h1-h0)));t.copy(A).lerp(B,k*k*.9+.1*Math.random());c.set([t.r,t.g,t.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g};
     const strip=g=>{const n=g.index?g.toNonIndexed():g;for(const k of Object.keys(n.attributes))if(!['position','normal'].includes(k))n.deleteAttribute(k);return n};
@@ -279,7 +285,7 @@ export async function startExpedition3D(cfg){
     buckets.forEach((list,k)=>{if(!list.length)return;const geo=geos[k],h=geo.boundingBox.max.y;const im=new THREE.InstancedMesh(geo,mat,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion();
      list.forEach((p,i)=>{const sc=p.h/h,w=sc*(.85+rng()*.35);Q.setFromEuler(new THREE.Euler(0,p.ry,0));M.compose(V(p.x,H(p.x,p.z)-.1,p.z),Q,V(w,sc,w));im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im)})
    }else{tint(scatter('treeA',trees,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);tint(scatter('treeB',trees2,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);}
-   tint(scatter('bush',bushes,true,BIO.bush.pal?BIO.bush:null),BIO.bush.tint);tint(scatter('rocks',rocks),BIO.rocks.tint);tint(scatter('log',logs),BIO.trees.tint);
+   if(BIO.qn&&BIO.qn.bush){qnSplit(bushes.filter((_,i)=>i%2===0).map(b=>({x:b.x,z:b.z,ry:b.ry,h:rnd(.9,1.5),sink:.05})),BIO.qn.bush);if(BIO.qn.fl){const fl=[];for(let i=0;i<70;i++){const z=rnd(-15,LEN+22),side=Math.random()<.5?-1:1,x=px(z)+side*rnd(2.6,9);if(okSpot(x,z,2.4))fl.push({x,z,ry:rng()*6.3,h:rnd(.45,.8),sink:.02})}qnSplit(fl,BIO.qn.fl)}}else tint(scatter('bush',bushes,true,BIO.bush.pal?BIO.bush:null),BIO.bush.tint);tint(scatter('rocks',rocks),BIO.rocks.tint);tint(scatter('log',logs),BIO.trees.tint);
  const mushIM=scatter('mush',mush,false);if(mushIM){mushIM.material=mushIM.material.clone();mushIM.material.emissive=C(BIO.mush.em||0x6a3cff);mushIM.material.emissiveIntensity=.45;mushIM.material.emissiveMap=mushIM.material.map}
  // arches de ruines
  const arches=[];{const {geo,mat,h}=prep(A.arch);if(BIO.archTint!=null)mat.color.set(BIO.archTint);for(const z of BIO.arches){const m=new THREE.Mesh(geo,mat);const s=6.3/h;m.scale.set(s*1.25,s,s);const x=px(z);m.position.set(x,H(x,z)-.15,z);m.rotation.y=Math.atan2(px(z+1)-x,1)+Math.PI/2*0;m.castShadow=m.receiveShadow=true;scene.add(m);arches.push(m)}}

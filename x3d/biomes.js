@@ -168,7 +168,9 @@ export function makeProp(kind,o={}){const g=new THREE.Group();const rnd=(a,b)=>a
  g.traverse(m=>{if(m.isMesh){m.castShadow=kind!=='skyl'&&kind!=='shell';m.receiveShadow=true}});return g}
 
 // Forêt d'Émeraude façon Genshin : prairie vert tendre lumineuse, arbres ronds peints (verts, jeunes pousses, cerisiers), fleurs partout
-Object.assign(BIOMES.foret.trees,{n:.75,hs:.72,proc:[[0x3f9a3a,0x9fe060,5,.45],[0x5cae3e,0xd4f07a,4,.3],[0xe98bb0,0xffe2ef,5,.15],[0x4aa860,0xb8f0a0,6,.1]]});
+Object.assign(BIOMES.foret.trees,{n:.45,hs:1});
+// arbres, buissons et fleurs du pack « Ultimate Stylized Nature » de Quaternius (CC0) : [modèle, poids, échelle de hauteur]
+BIOMES.foret.qn={trees:[['PineTree_1',3,1.05],['PineTree_3',2,.95],['NormalTree_5',2,.8],['NormalTree_3',2,.85],['MapleTree_4',1,.8]],bush:[['Bush_Flowers',2,1],['Bush_Large_Flowers',1,1.3]],fl:[['Flower_3_Clump',1,1],['Flower_4_Clump',1,1]]};
 Object.assign(BIOMES.foret.bush,{n:1.1,bright:1.35,mix:.95,pal:[0x7fd65a,0x95e06a,0x6cc85a,0xa8e878,0x7fd65a,0x8ee070]});
 Object.assign(BIOMES.foret.flowers,{n:3200,cols:[0xffffff,0xfff27a,0xffb0d8,0xb8d8ff,0xffffff,0xffd36a,0xff8fa8]});
 Object.assign(BIOMES.foret.ground,{g0:[.16,.42,.1],g1:[.36,.66,.16],gy:[.62,.78,.22]});
