@@ -166,3 +166,8 @@ export function makeProp(kind,o={}){const g=new THREE.Group();const rnd=(a,b)=>a
  else if(kind==='vine'){const m=std(0x2f5a1a,{roughness:.8});const H=rnd(4,8);const v=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,H,5),m);v.position.y=H/2;g.add(v);
   for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.16,6,4),std(0x3a8a2a));l.scale.set(1,.4,.7);l.position.set(rnd(-.12,.12),rnd(.3,H),rnd(-.12,.12));g.add(l)}g.userData.h=H;g.userData.hang=1}
  g.traverse(m=>{if(m.isMesh){m.castShadow=kind!=='skyl'&&kind!=='shell';m.receiveShadow=true}});return g}
+
+// Forêt d'Émeraude : arbres plus petits, plus clairs et de couleurs variées (printemps / automne / fleuris)
+Object.assign(BIOMES.foret.trees,{n:.8,hs:.6,bright:1.35,mix:.9,pal:[0x8ef060,0xa8f868,0x6ade78,0xd2f060,0xffd458,0xffa050,0xff94c4,0x9ef0a0,0x8ef060]});
+Object.assign(BIOMES.foret.bush,{n:1.3,bright:1.3,mix:.9,pal:[0x8ef060,0xb0f878,0x70e090,0x8ef060,0xa8f868,0xff9cc8,0xffe070]});
+Object.assign(BIOMES.foret.flowers,{n:2800,cols:[0xffffff,0xfff27a,0xff8ac8,0xc9b2ff,0x9fd8ff,0xffa860,0xff6a7a]});

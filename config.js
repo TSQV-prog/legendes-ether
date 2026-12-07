@@ -1,1 +1,1 @@
-window.SUPA_CFG={url:'',key:''};
+window.SUPA_CFG={url:'https://kmkrbmpycbprrtfjdyzx.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtta3JibXB5Y2JwcnJ0ZmpkeXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjM5NTYsImV4cCI6MjExMjIzOTk1Nn0.xpwR0SdElu9LPeCXupw0FC8k6WwtOYnsJuZX0n-UgIg'};

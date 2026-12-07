@@ -75,6 +75,60 @@
   loot(div){[0,1,2,3,4].forEach(i=>bell((div?1046:880)*Math.pow(1.26,i),i*.1,.09,1.6));setTimeout(()=>{if(!ctx)return;(div?[523,659,784,1046]:[440,554,659,880]).forEach(f=>tone(f,2,{type:'sawtooth',vol:.025,a:.1,wet:.6}))},450)},
   drop(){if(!thr('drop',80))return;bell(1975,0,.05,.5);bell(2637,.06,.04,.5)},
  };
+ // ===== sons de compétences « réalistes » (couches de bruit filtré, distorsion, sous-graves, réverbération) =====
+ let brownBuf=null,distC=null,bigRev=null;
+ function fxInit(){if(brownBuf)return;const n=ctx.sampleRate*3;brownBuf=ctx.createBuffer(1,n,ctx.sampleRate);const d=brownBuf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+  distC=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;distC[i]=Math.tanh(x*3.2)}
+  bigRev=ctx.createConvolver();const L=ctx.sampleRate*3.4,ir=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)*(i<ctx.sampleRate*.012?.2:1)}bigRev.buffer=ir;const g=ctx.createGain();g.gain.value=.5;bigRev.connect(g);g.connect(sfxBus)}
+ // source de bruit (blanc ou brun) -> filtre -> [distorsion] -> enveloppe -> sortie
+ function nz({dur=.5,t=0,vol=.3,a=.005,hold=0,rel=null,brown=false,type='lowpass',f=1000,f2=null,fc=null,q=.8,drive=0,wet=.2,big=0,pan=0}={}){fxInit();const t0=now()+t,src=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();
+  src.buffer=brown?brownBuf:noiseBuf;src.loop=true;src.playbackRate.value=R(.9,1.1);fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t0);if(f2)fl.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t0+(fc??dur));
+  let node=fl;src.connect(fl);if(drive){const ws=ctx.createWaveShaper();ws.curve=distC;const pre=ctx.createGain();pre.gain.value=drive;fl.connect(pre);pre.connect(ws);node=ws}
+  const r=rel??Math.max(.02,dur-a-hold);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+a);g.gain.setValueAtTime(vol,t0+a+hold);g.gain.exponentialRampToValueAtTime(.0006,t0+a+hold+r);node.connect(g);
+  let o=g;if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);o=p}
+  out(o,wet);if(big){const w=ctx.createGain();w.gain.value=big;o.connect(w);w.connect(bigRev)}src.start(t0,Math.random()*2);src.stop(t0+a+hold+r+.05)}
+ // coup sourd (sous-grave qui chute) légèrement saturé
+ function thump(t=0,vol=.6,f=70,f2=32,dur=.45,big=.15){fxInit();const t0=now()+t,o=ctx.createOscillator(),g=ctx.createGain(),ws=ctx.createWaveShaper();ws.curve=distC;o.type='sine';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+dur*.8);
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0006,t0+dur);o.connect(ws);ws.connect(g);out(g,0);if(big){const w=ctx.createGain();w.gain.value=big;g.connect(w);w.connect(bigRev)}o.start(t0);o.stop(t0+dur+.05)}
+ // crépitements (petits clics aléatoires)
+ function crackle(dur=.8,t=0,density=22,vol=.12,f=2500){const n=Math.round(dur*density);for(let i=0;i<n;i++){const tt=t+Math.random()*dur;nz({dur:R(.008,.03),t:tt,vol:vol*R(.4,1),a:.001,type:'bandpass',f:R(f*.6,f*1.8),q:R(.8,3),wet:.08,pan:R(-.6,.6)})}}
+ // bulles d'eau (sinus à glissando montant très rapide)
+ function bubble(t=0,vol=.08){const t0=now()+t,o=ctx.createOscillator(),g=ctx.createGain(),f=R(350,900);o.type='sine';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*R(2.2,3.2),t0+.05);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.004);g.gain.exponentialRampToValueAtTime(.0006,t0+.07);o.connect(g);out(g,.25);o.start(t0);o.stop(t0+.09)}
+ // arc électrique : dent de scie dont la fréquence saute au hasard, saturée
+ function arc(dur=.4,t=0,vol=.09,base=110){fxInit();const t0=now()+t,o=ctx.createOscillator(),g=ctx.createGain(),ws=ctx.createWaveShaper(),hp=ctx.createBiquadFilter();ws.curve=distC;hp.type='highpass';hp.frequency.value=180;o.type='sawtooth';
+  for(let x=0;x<dur;x+=R(.012,.035))o.frequency.setValueAtTime(base*R(.6,3.5),t0+x);
+  g.gain.setValueAtTime(0,t0);for(let x=0;x<dur;x+=R(.02,.06))g.gain.setValueAtTime(vol*R(.3,1),t0+x);g.gain.exponentialRampToValueAtTime(.0006,t0+dur+.05);
+  const pre=ctx.createGain();pre.gain.value=4;o.connect(pre);pre.connect(ws);ws.connect(hp);hp.connect(g);out(g,.3);o.start(t0);o.stop(t0+dur+.1);
+  crackle(dur,t,60,vol*1.4,5000)}
+ // coup de tonnerre : craquement sec + grondement qui roule
+ function thunder(t=0,vol=.5){nz({dur:.12,t,vol,a:.001,type:'highpass',f:1800,drive:3,wet:.2,big:.6});nz({dur:.25,t:t+.01,vol:vol*.8,a:.002,type:'bandpass',f:3200,f2:600,q:.7,drive:2,wet:.3,big:.5});
+  nz({dur:2.4,t:t+.05,vol:vol*.9,a:.08,brown:true,type:'lowpass',f:500,f2:90,fc:2.2,q:.7,drive:1.5,wet:.3,big:.6});for(let i=0;i<4;i++)nz({dur:R(.4,.8),t:t+R(.3,1.4),vol:vol*R(.2,.45),a:.05,brown:true,type:'lowpass',f:300,q:.7,wet:.3,big:.4,pan:R(-.7,.7)})}
+ // souffle (mouvement d'air)
+ function whoosh(t=0,dur=.5,vol=.18,f=400,f2=2600,brown=false){nz({dur,t,vol,a:dur*.55,rel:dur*.45,brown,type:'bandpass',f,f2,fc:dur*.6,q:.9,wet:.25})}
+ const FXEL={
+  feu:{cast(){whoosh(0,.55,.22,250,1800,true);nz({dur:.7,t:.05,vol:.2,a:.15,brown:true,type:'lowpass',f:700,f2:1400,q:.6,drive:2.2,wet:.2});crackle(.8,.05,26,.11,2200)},
+   hit(c){nz({dur:.9,vol:c?.55:.42,a:.004,brown:true,type:'lowpass',f:3500,f2:160,fc:.6,q:.6,drive:2.5,wet:.25,big:.35});thump(0,c?.75:.6,75,30,.5);crackle(1,.05,30,.13,2000);nz({dur:.6,t:.03,vol:.12,a:.01,type:'highpass',f:4000,wet:.2})}},
+  eau:{cast(){whoosh(0,.5,.16,600,2200);nz({dur:.8,t:.05,vol:.16,a:.25,type:'bandpass',f:900,f2:1800,q:1.2,wet:.35});for(let i=0;i<7;i++)bubble(R(.05,.6),.06)},
+   hit(c){nz({dur:.12,vol:c?.5:.4,a:.002,type:'bandpass',f:1600,q:.6,wet:.2});nz({dur:1.1,t:.02,vol:c?.36:.28,a:.01,type:'lowpass',f:4000,f2:500,fc:.9,q:.5,wet:.4,big:.3});thump(0,.35,90,45,.25,0);for(let i=0;i<12;i++)bubble(R(.05,.7),R(.04,.08));nz({dur:.9,t:.25,vol:.08,a:.05,type:'highpass',f:5000,wet:.3})}},
+  nature:{cast(){for(let i=0;i<8;i++)nz({dur:R(.08,.18),t:i*.055+R(0,.03),vol:R(.06,.12),a:.01,type:'bandpass',f:R(2500,6500),q:R(.6,1.5),wet:.15,pan:R(-.5,.5)});nz({dur:.6,t:.05,vol:.12,a:.2,brown:true,type:'bandpass',f:180,f2:320,q:2.5,drive:1.5,wet:.2})},
+   hit(c){thump(0,c?.6:.48,85,40,.35);nz({dur:.35,vol:c?.42:.34,a:.002,brown:true,type:'lowpass',f:1600,f2:300,q:.7,drive:2,wet:.15});crackle(.25,.01,70,.14,1400);for(let i=0;i<5;i++)nz({dur:.12,t:R(.05,.3),vol:.06,a:.01,type:'highpass',f:R(3000,6000),wet:.2})}},
+  lumiere:{cast(){arc(.35,0,.06,140);nz({dur:.7,vol:.1,a:.3,type:'highpass',f:3500,f2:7000,wet:.5});[1046,1568,2093].forEach((f,i)=>tone(f,.9,{type:'sine',vol:.025,t:i*.05,wet:.6,det:R(-8,8)}))},
+   hit(c){thunder(0,c?.42:.3);arc(.25,0,.07,180);thump(0,.4,80,35,.4,.2)}},
+  ombre:{cast(){nz({dur:.8,vol:.18,a:.6,rel:.2,brown:true,type:'lowpass',f:200,f2:900,fc:.7,q:1.4,drive:1.8,wet:.4});tone(55,.9,{type:'sawtooth',vol:.04,a:.4,f2:45,wet:.4});tone(58,.9,{type:'sawtooth',vol:.035,a:.4,f2:46,wet:.4});whoosh(.1,.6,.1,1200,300)},
+   hit(c){nz({dur:.5,vol:.3,a:.35,rel:.15,brown:true,type:'lowpass',f:300,f2:1800,fc:.45,q:1,drive:2,wet:.3});thump(.38,c?.75:.6,60,26,.7,.3);nz({dur:1,t:.38,vol:c?.4:.3,a:.003,brown:true,type:'lowpass',f:1200,f2:120,q:.6,drive:2.4,wet:.35,big:.4})}}};
+ Object.assign(S,{
+  cast(el){if(!thr('cast'+el,80))return;(FXEL[el]||FXEL.lumiere).cast()},
+  impact(el,crit){if(!thr('imp'+el,60))return;const e=FXEL[el];if(e)e.hit(crit);else S.hit(crit);if(crit)nz({dur:.3,vol:.1,a:.001,type:'highpass',f:6000,wet:.4})},
+  zap(){if(!thr('zap',60))return;arc(.45,0,.09,100);thump(.02,.3,120,50,.2,0)},
+  explode(){if(!thr('boom',90))return;thump(0,.85,65,24,.9,.4);nz({dur:1.6,vol:.5,a:.003,brown:true,type:'lowpass',f:4000,f2:110,fc:1.2,q:.6,drive:2.8,wet:.3,big:.5});crackle(1.2,.1,24,.12,1800)},
+  heal(){if(!thr('heal',220))return;nz({dur:1.2,vol:.08,a:.5,type:'bandpass',f:2000,f2:5000,q:1.2,wet:.6});[523,784,1046,1318].forEach((f,i)=>{tone(f,1.4,{type:'sine',vol:.035,a:.25,t:i*.03,wet:.7,det:R(-6,6)});tone(f*1.005,1.4,{type:'sine',vol:.025,a:.3,t:i*.03,wet:.7})});for(let i=0;i<10;i++)tone(R(2500,5000),.25,{type:'sine',vol:.012,t:R(.1,.9),wet:.6})},
+  shield(){if(!thr('shield',150))return;thump(0,.35,110,70,.3,0);[180,271,423].forEach((f,i)=>tone(f,1.1,{type:'triangle',vol:.05/(i+1),a:.02,wet:.5,det:R(-5,5)}));nz({dur:.9,vol:.07,a:.1,type:'bandpass',f:1200,f2:600,q:6,wet:.5})},
+  ult(el){const e=FXEL[el]||FXEL.lumiere;fxInit();
+   // montée en puissance
+   nz({dur:1,vol:.16,a:.9,rel:.08,type:'bandpass',f:200,f2:3200,fc:.95,q:.8,wet:.4,big:.2});nz({dur:1,vol:.14,a:.85,rel:.1,brown:true,type:'lowpass',f:120,f2:900,fc:.95,q:1,drive:2,wet:.3});
+   if(el==='lumiere')arc(.9,.05,.05,90);else if(el==='feu')crackle(.9,0,30,.08,2000);else if(el==='eau')for(let i=0;i<10;i++)bubble(R(.1,.9),.05);
+   setTimeout(()=>{if(!ctx)return;thump(0,.9,55,22,1.1,.5);e.hit(true);nz({dur:2,t:.05,vol:.22,a:.01,brown:true,type:'lowpass',f:900,f2:80,fc:1.8,q:.6,wet:.4,big:.6})},950)},
+ });
  // ---- musique procédurale ----
  const THEMES={
   havre:{bpm:72,root:57,prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],arp:true,pad:'triangle',drum:0,bass:true},
