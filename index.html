@@ -737,7 +737,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="modal" hidden></div>
 <div id="rot"><div class="ph">📱</div><h2>Tourne ton appareil</h2><p>Légendes d'Éther se joue en mode paysage.</p><button class="btn ghost" onclick="this.parentNode.classList.add('off')">Continuer en portrait</button></div>
 <div id="fx" hidden></div>
-<script src="config.js"></script><script src="supa.js"></script><script src="sfx.js"></script>
+<script src="config.js?v=4"></script><script src="supa.js?v=4"></script><script src="sfx.js?v=4"></script>
 <script>
 'use strict';
 /* ================== DONNÉES ================== */
@@ -1482,7 +1482,7 @@ async function start3D(){
  B={si,mode:null,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=4')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
  const ms=monStats(si.p,false),mb=monStats(si.p,true);if(si.mod){const tm2=si.mod.id;for(const o of [ms,mb]){if(tm2==='blinde')o.def*=1.5;if(tm2==='rapide')o.spd=(o.spd||100)*1.35;if(tm2==='colosse')o.hp*=1.4;if(tm2==='furie')o.atk*=1.25}}
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',
   stage:{title:si.tower?'Tour — étage '+si.tower:r.n+' — '+(si.boss?'Boss':'Étape '+(si.j+1)),waves:si.waves,regen:r.id==='foret',region:r.id,bossName:r.boss[0]},

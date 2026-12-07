@@ -167,7 +167,12 @@ export function makeProp(kind,o={}){const g=new THREE.Group();const rnd=(a,b)=>a
   for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.16,6,4),std(0x3a8a2a));l.scale.set(1,.4,.7);l.position.set(rnd(-.12,.12),rnd(.3,H),rnd(-.12,.12));g.add(l)}g.userData.h=H;g.userData.hang=1}
  g.traverse(m=>{if(m.isMesh){m.castShadow=kind!=='skyl'&&kind!=='shell';m.receiveShadow=true}});return g}
 
-// Forêt d'Émeraude : arbres plus petits, plus clairs et de couleurs variées (printemps / automne / fleuris)
-Object.assign(BIOMES.foret.trees,{n:.8,hs:.6,bright:1.35,mix:.9,pal:[0x8ef060,0xa8f868,0x6ade78,0xd2f060,0xffd458,0xffa050,0xff94c4,0x9ef0a0,0x8ef060]});
-Object.assign(BIOMES.foret.bush,{n:1.3,bright:1.3,mix:.9,pal:[0x8ef060,0xb0f878,0x70e090,0x8ef060,0xa8f868,0xff9cc8,0xffe070]});
-Object.assign(BIOMES.foret.flowers,{n:2800,cols:[0xffffff,0xfff27a,0xff8ac8,0xc9b2ff,0x9fd8ff,0xffa860,0xff6a7a]});
+// Forêt d'Émeraude façon Genshin : prairie vert tendre lumineuse, arbres ronds peints (verts, jeunes pousses, cerisiers), fleurs partout
+Object.assign(BIOMES.foret.trees,{n:.75,hs:.72,proc:[[0x3f9a3a,0x9fe060,5,.45],[0x5cae3e,0xd4f07a,4,.3],[0xe98bb0,0xffe2ef,5,.15],[0x4aa860,0xb8f0a0,6,.1]]});
+Object.assign(BIOMES.foret.bush,{n:1.1,bright:1.35,mix:.95,pal:[0x7fd65a,0x95e06a,0x6cc85a,0xa8e878,0x7fd65a,0x8ee070]});
+Object.assign(BIOMES.foret.flowers,{n:3200,cols:[0xffffff,0xfff27a,0xffb0d8,0xb8d8ff,0xffffff,0xffd36a,0xff8fa8]});
+Object.assign(BIOMES.foret.ground,{g0:[.16,.42,.1],g1:[.36,.66,.16],gy:[.62,.78,.22]});
+Object.assign(BIOMES.foret.blades,{b0:[.1,.3,.06],b1:[.18,.44,.08],m0:[.26,.56,.1],m1:[.4,.7,.14],t0:[.56,.82,.2],t1:[.7,.9,.3],ty:[.92,.92,.5],tf:[.96,.94,.6]});
+Object.assign(BIOMES.foret.mush,{n:.35});
+BIOMES.foret.fog=[0xbfe0f4,38,130];
+Object.assign(BIOMES.foret.light,{hs:0xcfe6ff,hg:0x7aa04a,hi:1.45,sc:0xfff2d8,si:2.7});

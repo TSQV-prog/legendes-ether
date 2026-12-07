@@ -8,8 +8,9 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {TEX,makeTextures,Particles,FX} from './fx3d.js';
-import {BIOMES,makeProp,v3} from './biomes.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=4';
+import {BIOMES,makeProp,v3} from './biomes.js?v=4';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -262,7 +263,23 @@ export async function startExpedition3D(cfg){
  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;rocks.push({x:POND.x+Math.cos(a)*(POND.r+.8),z:POND.z+Math.sin(a)*(POND.r+.8),ry:a,h:rnd(.5,1.2),sink:.25})}
  // couronne d'arbres autour de l'arène
  for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=ARENA.r+rnd(3,6);const x=px(ARENA.z)+Math.cos(a)*r,z=ARENA.z+Math.sin(a)*r;if(Math.abs(x-px(z))>4){if(BIO.trees.n>0)trees.push({x,z,ry:a,h:rnd(11,15)*(BIO.trees.hs||1)});else rocks.push({x,z,ry:a,h:rnd(2,4.5),sink:.2})}}
- const tint=(im,c)=>{if(im&&c!=null)im.material.color.set(c)};tint(scatter('treeA',trees,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);tint(scatter('treeB',trees2,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);tint(scatter('bush',bushes,true,BIO.bush.pal?BIO.bush:null),BIO.bush.tint);tint(scatter('rocks',rocks),BIO.rocks.tint);tint(scatter('log',logs),BIO.trees.tint);
+ const tint=(im,c)=>{if(im&&c!=null)im.material.color.set(c)};
+   if(BIO.trees.proc){
+    // arbres « peints » façon Genshin : tronc clair et fin, houppiers ronds en dégradé vert tendre / fleuris
+    const colG=(g,lo,hi,h0,h1)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),A=C(lo),B=C(hi),t=new THREE.Color();for(let i=0;i<p.count;i++){const k=Math.min(1,Math.max(0,(p.getY(i)-h0)/(h1-h0)));t.copy(A).lerp(B,k*k*.9+.1*Math.random());c.set([t.r,t.g,t.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g};
+    const strip=g=>{const n=g.index?g.toNonIndexed():g;for(const k of Object.keys(n.attributes))if(!['position','normal'].includes(k))n.deleteAttribute(k);return n};
+    const mkTree=(lo,hi,blobs,seed)=>{const r=mulberry(seed),parts=[];
+     const tr=new THREE.CylinderGeometry(.16,.3,3.2,7,3);tr.translate(0,1.6,0);const tp=tr.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i);tp.setX(i,tp.getX(i)+Math.sin(y*1.3)*.12)}tr.computeVertexNormals();parts.push(colG(strip(tr),0x8a6442,0xc8a27a,0,3.2));
+     for(let i=0;i<blobs;i++){const R=i===0?1.7:1.05+r()*.55;const g=new THREE.SphereGeometry(R,18,12);const a=r()*6.28,d=i===0?0:.9+r()*.5;g.scale(1,.82,1);g.translate(Math.cos(a)*d,3.5+(i===0?.6:r()*1.4-.2),Math.sin(a)*d);
+      const gp=g.attributes.position;for(let j=0;j<gp.count;j++){const n=1+(Math.sin(gp.getX(j)*3.1+seed)*Math.cos(gp.getZ(j)*2.7)*.07);gp.setXYZ(j,gp.getX(j)*n,gp.getY(j)*n,gp.getZ(j)*n)}g.computeVertexNormals();parts.push(colG(strip(g),lo,hi,2.2,5.6))}
+     const m=mergeGeometries(parts);m.computeBoundingBox();return m};
+    const V3=BIO.trees.proc;const geos=V3.map((v,i)=>mkTree(v[0],v[1],v[2]||5,11+i*7));
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0});mat.emissive=C(0xffffff);mat.emissiveIntensity=0;cutaway(mat);
+    const all=trees.concat(trees2),buckets=geos.map(()=>[]);all.forEach(p=>{let x=rng(),acc=0,k=0;for(;k<V3.length-1;k++){acc+=V3[k][3]||1/V3.length;if(x<acc)break}buckets[k].push(p)});
+    buckets.forEach((list,k)=>{if(!list.length)return;const geo=geos[k],h=geo.boundingBox.max.y;const im=new THREE.InstancedMesh(geo,mat,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion();
+     list.forEach((p,i)=>{const sc=p.h/h,w=sc*(.85+rng()*.35);Q.setFromEuler(new THREE.Euler(0,p.ry,0));M.compose(V(p.x,H(p.x,p.z)-.1,p.z),Q,V(w,sc,w));im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im)})
+   }else{tint(scatter('treeA',trees,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);tint(scatter('treeB',trees2,true,BIO.trees.pal?BIO.trees:null),BIO.trees.tint);}
+   tint(scatter('bush',bushes,true,BIO.bush.pal?BIO.bush:null),BIO.bush.tint);tint(scatter('rocks',rocks),BIO.rocks.tint);tint(scatter('log',logs),BIO.trees.tint);
  const mushIM=scatter('mush',mush,false);if(mushIM){mushIM.material=mushIM.material.clone();mushIM.material.emissive=C(BIO.mush.em||0x6a3cff);mushIM.material.emissiveIntensity=.45;mushIM.material.emissiveMap=mushIM.material.map}
  // arches de ruines
  const arches=[];{const {geo,mat,h}=prep(A.arch);if(BIO.archTint!=null)mat.color.set(BIO.archTint);for(const z of BIO.arches){const m=new THREE.Mesh(geo,mat);const s=6.3/h;m.scale.set(s*1.25,s,s);const x=px(z);m.position.set(x,H(x,z)-.15,z);m.rotation.y=Math.atan2(px(z+1)-x,1)+Math.PI/2*0;m.castShadow=m.receiveShadow=true;scene.add(m);arches.push(m)}}
