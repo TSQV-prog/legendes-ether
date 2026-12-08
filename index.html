@@ -269,6 +269,44 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .tower:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#120828ee,#12082888);pointer-events:none}.tin{position:relative;z-index:2;padding:12px}
 .gear.tav{position:relative;margin-left:auto}.gear.tav+.gear{margin-left:6px}.gear .dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff3d6e;box-shadow:0 0 6px #ff3d6e}
 .login{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.login>div{background:#0005;border-radius:10px;padding:5px 2px;text-align:center;font-size:9px;font-weight:800;color:var(--mut)}.login b{display:block;color:#fff;font-size:10px}.login .got{opacity:.45}.login .cur{border:1px solid var(--gold);color:var(--gold)}
+.gear.acvb{position:relative;margin-left:6px}.gear.acvb+.gear{margin-left:6px}
+.sheet.acvm{max-width:640px;padding-top:12px;background:linear-gradient(170deg,#2f1d66,#150b33)}
+.acvhead{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;padding-right:34px}.acvhead h2{font-size:26px;color:var(--gold);text-shadow:0 2px 0 #000a}.acvhead .acvrank{flex:1;min-width:260px}
+.acvnx{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--mut);margin-top:-6px}.acvnx .acvchips span{font-size:11px}
+.acvrank{display:flex;align-items:center;gap:10px;margin:4px 0}
+.acvpts{flex:none;text-align:center;width:50px!important;height:50px!important;background:radial-gradient(circle at 50% 35%,#ffe58a,#c98a14);color:#3a1600;border-radius:50%;width:58px;height:58px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 0 0 3px #fff4,0 4px 12px #0008}
+.acvpts b{font-family:'Lilita One',Nunito,sans-serif;font-size:22px;font-weight:400;line-height:1}.acvpts small{font-size:8.5px;font-weight:900;line-height:1.1}
+.acvtrack{position:relative;flex:1;height:10px;background:#0008;border-radius:9px;margin:18px 14px 22px}
+.acvfill{height:100%;border-radius:9px;background:linear-gradient(90deg,#ffcf3a,#ff8a1a);box-shadow:0 0 8px #ffb03a}
+.acvch{position:absolute;top:50%;transform:translate(-50%,-50%);background:none;padding:0;display:flex;flex-direction:column;align-items:center}
+.acvch span{font-size:24px;filter:grayscale(.6) brightness(.8);line-height:1}.acvch b{font-size:10px;font-weight:900;color:var(--mut);position:absolute;top:28px}
+.acvch.ok span{filter:none;animation:acvbob 1s ease-in-out infinite}.acvch.ok b{color:var(--gold)}.acvch.got span{filter:none;font-size:18px}
+@keyframes acvbob{50%{transform:translateY(-4px) scale(1.12)}}
+.acvtabs{display:flex;gap:6px;overflow-x:auto;margin:8px -14px 8px;padding:8px 14px 6px;position:sticky;top:-12px;z-index:2;background:#2b1b5e;box-shadow:0 6px 8px -4px #0008;margin-right:30px;padding-right:14px}
+.acvtabs button{position:relative;flex:none;display:flex;align-items:center;gap:5px;background:#ffffff14;border:1px solid #ffffff22;color:#fff;font-weight:900;font-size:12.5px;border-radius:12px;padding:7px 11px}
+.acvtabs button i{font-style:normal;font-size:15px}.acvtabs button.on{background:linear-gradient(#ffcf3a,#ff9a1a);color:#3a1600;border-color:#fff8;box-shadow:0 3px 0 #b55a00}
+.acvtabs em{position:absolute;top:-6px;right:-5px;background:#ff3d6e;color:#fff;font-style:normal;font-size:10px;min-width:17px;height:17px;line-height:17px;border-radius:9px;text-align:center;box-shadow:0 0 6px #ff3d6e}
+.acvrow{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#ffffff12,#ffffff06);border:1px solid #ffffff1c;border-radius:14px;padding:9px 10px;margin-bottom:7px}
+.acvrow.ready{border-color:#ffd84d;background:linear-gradient(90deg,#ffd84d26,#ffffff08);box-shadow:0 0 12px #ffd84d33 inset}
+.acvrow.done{opacity:.55}
+.acvic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 50% 30%,#6a4bd0,#24145a);box-shadow:inset 0 0 0 2px #ffffff26}
+.acvrow.ready .acvic{background:radial-gradient(circle at 50% 30%,#ffe58a,#c98a14)}
+.acvtx{flex:1;min-width:0}.acvtx>b{display:block;font-size:14px}.acvtx>b small{color:var(--gold);font-size:11px;margin-left:2px}
+.acvtx>span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:1px 0 5px}
+.acvbar{position:relative;height:14px;background:#0009;border-radius:8px;overflow:hidden}.acvbar i{display:block;height:100%;background:linear-gradient(90deg,#43c7ff,#8f6bff);border-radius:8px}
+.acvrow.ready .acvbar i{background:linear-gradient(90deg,#ffcf3a,#ff9a1a)}
+.acvbar em{position:absolute;inset:0;font-style:normal;font-size:10px;font-weight:900;text-align:center;line-height:14px;text-shadow:0 1px 2px #000}
+.acvpip{display:flex;gap:3px;margin-top:4px}.acvpip i{width:12px;height:4px;border-radius:2px;background:#ffffff26}.acvpip i.on{background:var(--gold)}
+.acvrw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:42%}
+.acvchips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.acvchips span{display:flex;align-items:center;gap:2px;background:#0007;border:1px solid var(--gc,#ffffff22);border-radius:8px;padding:1px 5px;font-size:12px}
+.acvchips b{font-size:11px}.acvchips small{font-size:9px;color:var(--mut);font-weight:800}
+.acvrw .btn.mini{padding:6px 12px;font-size:12px;border-radius:10px}.acvrw .btn.mini:disabled{opacity:.7}
+.acvok{font-size:26px}
+.acvpop{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#3b2580f2,#1d1042f2);border:2px solid var(--gold);border-radius:16px;padding:8px 16px 8px 10px;box-shadow:0 6px 20px #000a,0 0 16px #ffd84d55;animation:acvin .45s cubic-bezier(.2,1.4,.4,1),acvout .4s 3.4s forwards;max-width:92vw;cursor:pointer}
+.acvpop i{font-style:normal;font-size:30px}.acvpop small{display:block;color:var(--gold);font-weight:900;font-size:11px;letter-spacing:.5px;text-transform:uppercase}.acvpop b{font-size:14px}
+@keyframes acvin{from{transform:translate(-50%,-30px);opacity:0}}@keyframes acvout{to{transform:translate(-50%,-30px);opacity:0}}
+@media (max-width:420px){.acvrow{flex-wrap:wrap}.acvrw{max-width:none;width:100%;flex-direction:row;justify-content:space-between;align-items:center}.acvchips{justify-content:flex-start}}
 .dq{display:flex;align-items:center;gap:8px;background:#0005;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px;font-weight:800}.dq span{color:var(--mut);font-size:12px}.dq em{font-style:normal}.dq.got{opacity:.55}
 .crea{position:absolute;left:50%;top:42%;font-size:150px;transform:translate(-50%,-50%);filter:brightness(0) invert(1) drop-shadow(0 0 6px var(--g)) drop-shadow(0 0 18px var(--g)) drop-shadow(0 0 40px var(--g));mix-blend-mode:screen;opacity:.85;animation:crea 2.6s ease-out forwards;z-index:30;pointer-events:none}
 @keyframes crea{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.4)}}
@@ -1238,11 +1276,12 @@ let tab='havre', bagF='tout', HSEL=null, HTAB='pro', HSORT='pow';
 const TABS=[['havre','🏰','Havre'],['map','🗺️','Aventure'],['sum','🔮','Invoquer'],['her','🦸','Héros'],['bag','🎒','Sac'],['def','🏆','Défis']];
 function render(){
  checkDay();
- $('#top').innerHTML=`<div class="chip"><i>🪙</i>${fmt(S.gold)}</div><div class="chip"><i>💎</i>${S.cr}</div><div class="chip"><i>📜</i>${S.scroll}</div><div class="chip"><i>🧪</i>${S.pot}</div><button class="gear tav" onclick="tavern()">🍺${loginReady()||dqReady()?'<i class=dot></i>':''}</button><button class="gear" onclick="settings()">⚙️</button>`;
+ $('#top').innerHTML=`<div class="chip"><i>🪙</i>${fmt(S.gold)}</div><div class="chip"><i>💎</i>${S.cr}</div><div class="chip"><i>📜</i>${S.scroll}</div><div class="chip"><i>🧪</i>${S.pot}</div><button class="gear tav" onclick="tavern()">🍺${loginReady()||dqReady()?'<i class=dot></i>':''}</button><button class="gear acvb" onclick="achievements()">🏅${achReadyN()?'<i class=dot></i>':''}</button><button class="gear" onclick="settings()">⚙️</button>`;
  $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('');
  const v=$('#view');
  v.className=(tab==='havre'?'hv ':'')+'t-'+tab;
  v.innerHTML={havre:vHavre,dem:vDem,bz:vBazar,map:vMap,sum:vSum2,her:vHer,bag:vBag,def:vDef}[tab]();
+ try{achNotify()}catch(e){console.error(e)}
 }
 function go(t){tab=t;render();$('#view').scrollTop=0}
 function toast(t){const e=document.createElement('div');e.className='toast';e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
@@ -1669,7 +1708,7 @@ const itemPow=it=>(it.s.atk||0)*2+(it.s.hp||0)/8+(it.s.def||0)*1.5+((it.s.pa||0)
 // les grades rares deviennent plus fréquents au fil des chapitres ; filet de sécurité (Mythique+ au moins tous les 30 objets, Légendaire+ tous les 120)
 function rollGrade(boss,ri=0){const f=Math.min(1,Math.max(0,ri/6));const A=boss?[45,40,13,2,0]:[78,19,3,0,0],Z=boss?[12,35,33,16,4]:[45,35,15,4.5,.5];
  const w=A.map((a,i)=>a+(Z[i]-a)*f);const tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,g=0;while(g<4&&x>w[g]){x-=w[g];g++}
- if(window.S){S.ipity=S.ipity||{m:0,l:0};S.ipity.m++;S.ipity.l++;if(g<2&&S.ipity.m>=30)g=2;if(g<3&&S.ipity.l>=120)g=3;if(g>=2)S.ipity.m=0;if(g>=3)S.ipity.l=0}
+ if(typeof S!=="undefined"&&S){S.ipity=S.ipity||{m:0,l:0};S.ipity.m++;S.ipity.l++;if(g<2&&S.ipity.m>=30)g=2;if(g<3&&S.ipity.l>=120)g=3;if(g>=2)S.ipity.m=0;if(g>=3)S.ipity.l=0}
  return g}
 function makeItem(p,boss,ri,gForce){
  const g=gForce??rollGrade(boss,ri),m=IRM[g],slot=pick(Object.keys(SLOT)),s={},sc=itemScale(p);
@@ -1684,6 +1723,7 @@ function makeItem(p,boss,ri,gForce){
  const it={u:'i'+(++S.n)+Math.floor(Math.random()*1e4),slot,g,r:['R','SR','E','L','L'][g],p,s,name:INAME[slot][g]+(g<3?' '+REGIONS[Math.min(ri,REGIONS.length-1)].sfx:'')};
  if(g>=2)it.fx={k:pick(Object.keys(IFX)),lv:g-1};
  if(g>=3)(window.LOOTQ=window.LOOTQ||[]).push(it);
+ if(typeof S!=="undefined"&&S&&S.heroes){achMig();lifeInc('item');if(g>(S.life.gmax||0))S.life.gmax=g}
  return it}
 function itemCard(it,o={}){const G=igOf(it),f=it.fx&&IFX[it.fx.k];const h=o.h;const act=it.fx&&h?fxActive(it.fx,h):true;
  return `<div class="icard g${it.g??0} ${o.cls||''}" style="--gc:${G.c}"><div class="iic ig${it.g??0}"><img src="${icoOf(it)}" alt="" onerror="this.replaceWith('${SLOT[it.slot].ic}')"></div><div class="iin"><b>${it.name}</b><div class="igr">${G.n} <span>${istars(it)}</span></div><div class="ist">${itemStat(it)}</div>
@@ -1973,7 +2013,7 @@ function endBattle(win){
   {S.stars=S.stars||{};const tot=B.heroes.length||1,al=B.heroes.filter(u=>u.alive!==false&&(u.hp===undefined||u.hp>0)).length;const st=al>=tot?3:al>=tot-1?2:1;S.stars[p]=Math.max(S.stars[p]||0,st);rw.stars=st}
   if(si.boss){S.tick=(S.tick||0)+1;rw.tick=1}
   if(si.boss){const sk=SKINS.find(s=>s.unlock==='r'+si.ri);if(sk&&!S.skins.includes(sk.id)){S.skins.push(sk.id);rw.skin=sk}}
-  S.gold+=rw.gold;S.cr+=rw.cr;S.pot+=rw.pot;S.scroll+=rw.scroll;S.items.push(...rw.items);qInc('win');B.heroes.forEach(u=>affAdd(u.h.id,si.boss?8:3));
+  S.gold+=rw.gold;S.cr+=rw.cr;S.pot+=rw.pot;S.scroll+=rw.scroll;S.items.push(...rw.items);qInc('win');if(si.boss)qInc('boss');B.heroes.forEach(u=>affAdd(u.h.id,si.boss?8:3));
   const ups=B.heroes.map(u=>({u,up:addXP(u.h,rw.xp)}));
   save();
   const sh=B.heroes[0];
@@ -2014,7 +2054,7 @@ function v2mig(){
  for(const it of S.items||[]){if(it.slot==='armure')it.slot='torse';if(it.slot==='amulette')it.slot='collier';if(it.g==null){it.g={R:0,SR:0,E:1,L:2}[it.r]??0;if(it.g>=2&&!it.fx)it.fx={k:pick(Object.keys(IFX)),lv:it.g-1}}}
  if(!S.v2){S.v2=1;if(S.heroes.length>3||S.cleared>0){S.seal+=1;S.ess.R+=2;S.ess.SR+=2;S.ess.E+=1;S._v2gift=1}}
  if(S.dq.day!==today())S.dq={day:today(),c:{},got:[],all:false}}
-function qInc(k,n=1){v2mig();S.dq.c[k]=(S.dq.c[k]||0)+n}
+function qInc(k,n=1){v2mig();S.dq.c[k]=(S.dq.c[k]||0)+n;achMig();lifeInc(k,n)}
 
 /* ---- statistiques : race ---- */
 function raceMods(d,s){const r=d.race;
@@ -2158,7 +2198,7 @@ function towerEnd(win){
   const o=towerRw(f);if(f%10===0){o.tick=1;S.tick=(S.tick||0)+1}S.tower.f=f;S.gold+=o.gold;S.cr+=o.cr||0;S.scroll+=o.scroll||0;S.rcr+=o.rcr||0;S.seal+=o.seal||0;S.shard+=o.shard||0;if(o.ess)S.ess[o.ess]++;
   let it=null;if(o.item){it=makeItem(Math.round(si.p),true,si.ri,Math.random()<.15?3:2);S.items.push(it)}
   let sk=null;if(o.skin&&!S.skins.includes(o.skin)){S.skins.push(o.skin);sk=SKD[o.skin]}
-  B.heroes.forEach(u=>addXP(u.h,o.xp));qInc('win');qInc('tower');save();
+  B.heroes.forEach(u=>addXP(u.h,o.xp));qInc('win');qInc('tower');if(f%10===0)qInc('boss');save();
   html=`<div style="text-align:center"><h2 style="font-size:34px;color:var(--gold)">Étage ${f} franchi !</h2><div class="stat"><div>Or<b>+${fmt(o.gold)}</b></div><div>XP<b>+${fmt(o.xp)}</b></div></div>${rwText(o)?`<div class="card" style="padding:10px;font-weight:900;color:var(--gold)">🎁 ${rwText(o)}</div>`:''}${it?`<div class="item" style="--rc:${RAR[it.r].c};text-align:left"><div class="ic">${SLOT[it.slot].ic}</div><div class="in"><b>${it.name}</b><div>${RAR[it.r].n} · ${itemStat(it)}</div></div></div>`:''}
   <div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="closeM();quitBattle()">Carte</button>${f<100?`<button class="btn" style="flex:1.3" onclick="closeM();quitBattle();towerPrep(${f+1})">Étage ${f+1} ▶</button>`:''}</div></div>`}
  else html=`<div style="text-align:center"><h2 style="font-size:34px;color:#ff8a8a">La Tour résiste…</h2><p style="color:var(--mut);font-weight:700">L'étage ${f} t'attend. Change d'équipe selon la règle de l'étage, éveille tes héros ou améliore leur équipement.</p><div class="row"><button class="btn ghost" style="flex:1" onclick="closeM();quitBattle()">Carte</button><button class="btn" style="flex:1" onclick="closeM();quitBattle();towerPrep(${f})">Réessayer</button></div></div>`;
@@ -2169,9 +2209,9 @@ const LOGIN=[{scroll:1,t:'1 📜'},{gold:3000,t:'3 000 🪙'},{scroll:2,t:'2 �
 const DQ=[{k:'win',n:'Gagner 5 combats',g:5},{k:'sum',n:'Invoquer 1 héros',g:1},{k:'fam',n:'Attaquer le boss familial',g:1},{k:'tower',n:'Franchir 1 étage de la Tour',g:1},{k:'equip',n:'Équiper 1 objet',g:1}];
 const loginReady=()=>S.login.last!==today();
 const dqReady=()=>DQ.some((q,i)=>!S.dq.got.includes(i)&&(S.dq.c[q.k]||0)>=q.g)||(!S.dq.all&&DQ.every((q,i)=>S.dq.got.includes(i)));
-function claimLogin(){if(!loginReady())return;const r=LOGIN[S.login.n%7];S.login.last=today();S.login.n++;['scroll','gold','cr','pot','rcr','seal'].forEach(k=>{if(r[k])S[k]+=r[k]});save();render();tavern();toast('🎁 '+r.t)}
+function claimLogin(){if(!loginReady())return;const r=LOGIN[S.login.n%7];S.login.last=today();S.login.n++;achMig();lifeInc('login');['scroll','gold','cr','pot','rcr','seal'].forEach(k=>{if(r[k])S[k]+=r[k]});save();render();tavern();toast('🎁 '+r.t)}
 function claimDQ(i){const q=DQ[i];if(S.dq.got.includes(i)||(S.dq.c[q.k]||0)<q.g)return;S.dq.got.push(i);S.cr+=10;save();render();tavern()}
-function claimAll(){if(S.dq.all||!DQ.every((q,i)=>S.dq.got.includes(i)))return;S.dq.all=true;S.scroll+=2;S.cr+=40;S.gold+=2000;save();render();tavern();toast('🎁 Coffre du jour : 2 📜, 40 💎, 2 000 🪙')}
+function claimAll(){if(S.dq.all||!DQ.every((q,i)=>S.dq.got.includes(i)))return;S.dq.all=true;achMig();lifeInc('dqall');S.scroll+=2;S.cr+=40;S.gold+=2000;save();render();tavern();toast('🎁 Coffre du jour : 2 📜, 40 💎, 2 000 🪙')}
 function tavern(){
  v2mig();const n=S.login.n%7;
  modal(`<h2 style="font-size:26px">🍺 La Taverne</h2><div class="sub">Récompense de connexion et quêtes du jour.</div>
@@ -2180,6 +2220,92 @@ function tavern(){
  <div class="sec">Quêtes du jour</div>
  ${DQ.map((q,i)=>{const v=Math.min(q.g,S.dq.c[q.k]||0),got=S.dq.got.includes(i);return `<div class="dq ${got?'got':''}"><div style="flex:1"><b>${q.n}</b><div class="bar" style="margin-top:4px"><i style="width:${v/q.g*100}%"></i></div></div><span>${v}/${q.g}</span>${got?'<em>✅</em>':`<button class="btn mini" ${v>=q.g?'':'disabled'} onclick="claimDQ(${i})">+10 💎</button>`}</div>`}).join('')}
  <button class="btn" style="width:100%;margin-top:8px" ${!S.dq.all&&DQ.every((q,i)=>S.dq.got.includes(i))?'':'disabled'} onclick="claimAll()">${S.dq.all?'✅ Coffre du jour récupéré':'🧰 Coffre du jour : 2 📜 · 40 💎 · 2 000 🪙'}</button>`,'center')}
+
+
+/* ================== SUCCÈS ET QUÊTES DE PROGRESSION ================== */
+const ACAT=[['cb','⚔️','Combat'],['av','🗺️','Aventure'],['iv','🔮','Invocation'],['he','🦸','Héros'],['tr','💎','Trésors'],['hv','🏡','Vie au Havre']];
+const LF=k=>(S.life&&S.life[k])||0;
+const nUniq=()=>new Set(S.heroes.map(h=>h.id)).size;
+const nSpec=()=>S.heroes.reduce((a,h)=>a+Object.keys(h.tal||{}).filter(k=>k[2]==='s'&&h.tal[k]).length,0);
+const nHearts=()=>{if(typeof hearts!=='function')return 0;return [...new Set(S.heroes.map(h=>h.id))].reduce((a,id)=>a+hearts(id),0)};
+const TRN=['','Mythique','Légendaire','Divin'];
+const ACH=[
+ {c:'cb',k:'win',ic:'⚔️',n:'Vétéran',d:'Remporter {g} combats',g:[10,50,150,400,1000],v:()=>LF('win'),f:'gold'},
+ {c:'cb',k:'boss',ic:'💀',n:'Fléau des boss',d:'Vaincre {g} boss ou gardiens',g:[3,10,30,75,150],v:()=>LF('boss'),f:'tick'},
+ {c:'cb',k:'star',ic:'⭐',n:'Perfectionniste',d:'Récolter {g} étoiles de campagne',g:[15,40,70,100,126],v:()=>starsTot(),f:'pot'},
+ {c:'cb',k:'pow',ic:'💪',n:'Force de frappe',d:"Atteindre {g} de puissance d'équipe",g:[3000,8000,20000,50000,100000],v:()=>teamPower(),f:'gold'},
+ {c:'av',k:'clear',ic:'🗺️',n:'Explorateur',d:'Terminer {g} étapes de la campagne',g:[6,12,18,24,30,42],v:()=>S.cleared,f:'scroll'},
+ ...REGIONS.map((r,ri)=>({c:'av',k:'reg'+ri,ic:ELEM[r.el].ic,n:'Libérateur : '+r.n,d:'Vaincre le boss : '+r.boss[0],g:[1],v:()=>S.cleared>=(ri+1)*STAGES?1:0,rw:{cr:60+ri*20,rcr:1+Math.floor(ri/2),scroll:2}})),
+ {c:'av',k:'tower',ic:'🗼',n:"Grimpeur de l'Infini",d:"Atteindre l'étage {g} de la Tour",g:[5,10,25,50,75,100],v:()=>S.tower.f,f:'seal'},
+ {c:'av',k:'fam',ic:'🐉',n:'Esprit de famille',d:'Attaquer {g} fois le boss familial',g:[3,15,40,100],v:()=>LF('fam'),f:'cr'},
+ {c:'iv',k:'sum',ic:'🔮',n:'Invocateur',d:'Invoquer {g} héros',g:[10,50,150,400,1000],v:()=>LF('sum'),f:'scroll'},
+ {c:'iv',k:'col',ic:'📖',n:'Collectionneur',d:'Posséder {g} héros différents',g:[5,10,20,30,40,HEROES.length],v:nUniq,f:'rcr'},
+ {c:'iv',k:'crown',ic:'👑',n:'Cour royale',d:'Posséder {g} Couronné{s}',g:[1,3,5,7],v:()=>new Set(S.heroes.filter(h=>HD[h.id].rar==='C').map(h=>h.id)).size,f:'shard'},
+ {c:'iv',k:'leg',ic:'🌟',n:'Légendes vivantes',d:'Posséder {g} héros Légendaire{s}',g:[1,3,6,10],v:()=>new Set(S.heroes.filter(h=>HD[h.id].rar==='L').map(h=>h.id)).size,f:'seal'},
+ {c:'iv',k:'lot',ic:'🎡',n:'Roue de la fortune',d:'Faire tourner {g} fois la Roue des Âmes',g:[5,25,75,200],v:()=>LF('lot'),f:'tick'},
+ {c:'he',k:'lv30',ic:'📈',n:'Mentor',d:'Avoir {g} héros au niveau 30 ou plus',g:[1,3,5,10,20],v:()=>S.heroes.filter(h=>h.lvl>=30).length,f:'ess'},
+ {c:'he',k:'lvmax',ic:'🏆',n:'Champion',d:'Monter un héros au niveau {g}',g:[10,20,40,60,80],v:()=>Math.max(0,...S.heroes.map(h=>h.lvl)),f:'pot'},
+ {c:'he',k:'asc',ic:'✨',n:'Éveilleur',d:'Réaliser {g} éveil{s}',g:[1,5,15,40,80],v:()=>LF('asc'),f:'ess'},
+ {c:'he',k:'div',ic:'😇',n:'Panthéon',d:'Avoir {g} héros au palier Divin',g:[1,3,6,12],v:()=>S.heroes.filter(h=>h.tier>=4).length,f:'seal'},
+ {c:'he',k:'spec',ic:'🌳',n:'Maître des talents',d:'Apprendre {g} compétence{s} spéciale{s}',g:[1,5,15,40],v:nSpec,f:'cr'},
+ {c:'tr',k:'items',ic:'🎒',n:'Chasseur de trésors',d:'Trouver {g} objets',g:[20,100,300,800],v:()=>LF('item'),f:'gold'},
+ {c:'tr',k:'gmax',ic:'💠',n:'Trésor rare',d:g=>'Trouver un objet '+TRN[g-1],g:[2,3,4],v:()=>LF('gmax'),f:'item'},
+ {c:'tr',k:'equip',ic:'🛡️',n:'Armurier',d:'Équiper {g} objets',g:[5,25,100,300],v:()=>LF('equip'),f:'gold'},
+ {c:'tr',k:'rich',ic:'🪙',n:'Fortune',d:"Posséder {g} pièces d'or à la fois",g:[10000,100000,1000000,5000000],v:()=>S.gold,f:'cr'},
+ {c:'tr',k:'skin',ic:'👗',n:'Garde-robe',d:'Débloquer {g} tenues',g:[1,3,6,10],v:()=>(S.skins||[]).length,f:'scroll'},
+ {c:'hv',k:'login',ic:'📅',n:'Fidèle au Havre',d:'Récupérer {g} récompense{s} de connexion',g:[3,7,30,100,365],v:()=>LF('login'),f:'scroll'},
+ {c:'hv',k:'dq',ic:'📜',n:'Aventurier assidu',d:'Ouvrir {g} coffre{s} du jour',g:[1,7,30,100],v:()=>LF('dqall'),f:'seal'},
+ {c:'hv',k:'heart',ic:'❤️',n:'Cœur sur la main',d:"Cumuler {g} cœurs d'affection",g:[5,20,50,100,200],v:nHearts,f:'cr'},
+ {c:'hv',k:'gift',ic:'🎁',n:'Généreux',d:'Offrir {g} cadeau{s} à tes héros',g:[5,25,100,300],v:()=>LF('gift'),f:'gold'}
+];
+const ACHD=Object.fromEntries(ACH.map(a=>[a.k,a]));
+const AFL={gold:[3000,10000,30000,80000,200000,400000],scroll:[1,2,3,5,8,10],rcr:[1,1,2,3,4,5],seal:[1,1,2,2,3,4],tick:[1,2,3,4,5,6],pot:[2,4,6,10,15,20],shard:[5,10,20,30,40,50],cr:[20,40,60,100,150,200]};
+const AESS=[{R:3},{SR:3},{E:2},{L:1},{L:2},{C:1}];
+function achRw(a,t){if(a.rw)return a.rw;const o={cr:[15,30,50,80,120,160][t]||200};
+ if(a.f==='ess')o.ess=AESS[t];else if(a.f==='item')o.items={[Math.min(4,t+2)]:1};else if(a.f==='cr')o.cr+=AFL.cr[t];else o[a.f]=AFL[a.f][t];return o}
+const ACHEST=[{p:5,rw:{scroll:3,cr:50}},{p:15,rw:{rcr:2,gold:20000,tick:2}},{p:30,rw:{seal:1,cr:120,items:{2:1}}},{p:50,rw:{seal:2,shard:25,ess:{L:1}}},{p:75,rw:{seal:3,items:{3:1},cr:200}},{p:100,rw:{seal:4,shard:50,items:{4:1}}}];
+function achMig(){
+ if(!S)return;
+ if(!S.life){const asc=S.heroes.reduce((a,h)=>a+(h.tier-1),0);let eq=0;S.heroes.forEach(h=>Object.values(h.eq||{}).forEach(x=>{if(x)eq++}));
+  S.life={win:(S.cleared||0)+((S.tower&&S.tower.f)||0),boss:Math.floor((S.cleared||0)/STAGES)+Math.floor(((S.tower&&S.tower.f)||0)/10),sum:Math.max(0,S.heroes.length-3),asc,item:(S.items||[]).length,equip:eq,login:(S.login&&S.login.n)||0,
+   gmax:Math.max(0,...(S.items||[]).map(i=>i.g||0)),lot:0,fam:0,gift:0,dqall:0}}
+ S.ach??={};S.achC??=[];S.achSeen??=[]}
+function lifeInc(k,n=1){if(!S)return;S.life=S.life||{};S.life[k]=(S.life[k]||0)+n}
+function achBest(a){const cur=a.v()||0;S.achB=S.achB||{};if(cur>(S.achB[a.k]||0))S.achB[a.k]=cur;return S.achB[a.k]||0}
+function achState(a){const t=S.ach[a.k]||0,v=achBest(a),g=a.g[Math.min(t,a.g.length-1)],done=t>=a.g.length;return {t,v,g,done,ready:!done&&v>=g}}
+function achPts(){return Object.values(S.ach||{}).reduce((a,b)=>a+b,0)}
+const ACHMAX=ACH.reduce((a,x)=>a+x.g.length,0);
+function achReadyN(c){achMig();let n=0;for(const a of ACH)if((!c||a.c===c)&&achState(a).ready)n++;if(!c){const p=achPts();n+=ACHEST.filter((x,i)=>p>=x.p&&!S.achC.includes(i)).length}return n}
+const achDesc=(a,g)=>typeof a.d==='function'?a.d(g):a.d.replace('{g}',fmt(g)).replace(/\{s\}/g,g>1?'s':'');
+const ACHN=['I','II','III','IV','V','VI'];
+function fmtA(v){return v>=1e6?(v/1e6).toString().replace(".",",")+" M":v>=1e4?Math.round(v/1000)+" k":fmt(v)}
+function rwChips(rw){const o=[];for(const [k,ic] of GIFTK)if(rw[k])o.push(`<span>${ic}<b>${k==='gold'?fmtA(rw[k]):rw[k]}</b></span>`);
+ if(rw.ess)for(const r in rw.ess)o.push(`<span>✨<b>${rw.ess[r]}</b><small>${r}</small></span>`);
+ if(rw.items)for(const g in rw.items)o.push(`<span style="--gc:${IG[g].c}">⚔️<b>${rw.items[g]}</b><small>${IG[g].n}</small></span>`);return o.join('')}
+let ACTAB='cb';
+function achievements(c){achMig();document.querySelectorAll('.acvpop').forEach(e=>e.remove());if(c)ACTAB=c;const pts=achPts();
+ const tabs=ACAT.map(([k,ic,n])=>{const r=achReadyN(k);return `<button class="${ACTAB===k?'on':''}" onclick="achievements('${k}')"><i>${ic}</i>${n}${r?`<em>${r}</em>`:''}</button>`}).join('');
+ const nx=ACHEST.find((x,i)=>!S.achC.includes(i))||ACHEST[ACHEST.length-1],last=ACHEST[ACHEST.length-1].p;
+ const chests=ACHEST.map((x,i)=>{const got=S.achC.includes(i),ok=pts>=x.p&&!got;return `<button class="acvch ${got?'got':''} ${ok?'ok':''}" style="left:${x.p/last*100}%" onclick="achChest(${i})"><span>${got?'✅':ok?'🎁':'🧰'}</span><b>${x.p}</b></button>`}).join('');
+ const list=ACH.filter(a=>a.c===ACTAB).map(a=>({a,s:achState(a)})).sort((x,y)=>(y.s.ready-x.s.ready)||(x.s.done-y.s.done)).map(({a,s})=>{
+  const pct=s.done?100:Math.min(100,s.v/s.g*100),rw=s.done?null:achRw(a,s.t);
+  const pips=a.g.length>1?`<div class="acvpip">${a.g.map((_,i)=>`<i class="${i<s.t?'on':''}"></i>`).join('')}</div>`:'';
+  return `<div class="acvrow ${s.ready?'ready':''} ${s.done?'done':''}"><div class="acvic">${a.ic}</div><div class="acvtx"><b>${a.n}${a.g.length>1?` <small>${ACHN[Math.min(s.t,a.g.length-1)]}</small>`:''}</b><span>${s.done?'Accompli !':achDesc(a,s.g)}</span>
+   <div class="acvbar"><i style="width:${pct}%"></i><em>${s.done?'✔':fmt(Math.min(s.v,s.g))+' / '+fmt(s.g)}</em></div>${pips}</div>
+   <div class="acvrw">${rw?`<div class="acvchips">${rwChips(rw)}</div>`:''}${s.done?'<div class="acvok">🏅</div>':`<button class="btn mini ${s.ready?'':'ghost'}" ${s.ready?'':'disabled'} onclick="achClaim('${a.k}')">${s.ready?'Réclamer':'En cours'}</button>`}</div></div>`}).join('');
+ modal(`<div class="acvhead"><h2>🏅 Succès</h2><div class="acvrank"><div class="acvpts"><b>${pts}</b><small>/ ${ACHMAX} points</small></div><div class="acvtrack"><div class="acvfill" style="width:${Math.min(100,pts/last*100)}%"></div>${chests}</div></div>
+ </div><div class="acvnx"><span>1 palier accompli = 1 point · Coffre à ${nx.p} points :</span><div class="acvchips">${rwChips(nx.rw)}</div></div>
+ <div class="acvtabs">${tabs}</div><div class="acvlist">${list}</div>`,'center acvm');
+ const m=$('#modal .sheet');if(m&&window._acvScroll!=null){m.scrollTop=window._acvScroll;window._acvScroll=null}}
+function achGive(rw,title){const got=grantGift(rw);save();render();if(window._gh)window._gh=null;toast(`🏅 ${title}<br><small>${got.join(' · ')}</small>`)}
+function achClaim(k){achMig();const a=ACHD[k],s=achState(a);if(!s.ready)return;const rw=achRw(a,s.t);S.ach[k]=s.t+1;
+ window._acvScroll=$('#modal .sheet')?.scrollTop;achGive(rw,a.n+(a.g.length>1?' '+ACHN[s.t]:''));try{SFX.chest()}catch(e){}achievements()}
+function achChest(i){achMig();const x=ACHEST[i];if(S.achC.includes(i)){toast('Coffre déjà ouvert');return}if(achPts()<x.p){toast(`🔒 Il faut ${x.p} points de succès`);return}
+ S.achC.push(i);window._acvScroll=$('#modal .sheet')?.scrollTop;achGive(x.rw,'Coffre de rang '+(i+1));achievements()}
+// signale les nouveaux succès accomplis (une seule fois chacun)
+function achNotify(){if(!S||!S.heroes)return;achMig();const fresh=[];for(const a of ACH){const s=achState(a);if(s.ready){const id=a.k+':'+s.t;if(!S.achSeen.includes(id)){S.achSeen.push(id);fresh.push(a.n+(a.g.length>1?' '+ACHN[s.t]:''))}}}
+ if(S.achSeen.length>400)S.achSeen=S.achSeen.slice(-300);
+ if(fresh.length&&!window._achQuiet&&!document.querySelector('.acvm')){const e=document.createElement('div');e.className='acvpop';e.innerHTML=`<i>🏅</i><div><small>Succès accompli${fresh.length>1?'s':''} !</small><b>${fresh.slice(0,2).join(' · ')}${fresh.length>2?' +'+(fresh.length-2):''}</b></div>`;e.onclick=()=>{e.remove();achievements()};document.body.appendChild(e);setTimeout(()=>e.remove(),3800)}}
 
 /* ---- capacités spéciales des classes ---- */
 const CREA={feu:'🦅',eau:'🐉',nature:'🦌',lumiere:'🦁',ombre:'🐺'};
