@@ -14,9 +14,9 @@
   function loginUI(client) {
     return new Promise(resolve => {
       const css = `#lgx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:flex-end;padding:max(14px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#0a0614;font-family:Nunito,system-ui,sans-serif;color:#fff;overflow:auto}
-#lgx .kv{position:fixed;inset:0;background:#0a0614 url(bg/login_a.webp) center/cover no-repeat;animation:lgz 30s ease-in-out infinite alternate}
+#lgx .kv{position:fixed;inset:0;background:#0a0614 url(bg/login_b.webp) center/cover no-repeat;animation:lgz 30s ease-in-out infinite alternate}
 #lgx .kv::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0a061400 45%,#0a061444 75%,#0a061488),linear-gradient(#0a061466,#0a061400 30%,#0a061400 60%,#0a0614cc)}
-@keyframes lgz{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+@keyframes lgz{from{transform:scale(1)}to{transform:scale(1.06) translate(-1%,.6%)}}
 #lgx .em{position:fixed;inset:0;pointer-events:none;overflow:hidden}#lgx .em i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb547;box-shadow:0 0 8px 2px #ff7a1a;animation:lge linear infinite}
 @keyframes lge{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(40px,-105vh);opacity:0}}
 #lgx .lg{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center;pointer-events:none}
