@@ -763,6 +763,48 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .lotinfo{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;margin-bottom:8px;flex-wrap:wrap}
 .lotodds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}.lotodds span{font-size:12px;font-weight:900;background:#ffffff12;border-radius:8px;padding:2px 6px}.lotodds small{opacity:.6}
 .rstbox{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px 12px;border-radius:14px;background:#ff3a5a14;border:1px solid #ff6a7a55}.rstbox small{font-size:12px;font-weight:700;color:var(--mut)}
+
+/* ===== accueil v2 : terrasse céleste ===== */
+#app.homeon #top,#app.homeon #nav{display:none}
+#app.homeon{grid-template-columns:1fr!important;grid-template-rows:1fr!important;padding:0!important}
+#app.homeon #view{grid-column:1!important;grid-row:1!important;padding:0!important}
+.home2 .hstage{top:calc((100cqh - max(100cqh,57.143cqw))*.9)}
+.home2 .hbg{background-image:url(bg/havre_ciel.webp)}
+.hhero2{position:absolute;transform:translateX(-50%);cursor:pointer;filter:drop-shadow(0 6px 12px #0007);transition:transform .2s}
+.hhero2 img{position:relative;display:block;width:100%;height:100%;z-index:1}
+.hhero2 .hsh{position:absolute;left:10%;right:10%;bottom:-2.2%;height:6%;border-radius:50%;background:radial-gradient(#3a2a10aa,#0000 70%)}
+.hhero2:active{transform:translateX(-50%) scale(1.03)}
+.hico{width:100%;height:100%;stroke:#fbf1d6;filter:drop-shadow(0 0 2px #ffd27a) drop-shadow(0 1px 1px #000)}
+.htopl{position:absolute;z-index:6;left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;cursor:pointer}
+.htopl .hav{width:50px;height:50px;border-radius:50%;overflow:hidden;background:#20143a;border:2.5px solid #ffd27a;box-shadow:0 0 0 2px #0007,0 0 12px #ffd27a77}.htopl .hav svg{width:100%;height:100%}
+.htopl b{display:block;font-family:Cinzel,serif;font-size:16px;color:#fff6d8;text-shadow:0 2px 4px #000,0 0 10px #0008}
+.htopl span{font-size:12px;font-weight:900;color:#ffd27a;text-shadow:0 1px 3px #000}
+.home2::before{content:'';position:absolute;z-index:5;left:0;right:0;top:0;height:calc(78px + env(safe-area-inset-top));background:linear-gradient(#070c22b3,#070c2255 55%,#070c2200);pointer-events:none}
+.hress{position:absolute;z-index:6;left:53%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));display:flex;gap:14px}
+.hres{position:relative;display:flex;align-items:center;height:26px;padding:0 3px 0 22px;margin-left:12px;min-width:94px;background:linear-gradient(90deg,#0a1433d9,#0a143399);border:1px solid #ffffff38;border-radius:4px;box-shadow:0 2px 8px #0006}
+.hres::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#ffd27aaa,transparent)}
+.hres>i{position:absolute;left:-14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:24px;filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 6px #ffd27a55)}
+.hres b{flex:1;text-align:center;white-space:nowrap;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;padding:0 6px}
+.hres button{width:20px;height:20px;border-radius:3px;border:1px solid #e8c873;background:#0a1433;color:#ffe08a;font-weight:900;font-size:15px;line-height:1;padding:0;box-shadow:inset 0 0 6px #ffd27a44}
+.htopr{position:absolute;z-index:6;right:calc(12px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));display:flex;gap:14px}
+.hib{position:relative;width:40px;height:40px;padding:2px;border:0;background:none}
+.hib img,.hmi img,.hshop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000c)}
+.hdot{position:absolute;top:0;right:-2px;width:11px;height:11px;border-radius:50%;background:#ff3d4e;border:1.5px solid #fff;box-shadow:0 0 6px #ff3d4e}
+.hmbar{position:absolute;z-index:6;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding:0 calc(128px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(120px + env(safe-area-inset-left));background:linear-gradient(#1b2a5ee6,#0d1638f5 60%,#0a1130);display:flex;align-items:center;box-shadow:0 -4px 14px #0006}
+.hmbar::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,#c9a24f00,#e8c873 15%,#fff1c4 50%,#e8c873 85%,#c9a24f00)}
+.hmbar::after{content:'';position:absolute;left:0;right:0;top:3px;height:1px;background:linear-gradient(90deg,transparent,#e8c87355 30%,#e8c87355 70%,transparent)}
+.hmenu{flex:1;display:flex;justify-content:space-around;align-items:center}
+.hmi{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:0 4px;min-width:62px;color:#fff;margin-top:-16px}
+.hmi img{width:46px;height:46px}.hmi .hico{width:32px;height:32px;margin:7px}
+.hmi span{font-family:Nunito,sans-serif;font-weight:900;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000;padding:0 4px 2px;border-bottom:1px solid #ffffff2e}
+.hmi:active img{transform:scale(1.1)}
+.hbdg{position:absolute;top:0;right:8px;width:12px;height:12px;padding:0;border-radius:50%;background:#ff3d4e;font-size:0;border:1.5px solid #fff;box-shadow:0 0 6px #ff3d4e}
+.hshop{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));background:none;border:0;display:flex;flex-direction:column;align-items:center;padding:0;z-index:2}
+.hshop span{width:84px;height:84px;padding:6px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2f63c8,#122a6a 62%,#0a1640);border:3px solid #e8c873;box-shadow:0 0 0 2px #0008,0 0 16px #7ab8ff88}
+.hshop b{margin-top:-12px;font-family:Nunito,sans-serif;font-weight:900;font-size:13px;color:#fff;text-shadow:0 2px 3px #000;letter-spacing:.5px}
+.hf2 span{display:block;width:56%;height:56%;margin:-6px auto 0}.hf2 b{margin-top:-4px}.hf2 span img{width:100%;height:100%}.home2 .hfight{right:calc(16px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+@media (orientation:portrait){.home2 .hstage{left:calc((100cqw - max(100cqw,175cqh))*.5)}.hress{top:calc(66px + env(safe-area-inset-top));gap:6px}.hres{min-width:70px;margin-left:12px}.hmbar{padding:0 8px env(safe-area-inset-bottom);height:calc(150px + env(safe-area-inset-bottom));flex-direction:column;justify-content:flex-end}.hshop{display:none}.hmenu{flex:none;width:100%}.hmi{min-width:0}.home2 .hfight{bottom:calc(84px + env(safe-area-inset-bottom));width:80px;height:80px}}
+@media (max-height:420px){.hmbar{height:calc(64px + env(safe-area-inset-bottom))}.hmi .hico{width:26px;height:26px}.hshop span{width:64px;height:64px;padding:13px}.home2 .hfight{width:84px;height:84px}}
 </style>
 </head>
 <body>
@@ -1280,6 +1322,7 @@ function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('');
  const v=$('#view');
  v.className=(tab==='havre'?'hv ':'')+'t-'+tab;
+ $('#app').classList.toggle('homeon',tab==='havre');
  v.innerHTML={havre:vHavre,dem:vDem,bz:vBazar,map:vMap,sum:vSum2,her:vHer,bag:vBag,def:vDef}[tab]();
  try{achNotify()}catch(e){console.error(e)}
 }
@@ -1310,18 +1353,35 @@ const HAVRE=[
 ];
 function soonModal(ic,t,d){modal(`<div style="text-align:center"><div style="font-size:56px">${ic}</div><h2 style="font-size:26px;margin:4px 0 8px">${t}</h2><p style="color:var(--mut);font-weight:700;font-size:14px;line-height:1.45">${d}</p><div class="tag" style="display:inline-block;background:#7a3dff;margin:6px 0 14px">Bientôt</div><br><button class="btn" onclick="closeM()">D'accord</button></div>`)}
 function vHavre(){
- // accueil : citadelle en paysage, lieux intégrés au décor, deux héros de l'équipe au premier plan
- const HS=[['autel',69.6,66,'Invoquer',1],['tour',61.7,22,"Tour de l'Infini",0],['taverne',37.8,49,'Taverne',0],['bazar',50.6,62,'Bazar',0],['demeures',90,62,'Demeures',0],['guerre',50.5,34,'Défis',0]];
- const spots=HS.map(([k,x,y,n,big])=>{const i=HAVRE.findIndex(h=>h.k===k);if(i<0)return '';const h=HAVRE[i],b=h.b?h.b():'';
-  return `<button class="hspot ${big?'hmain':''}" style="left:${x}%;top:${y}%" onclick="enterLoc(${i},${x},${y})"><span class="hg"></span><span class="ht">◆ ${n}${b!==''?`<em>${b}</em>`:''}</span></button>`}).join('');
- const tm=S.team.slice(0,2).map(u=>H(u)).filter(Boolean);
- const heroes=tm.map((h,i)=>{const d=HD[h.id];const key=h.id+'_'+h.tier;const m=ARTM[key];if(!m)return '';
-  return `<div class="hhero h${i}" style="aspect-ratio:${m[0]}/${m[1]}" onclick="openHero('${h.u||S.team[i]}')"><img src="art/${key}_c.webp" alt=""><i class="hsh"></i></div>`}).join('');
- let sp='';for(let i=0;i<14;i++){const d=(5+Math.random()*6).toFixed(1);sp+=`<i class="hsp" style="left:${(40+Math.random()*58).toFixed(1)}%;top:${(20+Math.random()*50).toFixed(1)}%;animation-duration:${d}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
- return `<div class="home" id="havre"><div class="hstage"><div class="hbg"></div><div class="hcl" style="top:4%"></div><div class="hcl" style="top:18%;animation-duration:70s;animation-direction:reverse;opacity:.35"></div>
- <div class="hportal"></div>${sp}${spots}</div>${heroes}
- <div class="hname"><b>Havre d'Éther</b><span>Puissance de l'équipe ${fmt(S.team.map(u=>H(u)).filter(Boolean).reduce((a,h)=>a+power(h),0))}</span></div>
- <button class="hfight" onclick="go('map')"><span>⚔️</span><b>COMBAT</b></button></div>`}
+ // accueil : terrasse céleste, l'équipe sur l'estrade, ressources en haut, menus en bas
+ const all=S.team.map(u=>H(u)).filter(Boolean);
+ let tm=all.slice();const N=window.HOMEN||(tm.length>=3?tm.length:2);
+ if(N<=2)tm=all.slice().sort((a,b)=>power(b)-power(a)).slice(0,2);else tm=tm.slice(0,4);
+ const POS={1:[[50,20,52,4]],2:[[36,20,52,4],[64,20,52,4]],3:[[25,20,47,4],[50,21.5,45,4],[75,20,47,4]],4:[[19,19.5,46,4],[37.5,21,45,4],[62.5,21,45,4],[81,19.5,46,4]]}[tm.length]||[];
+ const heroes=tm.map((h,i)=>{const key=h.id+'_'+h.tier,m=ARTM[key];const p=POS[i];if(!m||!p)return '';
+  return `<div class="hhero2" style="left:${p[0]}%;bottom:${p[1]}%;height:${p[2]}%;z-index:${p[3]};aspect-ratio:${m[0]}/${m[1]}${p[3]<4?';filter:brightness(.9) drop-shadow(0 6px 10px #0006)':''}" onclick="openHero('${h.u}')"><i class="hsh"></i><img src="art/${key}_c.webp" alt=""></div>`}).join('');
+ const lead=all[0],ld=lead&&HD[lead.id];
+ const pw=fmt(all.reduce((a,h)=>a+power(h),0));
+ const res=[['🪙',fmtA(S.gold),"go('bz')"],['💎',fmt(S.cr),"go('sum')"],['📜',fmt(S.scroll),"go('sum')"],['🧪',fmt(S.pot),"go('her')"]].map(([i,v,f])=>`<div class="hres"><i>${i}</i><b>${v}</b><button onclick="${f}" aria-label="Obtenir">+</button></div>`).join('');
+ const dot=c=>c?'<em class="hdot"></em>':'';const H0=k=>HAVRE.find(h=>h.k===k);
+ const bdg=k=>{const h=H0(k);const b=h&&h.b?h.b():'';return b!==''?`<em class="hbdg">${b}</em>`:''};
+ const menu=[['map','Aventure',"go('map')",''],['orb','Invoquer',"go('sum')",bdg('autel')],['helm','Héros',"go('her')",''],['bag','Sac',"go('bag')",''],['tower','Tour',"HAVRE.find(h=>h.k==='tour').go()",bdg('tour')],['trophy','Défis',"go('def')",''],['house','Demeures',"go('dem')",bdg('demeures')]]
+  .map(([ic,n,f,b])=>`<button class="hmi" onclick="${f}">${HICO(ic)}<span>${n}</span>${b}</button>`).join('');
+ let sp='';for(let i=0;i<16;i++){const d=(6+Math.random()*6).toFixed(1);sp+=`<i class="hsp" style="left:${(25+Math.random()*50).toFixed(1)}%;top:${(15+Math.random()*60).toFixed(1)}%;animation-duration:${d}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
+ return `<div class="home home2" id="havre"><div class="hstage"><div class="hbg"></div><div class="hcl" style="top:52%"></div><div class="hcl" style="top:66%;animation-duration:80s;animation-direction:reverse;opacity:.5"></div>${sp}${heroes}</div>
+ <div class="htopl" onclick="${lead?`openHero('${lead.u}')`:"go('her')"}"><div class="hav">${ld?heroSVG(ld,lead.tier,{sk:lead.sk,face:true}):''}</div><div><b>Havre d'Éther</b><span>⚔ ${pw}</span></div></div>
+ <div class="hress">${res}</div>
+ <div class="htopr"><button class="hib" onclick="tavern()" aria-label="Taverne">${HICO('mug')}${dot(loginReady()||dqReady())}</button><button class="hib" onclick="achievements()" aria-label="Succès">${HICO('medal')}${dot(achReadyN())}</button><button class="hib" onclick="settings()" aria-label="Paramètres">${HICO('gear')}</button></div>
+ <div class="hmbar"><button class="hshop" onclick="go('bz')"><span>${HICO('tent')}</span><b>BAZAR</b></button><div class="hmenu">${menu}</div></div>
+ <button class="hfight hf2" onclick="go('map')"><span>${HICO('swords')}</span><b>COMBAT</b></button></div>`}
+const HICP={map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',orb:'<circle cx="12" cy="10" r="6"/><path d="M7 21h10M9 16l-1.5 5M15 16l1.5 5"/><path d="M9.5 8.5a3 3 0 0 1 3-2.5"/>',
+ helm:'<path d="M5 14a7 7 0 0 1 14 0v6h-4.5v-5h-5v5H5z"/><path d="M12 4v9M8 12h8"/>',bag:'<path d="M5.5 9h13l1 11.5h-15z"/><path d="M9 9V7a3 3 0 0 1 6 0v2M9.5 14h5"/>',
+ tower:'<path d="M8 21V10L7 7h10l-1 3v11z"/><path d="M7 7V3.5h2v2h2v-2h2v2h2v-2h2V7M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21M11 12h2"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5M12 13v4M8 21h8M9.5 17h5v4"/>',
+ house:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M10 20v-5.5h4V20"/>',tent:'<path d="M2.5 20 12 4l9.5 16z"/><path d="M12 4v16M8.5 20 12 14l3.5 6M12 4l2-1.5"/>',
+ mug:'<path d="M5 8.5h10V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 11h2.5a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 1-1.5 1.5H15M5 8.5a2.5 2.5 0 0 1 4-2.2 2.6 2.6 0 0 1 4.5 0 2.4 2.4 0 0 1 1.5 2.2M8.5 12v6M11.5 12v6"/>',
+ medal:'<circle cx="12" cy="15" r="5.5"/><path d="M8 3l4 6.5L16 3M6.5 3h11M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
+const HIMG={map:1,orb:1,helm:1,bag:1,tower:1,trophy:1,house:1,mug:1,medal:1,gear:1,tent:1,swords:1};
+const HICO=k=>HIMG[k]?`<img src="ico/${k}.webp" alt="">`:`<svg class="hico" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${HICP[k]||''}</svg>`;
 function enterLoc(i,x,y){const h=HAVRE[i],el=$('#havre');if(h.soon||!el){h.go();return}
  el.style.transformOrigin=`${x??h.x}% ${y??h.y}%`;el.style.transform='scale(1.6)';el.classList.add('zoom');setTimeout(()=>{h.go();if(tab==='havre'){el.style.transform='';el.classList.remove('zoom')}},360)}
 
@@ -1533,6 +1593,24 @@ async function start3D(){
  catch(e){console.error(e);el.hidden=true;el.innerHTML='';err3d('La 3D ne peut pas démarrer ici',e);startBattle()}}
 function err3d(t,e){const m=String((e&&(e.message||e))||'?').slice(0,160).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');const d=document.createElement('div');d.className='toast';d.style.cssText='max-width:80vw;white-space:normal;z-index:9999';d.innerHTML=t+' : combat en 2D.<br><small style="opacity:.8">Détail : '+m+'</small>';document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}
 
+
+/* ---- Mode défense : le Siège du Havre ---- */
+async function startDef(ri,uids){const r=REGIONS[ri];
+ const heroes=uids.map(H).filter(Boolean).slice(0,6).map((h,i,a)=>{const st=stats(h),d=HD[h.id];return {side:'h',h,d,name:d.n,el:d.el,cls:d.cls,maxHp:st.hp,hp:st.hp,atk:st.atk,def:st.def,spd:st.spd,sh:0,alive:true,i,n:a.length}});
+ B={si:{r,ri,def:true},mode:'def',heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
+ applyClans(heroes);applyTal(heroes);
+ const el=$('#battle');el.hidden=false;el.innerHTML='';
+ let mod;try{mod=await import('./x3d/exp3d.js?v=6')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
+ const p=ri*STAGES+1,ms=monStats(p,false),mb=monStats(p+4,true);
+ const waves=[r.mons.map(t=>({type:t,el:r.el})),[{type:r.boss[1],el:r.el,boss:true}]];
+ try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',mode:'def',
+  stage:{title:'Siège du Havre — '+r.n,waves,region:r.id,bossName:r.boss[0]},
+  heroes:heroes.map(u=>({ifx:heroFx(u.h),sp:[...(u.sp||[])],critB:u.critB||0,ultB:u.ultB||0,id:u.h.id,name:u.name,cls:u.cls,el:u.el,rar:u.d.rar,hp:Math.round(u.maxHp),atk:u.atk,def:u.def,spd:u.spd,tier:u.h.tier,face:heroSVG(u.d,u.h.tier,{sk:u.h.sk,face:true}),art:`art/${u.h.id}_${u.h.tier}_c.webp`})),
+  mon:{hp:ms.hp,atk:ms.atk,def:ms.def,spd:100,el:r.el},monBoss:Object.assign({},mb,{el:r.el}),auto:S.auto3d!==false,spd:S.spd3d||1,def:{els:[r.el,r.el,pick(Object.keys(ELEM))]},
+  onPref:p=>{S.auto3d=p.auto;S.spd3d=p.spd;save()},
+  onEnd:(win,info)=>{if(B.endDone)return;B.endDone=true;el.hidden=true;el.innerHTML='';B.over=true;try{defEnd(ri,info)}catch(e){console.error(e);render()}}})}
+ catch(e){console.error(e);el.hidden=true;el.innerHTML='';err3d('La 3D ne peut pas démarrer ici',e)}}
+function defEnd(ri,info){render();toast('🛡️ Vagues repoussées : '+(info.waves||0))}
 /* ---- Invocation ---- */
 function vSum(){
  const left=S.free.left;
