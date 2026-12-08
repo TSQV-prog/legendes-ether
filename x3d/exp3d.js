@@ -657,22 +657,23 @@ export async function startExpedition3D(cfg){
      later(.8,()=>{fx.pillar(c,ec,14,2,1.4);fx.ring(c,ec,1,8,.8);fx.glow(V(c.x,c.y+1,c.z),ec,10,.6);fx.shake=1;P.burst(V(c.x,c.y+.5,c.z),100,{col:ec,sp0:2,sp1:9,up:true,g:6,l0:.6,l1:1.3,s0:.15,s1:.4});for(const e of alive('m'))if(e.pos.distanceTo(c)<5.5)dmg(u,e,3.8,{crit:true});if(u.cls==='soigneur')for(const h of alive('h'))heal(h,u.atk*2.5)})}}]}
  function bump(u){u.bumpT=.35}
  // héros 3D sans compétences dédiées : joue sa vraie animation (sinon petit bond de l'illustration)
- function act3(u,k,t){const n=nearest(u);if(n)face(u,n.pos);if(u.kind==='skel'&&u.acts&&(u.acts[k]||u.acts.atk)){hold(u,true);const kk=u.acts[k]?k:'atk';const d=play(u,kk,{once:true,ts:kk==='ult'?1.3:1.5,restart:true});u.busy=T+Math.max(t,Math.min(2.4,d*.9))}else{bump(u);u.busy=T+t}}
+ function act3(u,k,t){const n=nearest(u);if(u.weaponKind==='bow'&&u.kind==='skel')u.aimUntil=T+Math.max(t,1.8);if(n)face(u,n.pos);if(u.kind==='skel'&&u.acts&&(u.acts[k]||u.acts.atk)){hold(u,true);const kk=u.acts[k]?k:'atk';const d=play(u,kk,{once:true,ts:kk==='ult'?1.3:1.5,restart:true});u.busy=T+Math.max(t,Math.min(2.4,d*.9))}else{bump(u);u.busy=T+t}}
  const dist=(a,b)=>Math.hypot(a.pos.x-b.pos.x,a.pos.z-b.pos.z);
  const near=(u,r)=>alive(u.side==='h'?'m':'h').filter(e=>!e.dormant&&dist(u,e)<r+(e.radius||0));
  const nearest=u=>{let b=null,bd=1e9;for(const e of alive(u.side==='h'?'m':'h')){if(e.dormant)continue;const d=dist(u,e);if(d<bd){bd=d;b=e}}return b};
  const far=(u,r)=>{let b=null,bd=-1;for(const e of alive('m')){if(e.dormant)continue;const d=dist(u,e);if(d<r&&d>bd){bd=d;b=e}}return b};
  const lowest=()=>alive('h').sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
  const centroid=a=>{const c=V();a.forEach(u=>c.add(u.pos));return a.length?c.divideScalar(a.length):c};
- function face(u,p){u.yawT=Math.atan2(p.x-u.pos.x,p.z-u.pos.z)}
+ // les archers tirent de profil : le bras de l'arc (gauche) vise la cible, le corps pivote d'un quart de tour
+ function face(u,p){u.yawT=Math.atan2(p.x-u.pos.x,p.z-u.pos.z)+(u.aimUntil>T?-1.66:0)}
  function tryCast(u,i,manual){if(!u.alive||ended||state!=='fight')return false;if(u.cd[i]>T||u.busy>T)return false;const s=u.skills[i];if(!nearest(u)&&i!==1&&u.cls!=='soigneur')return false;
   u.cd[i]=T+s.cd;u.castT=T+3.5;if(s.ult)SX('ult',u.el);else if(u.cls==='soigneur'||/Soin|Rosée/.test(s.name))SX('heal');else if(/Bulle/.test(s.name))SX('shield');else{if(MELEE.has(u.cls))SX('swing');SX('cast',u.el)}if(s.ult)talUlt(u);s.cast(u);regenFx(u);if(s.ult){banner(s.name,'#'+C(ELC[u.el]).getHexString());slowmo=.5}u.lastCast=T;if(manual&&u.btns)u.btns[i].classList.add('pop');return true}
  let slowmo=0;
- function basicAttack(u,t){face(u,t.pos);if(RG==='faille'&&u.alive){u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.03))}
+ function basicAttack(u,t){if(u.side==='h'&&u.weaponKind==='bow'&&u.kind==='skel')u.aimUntil=T+1.4;face(u,t.pos);if(RG==='faille'&&u.alive){u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.03))}
   if(u.side==='h'){if(u.kind==='skel'){hold(u,true);
     if(u.weaponKind==='sword'||u.weaponKind==='dagger'){SX('swing');play(u,'atk',{once:true,ts:1.7,restart:true});later(.42,()=>{if(!t.alive||!u.alive)return;fx.slash(V(u.pos.x,u.pos.y+1,u.pos.z),u.root.rotation.y,C(0xdff6ff),1.8,.25,rnd(-.4,.4));PS.burst(chestPos(t),10,{col:C(0xfff2c0),sp0:2,sp1:4,l0:.2,l1:.4,s0:.12,s1:.25});dmg(u,t,1)})}
     else if(u.weaponKind==='staff'){SX('cast',u.el);play(u,'atk',{once:true,ts:2.1,restart:true});later(.5,()=>{if(!t.alive||!u.alive)return;const from=u.w.userData.crystal.getWorldPosition(V());fx.bolt(from,chestPos(t),C(0x8dffd8),14,()=>{fx.glow(chestPos(t),C(0x9fffe0),2,.3);P.burst(chestPos(t),12,{col:C(0x9fffe0),sp0:1,sp1:3,l0:.3,l1:.6,s0:.12,s1:.25});dmg(u,t,1)},'orb',.22)})}
-    else{play(u,'atk',{once:true,ts:3,restart:true});u.drawUntil=T+.65;later(.6,()=>SX('bow'));later(.66,()=>{if(!t.alive||!u.alive)return;fx.bolt(chestPos(u).add(V(0,.35,0)),chestPos(t),C(0xfff0c0),24,()=>{PS.burst(chestPos(t),8,{col:C(0xffe0a0),sp0:1,sp1:3,l0:.2,l1:.4,s0:.1,s1:.2});dmg(u,t,1)},'arrow',.15)})}}
+    else{play(u,'atk',{once:true,ts:3,restart:true});u.drawUntil=T+.65;later(.6,()=>SX('bow'));later(.66,()=>{if(!t.alive||!u.alive)return;fx.bolt((u.B&&u.B('LeftHand')?u.B('LeftHand').getWorldPosition(V()):chestPos(u).add(V(0,.35,0))),chestPos(t),C(0xfff0c0),24,()=>{PS.burst(chestPos(t),8,{col:C(0xffe0a0),sp0:1,sp1:3,l0:.2,l1:.4,s0:.1,s1:.2});dmg(u,t,1)},'arrow',.15)})}}
    else{bump(u);MELEE.has(u.cls)?SX('swing'):u.cls==='archer'?SX('bow'):SX('cast',u.el);later(.25,()=>{if(!t.alive)return;if(MELEE.has(u.cls)){fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),u.root.rotation.y,C(ELC[u.el]),1.6,.25);dmg(u,t,1)}else fx.bolt(chestPos(u),chestPos(t),C(ELC[u.el]),16,()=>dmg(u,t,1),'orb',.2)})}
    heal(u,u.maxHp*.02*0)}
   else{// monstre
