@@ -1,4 +1,4 @@
-// Légendes d'Éther — sons et musiques synthétisés (Web Audio), sans aucun fichier audio.
+// Légendes d'Éther — sons : vrais enregistrements ElevenLabs (dossier snd/) avec synthèse Web Audio en secours, et musiques synthétisées.
 (function(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC){window.SFX=new Proxy({},{get:()=>()=>{}});return}
  let ctx=null,master,sfxBus,musBus,rev,noiseBuf,started=false;
@@ -12,7 +12,7 @@
   rev=ctx.createConvolver();const L=ctx.sampleRate*2.6,ir=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}rev.buffer=ir;
   const rg=ctx.createGain();rg.gain.value=.35;rev.connect(rg);rg.connect(comp);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
- function unlock(){init();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;if(pendingMusic)music(pendingMusic)}}
+ function unlock(){init();smpLoad();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;if(pendingMusic)music(pendingMusic)}}
  ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
  const now=()=>ctx.currentTime;
  const last={};function thr(k,ms){if(!ctx||ctx.state!=='running')return false;const t=performance.now();if(last[k]&&t-last[k]<ms)return false;last[k]=t;return true}
@@ -117,12 +117,12 @@
   ombre:{cast(){nz({dur:.8,vol:.18,a:.6,rel:.2,brown:true,type:'lowpass',f:200,f2:900,fc:.7,q:1.4,drive:1.8,wet:.4});tone(55,.9,{type:'sawtooth',vol:.04,a:.4,f2:45,wet:.4});tone(58,.9,{type:'sawtooth',vol:.035,a:.4,f2:46,wet:.4});whoosh(.1,.6,.1,1200,300)},
    hit(c){nz({dur:.5,vol:.3,a:.35,rel:.15,brown:true,type:'lowpass',f:300,f2:1800,fc:.45,q:1,drive:2,wet:.3});thump(.38,c?.75:.6,60,26,.7,.3);nz({dur:1,t:.38,vol:c?.4:.3,a:.003,brown:true,type:'lowpass',f:1200,f2:120,q:.6,drive:2.4,wet:.35,big:.4})}}};
  Object.assign(S,{
-  cast(el){if(!thr('cast'+el,80))return;(FXEL[el]||FXEL.lumiere).cast()},
-  impact(el,crit){if(!thr('imp'+el,60))return;const e=FXEL[el];if(e)e.hit(crit);else S.hit(crit);if(crit)nz({dur:.3,vol:.1,a:.001,type:'highpass',f:6000,wet:.4})},
-  zap(){if(!thr('zap',60))return;arc(.45,0,.09,100);thump(.02,.3,120,50,.2,0)},
-  explode(){if(!thr('boom',90))return;thump(0,.85,65,24,.9,.4);nz({dur:1.6,vol:.5,a:.003,brown:true,type:'lowpass',f:4000,f2:110,fc:1.2,q:.6,drive:2.8,wet:.3,big:.5});crackle(1.2,.1,24,.12,1800)},
-  heal(){if(!thr('heal',220))return;nz({dur:1.2,vol:.08,a:.5,type:'bandpass',f:2000,f2:5000,q:1.2,wet:.6});[523,784,1046,1318].forEach((f,i)=>{tone(f,1.4,{type:'sine',vol:.035,a:.25,t:i*.03,wet:.7,det:R(-6,6)});tone(f*1.005,1.4,{type:'sine',vol:.025,a:.3,t:i*.03,wet:.7})});for(let i=0;i<10;i++)tone(R(2500,5000),.25,{type:'sine',vol:.012,t:R(.1,.9),wet:.6})},
-  shield(){if(!thr('shield',150))return;thump(0,.35,110,70,.3,0);[180,271,423].forEach((f,i)=>tone(f,1.1,{type:'triangle',vol:.05/(i+1),a:.02,wet:.5,det:R(-5,5)}));nz({dur:.9,vol:.07,a:.1,type:'bandpass',f:1200,f2:600,q:6,wet:.5})},
+  cast(el){if(!thr('s_cast'+el,80))return;(FXEL[el]||FXEL.lumiere).cast()},
+  impact(el,crit){if(!thr('s_imp'+el,60))return;const e=FXEL[el];if(e)e.hit(crit);else S.hit(crit);if(crit)nz({dur:.3,vol:.1,a:.001,type:'highpass',f:6000,wet:.4})},
+  zap(){if(!thr('s_zap',60))return;arc(.45,0,.09,100);thump(.02,.3,120,50,.2,0)},
+  explode(){if(!thr('s_boom',90))return;thump(0,.85,65,24,.9,.4);nz({dur:1.6,vol:.5,a:.003,brown:true,type:'lowpass',f:4000,f2:110,fc:1.2,q:.6,drive:2.8,wet:.3,big:.5});crackle(1.2,.1,24,.12,1800)},
+  heal(){if(!thr('s_heal',220))return;nz({dur:1.2,vol:.08,a:.5,type:'bandpass',f:2000,f2:5000,q:1.2,wet:.6});[523,784,1046,1318].forEach((f,i)=>{tone(f,1.4,{type:'sine',vol:.035,a:.25,t:i*.03,wet:.7,det:R(-6,6)});tone(f*1.005,1.4,{type:'sine',vol:.025,a:.3,t:i*.03,wet:.7})});for(let i=0;i<10;i++)tone(R(2500,5000),.25,{type:'sine',vol:.012,t:R(.1,.9),wet:.6})},
+  shield(){if(!thr('s_shield',150))return;thump(0,.35,110,70,.3,0);[180,271,423].forEach((f,i)=>tone(f,1.1,{type:'triangle',vol:.05/(i+1),a:.02,wet:.5,det:R(-5,5)}));nz({dur:.9,vol:.07,a:.1,type:'bandpass',f:1200,f2:600,q:6,wet:.5})},
   ult(el){const e=FXEL[el]||FXEL.lumiere;fxInit();
    // montée en puissance
    nz({dur:1,vol:.16,a:.9,rel:.08,type:'bandpass',f:200,f2:3200,fc:.95,q:.8,wet:.4,big:.2});nz({dur:1,vol:.14,a:.85,rel:.1,brown:true,type:'lowpass',f:120,f2:900,fc:.95,q:1,drive:2,wet:.3});
@@ -153,6 +153,42 @@
   if(th.drum){if(st===0||st===4||(th.drum===2&&st===6)){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(musGain);o.start(t);o.stop(t+.3)}
    if(st===2||st===6){const s2=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s2.buffer=noiseBuf;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s2.connect(f);f.connect(g);g.connect(musGain);s2.start(t,Math.random());s2.stop(t+.08)}
    if(th.drum===2&&st===4){const s2=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s2.buffer=noiseBuf;f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);s2.connect(f);f.connect(g);g.connect(musGain);s2.start(t,Math.random());s2.stop(t+.18)}}}
+
+ // ---- vrais enregistrements (ElevenLabs) : priorité aux fichiers snd/, la synthèse reste en secours ----
+ const SMP={ult_guerrier:1,ult_gardien:1,ult_mage:1,ult_archer:1,ult_assassin:1,ult_soigneur:1,ult_barde:1,ult_invocateur:1,
+  swing:4,sword:4,sword_crit:4,blade:4,bow:4,arrow_hit:4,hit:4,zap:4,explode:4,heal:4,shield:4,growl:4,roar:4,mdeath:4,mdeath_boss:4,hdeath:4,
+  chest_open:4,success:1,cast_feu:4,cast_eau:4,cast_nature:4,cast_lumiere:4,cast_ombre:4,imp_feu:4,imp_eau:4,imp_nature:4,imp_lumiere:4,imp_ombre:4};
+ const BUF={};let smpLoading=false;
+ function smpLoad(){if(smpLoading||!ctx)return;smpLoading=true;
+  for(const k in SMP){const n=SMP[k];BUF[k]=[];for(let i=1;i<=n;i++){const f=n>1?`snd/${k}_${i}.mp3`:`snd/${k}.mp3`;
+   fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,ko)=>ctx.decodeAudioData(ab,ok,ko))).then(b=>BUF[k].push(b)).catch(()=>{})}}}
+ const lastV={};
+ function smp(k,{vol=1,rate=0,wet=.12}={}){const L=BUF[k];if(!L||!L.length)return false;
+  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastV[k])i=(i+1)%L.length;lastV[k]=i;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=L[i];s.playbackRate.value=1+(rate?R(-rate,rate):0);g.gain.value=vol;s.connect(g);out(g,wet);s.start();return true}
+ const syn={...S};
+ const ELK=el=>({feu:1,eau:1,nature:1,lumiere:1,ombre:1}[el]?el:'lumiere');
+ Object.assign(S,{
+  swing(){if(!thr('s_swing',50))return;smp('swing',{vol:.7,rate:.06})||syn.swing()},
+  sword(crit){if(!thr('s_sword',45))return;smp(crit?'sword_crit':'sword',{vol:crit?1:.8,rate:.05})||syn.sword(crit)},
+  blade(){if(!thr('s_blade',45))return;smp('blade',{vol:.8,rate:.06})||syn.blade()},
+  bow(){if(!thr('s_bow',50))return;smp('bow',{vol:.75,rate:.05})||syn.bow()},
+  arrowHit(){if(!thr('s_arrowHit',45))return;smp('arrow_hit',{vol:.75,rate:.06})||syn.arrowHit()},
+  hit(crit){if(!thr('s_hit',35))return;smp('hit',{vol:crit?1:.75,rate:.07})||syn.hit(crit)},
+  cast(el){if(!thr('s_cast'+el,80))return;smp('cast_'+ELK(el),{vol:.75,rate:.05})||syn.cast(el)},
+  impact(el,crit){if(!thr('s_imp'+el,60))return;smp('imp_'+ELK(el),{vol:crit?1:.8,rate:.06})||syn.impact(el,crit)},
+  zap(){if(!thr('s_zap',60))return;smp('zap',{vol:.85,rate:.05})||syn.zap()},
+  explode(){if(!thr('s_explode',90))return;smp('explode',{vol:.9,rate:.05,wet:.2})||syn.explode()},
+  heal(){if(!thr('s_heal',220))return;smp('heal',{vol:.7,wet:.25})||syn.heal()},
+  shield(){if(!thr('s_shield',150))return;smp('shield',{vol:.75,wet:.2})||syn.shield()},
+  growl(boss){if(!thr('s_growl',300))return;smp(boss?'roar':'growl',{vol:boss?.8:.6,rate:.08})||syn.growl(boss)},
+  roar(){if(!thr('s_roar',800))return;smp('roar',{vol:1,wet:.25})||syn.roar()},
+  mdeath(boss){if(!thr('s_mdeath',120))return;smp(boss?'mdeath_boss':'mdeath',{vol:boss?1:.75,rate:boss?0:.06,wet:.2})||syn.mdeath(boss)},
+  hdeath(){if(!thr('s_hdeath',150))return;smp('hdeath',{vol:.85})||syn.hdeath()},
+  ult(el,cls){if(cls&&smp('ult_'+cls,{vol:1,wet:.2}))return;syn.ult(el)},
+  chest(){if(!thr('s_chest',300))return;smp('chest_open',{vol:.9,wet:.15})||syn.chest()},
+  success(){if(!thr('s_success',1500))return;smp('success',{vol:.85,wet:.2})||syn.victory()}
+ });
  // ---- réglages ----
  S.music=music;
  S.setVol=(k,v)=>{V[k]=v;savePref();if(!ctx)return;if(k==='sfx')sfxBus.gain.value=v;if(k==='mus')musBus.gain.value=v*1.9};
