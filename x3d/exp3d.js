@@ -11,6 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
 import {BIOMES,makeProp,v3} from './biomes.js?v=8';
+import {VFX} from './vfx.js?v=1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -417,6 +418,13 @@ export async function startExpedition3D(cfg){
  // particules
  const P=new Particles(scene,4500,TEX.soft);const PS=new Particles(scene,1500,TEX.spark);const PP=new Particles(scene,800,TEX.petal);
  const fx=new FX(scene,P,(x,z)=>H(x,z));
+ /* effets de sorts haute intensité : ils s'ajoutent automatiquement aux impacts, colonnes, marques et ondes existants */
+ const vfx=new VFX(scene,cam,(x,z)=>H(x,z));
+ {const g0=fx.glow.bind(fx),p0=fx.pillar.bind(fx),d0=fx.decal.bind(fx),r0=fx.ring.bind(fx);
+  fx.glow=(p,c,s,l)=>{const r=g0(p,c,s,l);try{if(s>=3.5)vfx.blast(p,c,Math.min(1.5,s/5.5));else if(s>=1.6)vfx.sparks(p,8,{col:c,sp0:3,sp1:8,inten:1.6,w:.04,l0:.18,l1:.4})}catch(e){}return r};
+  fx.pillar=(p,c,h=6,rr=.6,l=1)=>{const r=p0(p,c,h,rr,l);try{const cc=new THREE.Color(c);if(rr<.75){for(let i=0;i<4;i++)vfx.later(i*.12,()=>vfx.sparks(p.clone().add(new THREE.Vector3((Math.random()-.5),.2,(Math.random()-.5))),7,{col:cc,sp0:1.5,sp1:4,up:true,g:-4,drag:.6,inten:1.6,l0:.6,l1:1.1,w:.05}))}else vfx.column(p,{c0:cc.clone().lerp(new THREE.Color(1,1,1),.75),c1:cc,c2:cc.clone().multiplyScalar(.3),r:rr*1.1,h:h*1.6,life:l*1.15,inten:.22,freq:1.8,spd:3})}catch(e){}return r};
+  fx.decal=(p,c,sz,l,tex,spin,fi)=>{const r=d0(p,c,sz,l,tex,spin,fi);try{if(sz>=5)vfx.scorch(p,{size:sz*.9,glow:c,burn:0x120a06,life:Math.max(3,l*2),inten:1.4})}catch(e){}return r};
+  fx.ring=(p,c,a,b,l,y)=>{const r=r0(p,c,a,b,l,y);try{if(b>=4)vfx.shock(p,{color:c,r1:b*1.1,life:Math.max(.4,l||.5),inten:1.1})}catch(e){}return r}}
  // lucioles & feuilles (permanentes)
  const amb=[];for(const A0 of BIO.amb)for(let i=0;i<A0.n;i++){const z=rnd(-10,LEN+20),x=px(z)+rnd(-12,12);amb.push({x,z,y:H(x,z)+rnd(.4,3),ph:Math.random()*9,kind:A0.k,c:A0.c||[1,1,1],up:A0.up||0})}
  /* décors propres à la région */
@@ -869,7 +877,7 @@ export async function startExpedition3D(cfg){
   updLoot(dt);
   // arcs : corde tendue
   for(const u of heroUnits)if(u.weaponKind==='bow'&&u.alive)bowString(u);
-  fx.update(dt);P.update(dt);PS.update(dt);PP.update(dt)}
+  vfx.update(dt);fx.shake=Math.max(fx.shake,vfx.shake);fx.update(dt);P.update(dt);PS.update(dt);PP.update(dt)}
  let globalCast=-9;
  function runAnim(u,mon){if(u.side==='h'&&!u.inHandAlways)hold(u,false)}
  function idleAnim(u){if(u.side==='h'&&!u.inHandAlways&&!(u.drawUntil>T)&&!(u.cur&&ACT.has(u.curK)&&u.cur.isRunning()))hold(u,false)}
