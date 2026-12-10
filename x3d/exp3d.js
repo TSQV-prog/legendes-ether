@@ -10,7 +10,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
-import {BIOMES,makeProp,v3} from './biomes.js?v=7';
+import {BIOMES,makeProp,v3} from './biomes.js?v=8';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -27,10 +27,10 @@ const px=z=>3.2*Math.sin(z*.055)+1.4*Math.sin(z*.13+1);
 const ARENA={z:74,r:9};
 const POND={x:0,z:33,r:6.5};POND.x=px(33)-14;
 function clearing(x,z){const dz=z-ARENA.z,dx=x-px(ARENA.z);return Math.max(0,1-Math.hypot(dx,dz)/ARENA.r)}
-let TWH=null;const torches=[];// étage de la Tour : sol plat dans la salle ronde
+let TWH=null,HFLAT=0;const torches=[];// étage de la Tour : sol plat dans la salle ronde
 function H(x,z){if(TWH){const dd=Math.hypot(x-TWH.x,z-TWH.z);if(dd<TWH.r)return TWH.y}const d=Math.abs(x-px(z));const cl=clearing(x,z);
  const bank=THREE.MathUtils.smoothstep(d,5.5+cl*7,17+cl*6)*(2.4+1.8*noise(x*.07,z*.07));
- let h=bank+(noise(x*.35,z*.35)-.5)*.22+(noise(x*.9,z*.9)-.5)*.06;
+ let h=(bank+(noise(x*.35,z*.35)-.5)*.22+(noise(x*.9,z*.9)-.5)*.06)*(1-HFLAT);
  if(POND.lvl===undefined)return h;
  const pd=Math.hypot(x-POND.x,z-POND.z);if(pd<POND.r+2.5){const t=THREE.MathUtils.smoothstep(POND.r+2.5-pd,0,3);const tg=POND.lvl-.15-1.1*Math.max(0,1-pd/POND.r);h=h+(Math.min(h,tg)-h)*t}return h}
 {let m=1e9;for(let i=0;i<48;i++){const a=i/48*Math.PI*2;m=Math.min(m,H(POND.x+Math.cos(a)*(POND.r+.3),POND.z+Math.sin(a)*(POND.r+.3)))}POND.lvl=m-.18}
@@ -107,7 +107,7 @@ function stripRoot(clip,dropPos){clip.tracks=clip.tracks.filter(t=>!(dropPos&&/H
 function toFloat(g){const o=new THREE.BufferGeometry();if(g.index)o.setIndex(Array.from(g.index.array));for(const k in g.attributes){const a=g.attributes[k],n=a.itemSize,c=a.count,f=new Float32Array(c*n);for(let i=0;i<c;i++)for(let j=0;j<n;j++)f[i*n+j]=j===0?a.getX(i):j===1?a.getY(i):j===2?a.getZ(i):a.getW(i);o.setAttribute(k,new THREE.BufferAttribute(f,n))}return o}
 /* ======================= MOTEUR ======================= */
 export async function startExpedition3D(cfg){
- const RG=cfg.stage.region||'foret',TW=!!cfg.stage.towerRoom;let BIO=BIOMES[RG]||BIOMES.foret;TWH=null;torches.length=0;
+ const RG=cfg.stage.region||'foret',TW=!!cfg.stage.towerRoom;let BIO=BIOMES[RG]||BIOMES.foret;TWH=null;HFLAT=BIO.flat||0;torches.length=0;
  if(TW){const o=JSON.parse(JSON.stringify(BIO));Object.assign(o.sky,{top:[.025,.02,.05],mid:[.05,.035,.09],hor:[.09,.06,.14],m1:[.04,.03,.07],m2a:[.03,.02,.05],m2b:[.04,.03,.07],below:[.03,.02,.05],sun:[.5,.4,.8],cloud:[.08,.06,.12],cshade:[.04,.03,.07],clouds:0,mount:0,sea:0});
   o.fog=[0x0b0716,16,36];o.light={hs:0xc0b0ff,hg:0x2a2234,hi:.75,sc:0xffdcb8,si:1.15,fc:0x8a78ff,fi:.35,exp:1.05};Object.assign(o.ground,{g0:[.12,.11,.13],g1:[.17,.16,.19],gy:[.19,.17,.2],d0:[.2,.19,.22],d1:[.26,.25,.28],de:[.15,.14,.17]});
   Object.assign(o.blades,{lawn:0,tall:0,edge:0});o.flowers={n:0,cols:[0xffffff]};o.slabs=0;o.ferns=0;o.trees={n:0,tint:null};o.bush={n:0,tint:null};o.rocks={n:0,tint:null};o.mush={n:0,em:0};o.logs=0;o.arches=[];o.props=[];o.qn=null;o.crack=null;
@@ -154,13 +154,14 @@ export async function startExpedition3D(cfg){
  const A={};
  const pGrass=loadTex('tex/grass.jpg'),pDirt=loadTex('tex/dirt.jpg');const pPaint=BIO.painted?['grass','dirt','moss','stone'].map(k=>loadTex('tex/'+BIO.painted+'_'+k+'.jpg')):null;
  const ENV=['treeA','treeB','rocks','bush','mush','log','arch','chest'];const pEnv=ENV.map(n=>loadG('env/'+n+'.json'));
+ const KKN=BIO.kk||[];const pKK=KKN.map(n=>loadG('kk/'+n+'.glb'));const KK={};
  const QN=BIO.qn?[...new Set([...(BIO.qn.trees||[]),...(BIO.qn.bush||[]),...(BIO.qn.fl||[])].map(t=>t[0]))]:[];const pQN=QN.map(n=>loadG('env/qn/'+n+'.json'));
  const pMon={};for(const m of needMon)pMon[m]=loadG(MON3D[m].file);
  const pHero=heroesCfg.map(h=>{const d=HERO3D[h.id];if(!d)return Promise.resolve(null);
   const pc=loadG(d.glb||d.char);const pa=d.glb?Promise.resolve(null):d.pack?getJ(d.pack):Promise.all(Object.values(d.gltfClips).map(n=>loadG('hero/baldo_m_'+n+'.json')));return Promise.all([pc,pa])});
  const pArt=heroesCfg.map(h=>HERO3D[h.id]?Promise.resolve(null):job(new Promise(ok=>texL.load(h.art,t=>{t.colorSpace=THREE.SRGBColorSpace;ok(t)},undefined,()=>ok(null)))));
  let grassT,dirtT,paintT=null,envG,monG={},heroG,artT;
- try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);if(pPaint)paintT=await Promise.all(pPaint);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt);const qnG=await Promise.all(pQN);QN.forEach((n,i)=>A['qn_'+n]=qnG[i])}
+ try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);if(pKK.length){const r=await Promise.all(pKK);KKN.forEach((n,i)=>{if(r[i])KK[n]=r[i].scene})}if(pPaint)paintT=await Promise.all(pPaint);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt);const qnG=await Promise.all(pQN);QN.forEach((n,i)=>A['qn_'+n]=qnG[i])}
  catch(e){console.error(e);$('.x3-lm').textContent='Impossible de charger la 3D.';throw e}
  ENV.forEach((n,i)=>A[n]=envG[i]);
 
@@ -421,14 +422,54 @@ export async function startExpedition3D(cfg){
  /* décors propres à la région */
  const props=[];buildProps();
  function buildProps(){const glowM=c=>new THREE.SpriteMaterial({map:TEX.soft,color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55,fog:false});
+  /* registre d'occupation : aucun décor ne doit en traverser un autre */
+  const occ=[];for(const L of [trees,trees2])for(const t of L)occ.push([t.x,t.z,1.3]);for(const L of [bushes,rocks,logs,mush])for(const t of L)if(t&&t.x!=null)occ.push([t.x,t.z,.9]);
+  const free=(x,z,r)=>occ.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r),reg=(x,z,r)=>{occ.push([x,z,r]);return true};
+  /* objets du pack KayKit (CC0) : même échelle pour tout le kit */
+  const KS=BIO.kkScale||5.5;const kk=(n,sc=1)=>{const src=KK[n];if(!src)return null;if(!n.startsWith('building'))sc*=n.startsWith('fence')?.45:.6;const m=src.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});m.scale.setScalar(KS*sc);const w=new THREE.Group();w.add(m);w.userData.h=new THREE.Box3().setFromObject(m).max.y;return w};
+  const pickW=l=>{let t=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const e of l){t-=e[1];if(t<=0)return e}return l[0]};
   const put=(g,x,z,ry,sink=0)=>{g.position.set(x,H(x,z)-sink,z);g.rotation.y=ry;scene.add(g);props.push(g);if(g.userData.glow){const sp=new THREE.Sprite(glowM(g.userData.glow.col));sp.scale.setScalar(1.6);sp.position.copy(g.userData.glow.pos);g.add(sp)}return g};
   for(const P0 of BIO.props){const k=P0.k;
-   if(k==='lantern'){for(let i=0;i<P0.n;i++){const z=-8+i*(LEN+14)/P0.n+rnd(-1,1),side=i%2?1:-1,x=px(z)+side*rnd(2.6,3.2);if(clearing(x,z)>.5)continue;put(makeProp('lantern'),x,z,side>0?Math.PI:0)}}
+   if(k==='lantern'){for(let i=0;i<P0.n;i++){const z=-8+i*(LEN+14)/P0.n+rnd(-.5,.5),side=i%2?1:-1,x=px(z)+side*2.9;if(clearing(x,z)>.5||!free(x,z,.8))continue;reg(x,z,.8);put(makeProp('lantern'),x,z,side>0?Math.PI:0)}}
    else if(k==='skyl'){for(let i=0;i<P0.n;i++){const z=rnd(-5,LEN+20),x=px(z)+rnd(-14,14);const g=put(makeProp('skyl'),x,z,0);g.position.y+=rnd(6,14);g.userData.y0=g.position.y;g.userData.ph=Math.random()*6}}
    else if(k==='fence'){for(let i=0;i<P0.n;i++){const z=-10+i*(LEN+14)/P0.n,side=i%2?1:-1,x=px(z)+side*rnd(4.6,5.2);if(clearing(x,z)>.3)continue;const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(makeProp('fence'),x,z,ang+Math.PI/2,0)}}
-   else if(k==='street'){let n=0;const kinds=['barrels','crates','planter','barrels','crates','planter','stall','stall','well'];let wells=0;for(let t=0;t<600&&n<P0.n;t++){const z=rnd(-12,LEN+16),side=Math.random()<.5?-1:1,x=px(z)+side*rnd(2.7,4.6);if(!okSpot(x,z,1.6)||clearing(x,z)>.2)continue;let kk=kinds[(Math.random()*kinds.length)|0];if(kk==='well'){if(wells>=2)continue;wells++}
-     const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(makeProp(kk,{seed:t*31+7}),x,z,ang+(side<0?Math.PI/2:-Math.PI/2)+rnd(-.25,.25),0);n++}}
-   else if(k==='house'){let n=0;const hs=[];for(let t=0;t<400&&n<P0.n;t++){const z=rnd(-15,LEN+18),side=Math.random()<.5?-1:1,d=rnd(7,13),x=px(z)+side*d;if(!okSpot(x,z,5.5)||hs.some(h=>Math.hypot(h[0]-x,h[1]-z)<5.4))continue;hs.push([x,z]);put(makeProp('house',{seed:n*131+t*7+11}),x,z,(side<0?Math.PI/2:-Math.PI/2)+rnd(-.12,.12),.1);n++}}
+   else if(k==='street'&&BIO.kk){/* mobilier KayKit : piles de tonneaux et caisses, brouettes, bois, tentes, clôtures */
+     const mkPile=()=>{const g=new THREE.Group();const items=['barrel','barrel','crate_A_big','crate_B_big','crate_long_A','sack','crate_open','crate_A_small'];const slots=[[0,0],[.75,0],[0,.75],[.75,.75],[.37,-.72]];const nI=2+(Math.random()*3|0);
+       for(let i=0;i<nI;i++){const it=kk(items[(Math.random()*items.length)|0]);if(!it)continue;it.position.set(slots[i][0]-.37,0,slots[i][1]-.37);it.rotation.y=Math.random()*6.3;g.add(it)}
+       if(Math.random()<.4){const t=kk(Math.random()<.5?'crate_A_small':'sack');if(t){t.position.set(-.37,.72,-.37);g.add(t)}}return g};
+     const mkPallet=()=>{const g=kk('pallet')||new THREE.Group();for(let i=0;i<3;i++){const sk=kk('sack');if(sk){sk.position.set((i-1)*.5,.35,(Math.random()-.5)*.4);sk.rotation.y=Math.random()*3;g.add(sk)}}return g};
+     const KD=[['tree',10,1.2],['pile',30,1.5],['wheelbarrow',8,1.1],['lumber',8,1.4],['pallet',8,1],['tent',6,1.3],['fence',10,1.2],['bucket',6,.45],['flag',4,.4]];let n=0,last='';
+     for(let t=0;t<900&&n<P0.n;t++){const e=pickW(KD);if(e[0]===last&&e[0]!=='pile')continue;const z=rnd(-12,LEN+16),side=Math.random()<.5?-1:1,r=e[2],x=px(z)+side*rnd(2.9+r*.6,5+r*.5);
+      if(!okSpot(x,z,2.6)||clearing(x,z)>.2||!free(x,z,r))continue;let g=null;
+      if(e[0]==='tree')g=kk(Math.random()<.5?'tree_single_A':'tree_single_B',rnd(.9,1.25));else if(e[0]==='pile')g=mkPile();else if(e[0]==='wheelbarrow')g=kk('wheelbarrow');else if(e[0]==='lumber')g=kk('resource_lumber');else if(e[0]==='pallet')g=mkPallet();else if(e[0]==='tent')g=kk('tent');
+      else if(e[0]==='fence'){g=new THREE.Group();const seg=kk('fence_wood_straight');const seg2=kk(Math.random()<.4?'fence_wood_straight_gate':'fence_wood_straight');if(seg&&seg2){seg.position.x=-.45;seg2.position.x=.45;g.add(seg,seg2)}}
+      else if(e[0]==='bucket')g=kk(Math.random()<.5?'bucket_water':'bucket_empty');else if(e[0]==='stone')g=kk('resource_stone');else if(e[0]==='flag')g=kk(Math.random()<.5?'flag_red':'flag_blue');
+      if(!g)continue;reg(x,z,r);last=e[0];const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(g,x,z,ang+(side<0?Math.PI/2:-Math.PI/2)+(e[0]==='fence'?0:rnd(-.5,.5)),0);n++}}
+   else if(k==='street'){let n=0;const R0={barrels:.95,crates:.95,planter:.6,stall:1.8,well:1.5,cart:1.8,hay:1.1,hayroll:1.4,bench:.9,sign:.45,woodpile:1.5};
+     const kinds=BIO.streetKinds||['barrels','crates','planter','stall','cart','hay','bench','woodpile','sign','barrels','planter','crates','stall','hay','well'];let wells=0,last='';
+     for(let t=0;t<900&&n<P0.n;t++){const z=rnd(-12,LEN+16),side=Math.random()<.5?-1:1;let kk=kinds[(Math.random()*kinds.length)|0];if(kk===last)continue;if(kk==='well'){if(wells>=2)continue}
+      const r=R0[kk]||1,x=px(z)+side*(kk==='stall'||kk==='cart'||kk==='well'?rnd(3.8,4.8):rnd(3.2,5.2));if(!okSpot(x,z,2.6)||clearing(x,z)>.2||!free(x,z,r))continue;
+      if(kk==='well')wells++;reg(x,z,r);last=kk;const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(makeProp(kk,{seed:t*31+7}),x,z,ang+(side<0?Math.PI/2:-Math.PI/2)+rnd(-.2,.2),0);n++}}
+   else if(k==='house'&&BIO.kk){/* village : vrais bâtiments variés, alignés de part et d'autre de la rue, porte vers la rue */
+     const T=[['home_A',30,2.6],['home_B',26,3.1],['tavern',8,3.9],['blacksmith',8,3.8],['market',8,4.6],['lumbermill',5,4],['church',3,3.6],['well',6,1.9]],cols=['red','blue','yellow','green'],cnt={};let n=0;
+     for(const side of [-1,1]){let z=-14+rnd(0,2);while(z<LEN+18&&n<P0.n){let e=pickW(T);if(e[0]==='church'&&cnt.church)e=T[0];if((cnt[e[0]]||0)>=(e[0].startsWith('home')?99:2))e=T[(Math.random()*2)|0];
+       const r=e[2];let x=0,zc=0,ok1=false,ok2=false;for(let tr=0;tr<10&&!(ok1&&ok2);tr++){zc=z+r+(tr?rnd(-1.5,1.5):0);x=px(zc)+side*(r+3.9+tr*.7+rnd(0,.8));ok1=okSpot(x,zc,4.2);ok2=free(x,zc,r)}if(ok1&&ok2){const bn='building_'+e[0]+'_'+cols[(Math.random()*4)|0],g=kk(bn);if(g){reg(x,zc,r);const dz=1,ang=Math.atan2(px(zc+dz)-px(zc),dz);put(g,x,zc,ang+(side<0?Math.PI/2:-Math.PI/2)+rnd(-.05,.05),.02);cnt[e[0]]=(cnt[e[0]]||0)+1;n++}}
+       z+=2*r+rnd(.6,2.6)+(Math.random()<.15?rnd(3,6):0)}}}
+   else if(k==='house'&&P0.near){/* quelques jolies maisons à colombages, espacées, porte vers la rue */let n=0;const hz=[];for(let t=0;t<600&&n<P0.n;t++){const z=rnd(-8,LEN+12),side=Math.random()<.5?-1:1,d=rnd(8,9.6),x=px(z)+side*d;
+     if(hz.some(q=>Math.abs(q-z)<11)||!okSpot(x,z,5.5)||!free(x,z,3.6))continue;hz.push(z);reg(x,z,3.6);const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(makeProp('house',{seed:n*131+t*7+11,fancy:1}),x,z,ang+(side<0?Math.PI/2:-Math.PI/2)+rnd(-.05,.05),.1);n++}}
+   else if(k==='house'&&P0.far){/* maisons du village au loin, derrière les champs, dans la brume dorée */let n=0;for(let t=0;t<500&&n<P0.n;t++){const z=rnd(-10,LEN+20),side=Math.random()<.5?-1:1,d=rnd(24,34),x=px(z)+side*d;if(!free(x,z,3.4))continue;reg(x,z,3.4);put(makeProp('house',{seed:n*131+t*7+11,fancy:1}),x,z,(side<0?Math.PI/2:-Math.PI/2)+rnd(-.3,.3),.1);n++}}
+   else if(k==='fields'){/* champs de blé dorés, bordés d'une clôture côté chemin */const st=new THREE.CylinderGeometry(.016,.022,1,4);st.translate(0,.5,0);const hd=new THREE.SphereGeometry(.06,6,4);hd.scale(1,3,1);hd.translate(0,1.05,0);
+     const geo=mergeGeometries([st.toNonIndexed(),hd.toNonIndexed()]);const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});const M=[],C=[];const tmp=new THREE.Object3D(),col=new THREE.Color();let n=0;
+     for(let t=0;t<300&&n<P0.n;t++){const z0=rnd(-10,LEN+14),side=Math.random()<.5?-1:1,d0=rnd(5.6,7),W=rnd(7,11),D=rnd(8,13);const zc=z0+W/2,xc=px(zc)+side*(d0+D/2);
+      if(clearing(xc,zc)>.05||!free(xc,zc,Math.max(W,D)*.5))continue;let ok=true;for(let a=0;a<=W;a+=2.5)if(!okSpot(px(z0+a)+side*d0,z0+a,4.5))ok=false;if(!ok)continue;
+      for(let a=-W/2;a<=W/2;a+=2.2)for(let b=-D/2;b<=D/2;b+=2.2)reg(xc+side*b,zc+a,1.2);
+      const N=Math.round(W*D*20);for(let i=0;i<N;i++){const zz=z0+Math.random()*W,dd=d0+Math.random()*D,xx=px(zz)+side*dd;tmp.position.set(xx,H(xx,zz)-.05,zz);tmp.rotation.set((Math.random()-.5)*.25,Math.random()*6,(Math.random()-.5)*.25);const sc=rnd(.85,1.25);tmp.scale.set(1,sc,1);tmp.updateMatrix();M.push(tmp.matrix.clone());C.push(col.setHSL(rnd(.11,.14),rnd(.7,.85),rnd(.55,.7)).clone())}
+      for(let a=.9;a<W;a+=1.95){const zz=z0+a,xx=px(zz)+side*(d0-.5);const dz=1,ang=Math.atan2(px(zz+dz)-px(zz),dz);put(makeProp('fence'),xx,zz,ang+Math.PI/2,0)}n++}
+     if(M.length){const im=new THREE.InstancedMesh(geo,mat,M.length);M.forEach((m,i)=>{im.setMatrixAt(i,m);im.setColorAt(i,C[i])});im.castShadow=true;im.receiveShadow=true;scene.add(im)}}
+   else if(k==='house'){let n=0;window.__vHouses=[];for(const side of [-1,1]){let z=-15+rnd(0,3);while(z<LEN+18&&n<P0.n){const row=Math.random()<.22?2:1;/* parfois une maison en retrait, en 2e rangée */
+     for(let rw=0;rw<row;rw++){const d=rw?rnd(13.5,15.5):rnd(7.2,8.2),x=px(z)+side*d,sc=rnd(.9,1.15);const r=3.1*sc;
+      if(okSpot(x,z,5.5)&&free(x,z,r)){reg(x,z,r);const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);const ry=ang+(side<0?Math.PI/2:-Math.PI/2)+rnd(-.06,.06);const g=put(makeProp('house',{seed:n*131+Math.abs((z*7)|0)+11}),x,z,ry,.1);g.scale.setScalar(sc);window.__vHouses.push({x,z,ry,side,sc,front:!rw});n++}}
+     z+=rnd(6.2,8.5)+(Math.random()<.18?rnd(4,7):0)}}}
    else if(k==='pillar'){for(let i=0;i<P0.n/2;i++){const z=-6+i*(LEN+10)/(P0.n/2);if(Math.abs(z-ARENA.z)<ARENA.r+1)continue;for(const side of [-1,1]){const x=px(z)+side*3.4;put(makeProp('pillar'),x,z,0,.05)}}
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const x=px(ARENA.z)+Math.cos(a)*(ARENA.r+1.5),z=ARENA.z+Math.sin(a)*(ARENA.r+1.5);if(Math.abs(x-px(z))>3)put(makeProp('pillar'),x,z,0,.05)}}
    else if(k==='palm'&&P0.oasis){for(let i=0;i<P0.n;i++){const a=i/P0.n*6.28+rnd(-.2,.2),r=POND.r+rnd(1.2,3.2);put(makeProp('palm'),POND.x+Math.cos(a)*r,POND.z+Math.sin(a)*r,Math.random()*6)}}
