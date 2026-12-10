@@ -11,7 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
 import {BIOMES,makeProp,v3} from './biomes.js?v=8';
-import {VFX} from './vfx.js?v=3';
+import {VFX} from './vfx.js?v=4';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);

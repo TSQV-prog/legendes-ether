@@ -100,7 +100,7 @@ export class VFX{
     const v=[a.clone().add(side),a.clone().sub(side),b.clone().add(side),b.clone().sub(side)];P.push(...v[0].toArray(),...v[1].toArray(),...v[2].toArray(),...v[1].toArray(),...v[3].toArray(),...v[2].toArray());UV.push(0,0,0,1,1,0,0,1,1,1,1,0)}
    geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));geo.computeBoundingSphere()};
   const build=()=>{const main=path(from,to,5,.16);const lines=[main];const bl=[];for(let k=0;k<(o.branches??3);k++){const i=1+Math.floor(Math.random()*(main.length-2));const a=main[i];const L=from.distanceTo(to)*rnd(.15,.35);const b=a.clone().add(V(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).normalize().multiplyScalar(L));const p2=path(a,b,3,.22);p2.ww=.5;bl.push(p2)}
-   ribbon(glow.geometry,[main],o.w?o.w*5:.42);ribbon(core.geometry,[main],o.w||.06);ribbon(br.geometry,bl,o.w?o.w*2.5:.16)};
+   ribbon(glow.geometry,[main],o.w?o.w*5:.22);ribbon(core.geometry,[main],o.w||.032);ribbon(br.geometry,bl,o.w?o.w*2.5:.08)};
   build();let acc=0;const life=o.life||.38;this.flash(to.clone(),c,7,.3,7);this.sparks(to,16,{col:c,sp0:3,sp1:9,inten:2.2,l0:.15,l1:.4,w:.035,g:3});
   this.burst(to.clone(),{c0:c.clone().lerp(new THREE.Color(1,1,1),.7),c1:c,c2:c.clone().multiplyScalar(.2),r0:.15,r1:.8,life:.3,inten:1.4,freq:3,rim:2});
   return this.add(grp,life,(u,dt)=>{acc+=dt;if(acc>.045){acc=0;build()}const f=(1-u);glow.material.opacity=.55*f;core.material.opacity=f;br.material.opacity=.6*f*(Math.random()<.7?1:.2)})}
