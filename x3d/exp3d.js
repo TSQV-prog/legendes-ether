@@ -345,12 +345,20 @@ export async function startExpedition3D(cfg){
   chest=new THREE.Group();const base=new THREE.Mesh(part(false),mat);base.castShadow=true;chest.add(base);
   chestLid=new THREE.Group();chestLid.position.set(0,cut,zb);const lm=new THREE.Mesh(part(true),mat);lm.position.set(0,-cut,-zb);lm.castShadow=true;chestLid.add(lm);chest.add(chestLid);
   chestIn=new THREE.Mesh(new THREE.PlaneGeometry(geo.boundingBox.max.x*1.6,-zb*1.5),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));chestIn.rotation.x=-Math.PI/2;chestIn.position.y=cut*.9;chest.add(chestIn);
-  /* trésor visible à l'ouverture : tas de pièces d'or, gemmes, gobelet */
-  {const W=geo.boundingBox.max.x*1.5,D=-zb*1.35,hh=h,gold=new THREE.MeshStandardMaterial({color:0xffc43a,metalness:1,roughness:.28,emissive:0x5a3800,emissiveIntensity:.5});
-   const coin=new THREE.CylinderGeometry(hh*.055,hh*.055,hh*.012,14);const N=170;const im=new THREE.InstancedMesh(coin,gold,N);const o=new THREE.Object3D();
-   for(let i=0;i<N;i++){const x=(Math.random()-.5)*W,z=(Math.random()-.5)*D;const d=Math.hypot(x/(W/2),z/(D/2));const y=cut*.82+hh*.2*Math.max(0,1-d*d)+Math.random()*hh*.03;o.position.set(x,y,z+zb*.05);o.rotation.set((Math.random()-.5)*1.2,Math.random()*6,(Math.random()-.5)*1.2);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
-   chest.add(im);const gc=[0xff2a4a,0x2a8aff,0x3aff7a,0xb04aff,0xffffff];for(let i=0;i<9;i++){const g=new THREE.Mesh(new THREE.OctahedronGeometry(hh*(.05+Math.random()*.03),0),new THREE.MeshStandardMaterial({color:gc[i%5],metalness:.2,roughness:.05,emissive:gc[i%5],emissiveIntensity:.6}));g.scale.y=1.4;g.position.set((Math.random()-.5)*W*.8,cut*.82+hh*.16+Math.random()*hh*.08,(Math.random()-.5)*D*.7);g.rotation.set(Math.random(),Math.random()*6,Math.random());chest.add(g)}
-   const gob=new THREE.Group();const cup=new THREE.Mesh(new THREE.CylinderGeometry(hh*.08,hh*.04,hh*.12,14,1,true),gold);cup.position.y=hh*.16;const stem=new THREE.Mesh(new THREE.CylinderGeometry(hh*.012,hh*.012,hh*.09,8),gold);stem.position.y=hh*.06;const ft=new THREE.Mesh(new THREE.CylinderGeometry(hh*.05,hh*.05,hh*.012,14),gold);gob.add(cup,stem,ft);gob.position.set(W*.22,cut*.86+hh*.08,-D*.15);gob.rotation.z=.25;chest.add(gob)}
+  /* trésor visible à l'ouverture : vrai monticule de pièces d'or, gemmes taillées à moitié enfouies, gobelet et collier */
+  {const W=geo.boundingBox.max.x*1.55,D=-zb*1.4,hh=h,base=cut*.78,MH=hh*.3;const mound=(x,z)=>{const d=Math.min(1,Math.hypot(x/(W/2),z/(D/2)));return base+MH*Math.pow(1-d*d,.8)};
+   const gold=new THREE.MeshStandardMaterial({color:0xd89a28,metalness:.85,roughness:.38});
+   const body=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9a6a18,metalness:.7,roughness:.5}));body.scale.set(W*.5,MH*.96,D*.5);body.position.set(0,base,zb*.05);chest.add(body);
+   const coin=new THREE.CylinderGeometry(hh*.05,hh*.05,hh*.011,16);const N=420;const im=new THREE.InstancedMesh(coin,gold,N);const o=new THREE.Object3D();
+   for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());const x=Math.cos(a)*r*W*.5,z=Math.sin(a)*r*D*.5;o.position.set(x,mound(x,z)+Math.random()*hh*.012,z+zb*.05);o.rotation.set((Math.random()-.5)*.9,Math.random()*6,(Math.random()-.5)*.9);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
+   chest.add(im);const gc=[0xe0103a,0x1a6aff,0x18c85a,0x9a2aff,0xffffff,0xff8a10];
+   for(let i=0;i<11;i++){const c=gc[i%6];const g=new THREE.Mesh(i%3?new THREE.OctahedronGeometry(hh*(.045+Math.random()*.03),0):new THREE.IcosahedronGeometry(hh*.05,0),new THREE.MeshPhysicalMaterial({color:c,metalness:0,roughness:.08,clearcoat:1,emissive:c,emissiveIntensity:.18,flatShading:true}));
+    const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.8;const x=Math.cos(a)*r*W*.5,z=Math.sin(a)*r*D*.5;g.scale.y=1.35;g.position.set(x,mound(x,z)+hh*.015,z+zb*.05);g.rotation.set(Math.random()*.8,Math.random()*6,Math.random()*.8);chest.add(g)}
+   const gob=new THREE.Group();const lat=[];for(const [r,y] of [[.01,0],[.06,0],[.06,.012],[.012,.02],[.012,.09],[.035,.1],[.075,.17],[.08,.2]])lat.push(new THREE.Vector2(r*hh,y*hh));const cupG=new THREE.LatheGeometry(lat,20);const cup=new THREE.Mesh(cupG,gold);gob.add(cup);
+   for(let k=0;k<3;k++){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(hh*.014,0),new THREE.MeshStandardMaterial({color:0xe0103a,emissive:0xe0103a,emissiveIntensity:.6}));const a=k/3*6.283;gem.position.set(Math.cos(a)*hh*.072,hh*.15,Math.sin(a)*hh*.072);gob.add(gem)}
+   gob.position.set(W*.2,mound(W*.2,-D*.12)-hh*.02,-D*.12+zb*.05);gob.rotation.z=.12;chest.add(gob);
+   const neck=new THREE.Mesh(new THREE.TorusGeometry(hh*.11,hh*.008,6,40),gold);neck.rotation.x=Math.PI/2-.35;neck.position.set(-W*.22,mound(-W*.22,D*.1)+hh*.01,D*.1+zb*.05);chest.add(neck);
+   chestIn.material.color.set(0xffc860)}
   const s=1.0/h;chest.scale.setScalar(s);const x=px(chestZ);chest.position.set(x,H(x,chestZ),chestZ);chest.rotation.y=Math.PI;scene.add(chest);chest.visible=false}
  // herbe animée : touffes de brins courbes, plus denses au bord du chemin
  const grassU={t:{value:0}};
@@ -938,7 +946,7 @@ export async function startExpedition3D(cfg){
    else if(a.kind==='ash'){if(Math.random()<.03)PP.emit({x:a.x,y:a.y+4,z:a.z,vx:rnd(-.4,.4),vy:-.5,vz:rnd(-.4,.4),life:5,s0:.12,s1:.12,r:.25,gc:.22,b:.22,drag:.05,a0:.6})}
    else if(a.kind==='feather'){if(Math.random()<.012)PP.emit({x:a.x,y:a.y+5,z:a.z,vx:rnd(-.3,.3),vy:-.35,vz:rnd(-.3,.3),life:7,s0:.2,s1:.2,r:1,gc:1,b:1,drag:.05,a0:.85})}}
   for(const t of torches){const f=t.userData.fl;f.scale.setScalar(1.15+Math.sin(T*13+t.position.x)*.12+Math.sin(T*7.3)*.08)}
-  if(chestLid&&chestOpenT>=0&&T>=chestOpenT){const k=Math.min(1,(T-chestOpenT)/.55),e=1-Math.pow(1-k,3),w=T-chestOpenT-.55;chestLid.rotation.x=-1.95*e+(w>0?Math.sin(w*16)*Math.exp(-w*7)*.07:0);chestIn.material.opacity=.9*e;
+  if(chestLid&&chestOpenT>=0&&T>=chestOpenT){const k=Math.min(1,(T-chestOpenT)/.55),e=1-Math.pow(1-k,3),w=T-chestOpenT-.55;chestLid.rotation.x=-1.95*e+(w>0?Math.sin(w*16)*Math.exp(-w*7)*.07:0);chestIn.material.opacity=.12*e;
    if(!chest.userData.burst&&k>.25){chest.userData.burst=1;try{const top=chest.position.clone().add(V(0,.9,0));vfx.flash(top,0xffc040,14,1.6,9);vfx.sparks(top,70,{col:0xffd060,sp0:2,sp1:7,up:true,inten:2.2,l0:.6,l1:1.3,w:.05,g:6});
     const cg=new THREE.CylinderGeometry(.09,.09,.02,12),cm=new THREE.MeshStandardMaterial({color:0xffc43a,metalness:1,roughness:.25,emissive:0x5a3800,emissiveIntensity:.6});vfx.debris(top,22,{geo:cg,mat:cm,up:7,sp:2.6,s0:1,s1:1.3});
     for(let i=0;i<6;i++)vfx.later(.3+i*.25,()=>vfx.sparks(top.clone().add(V(0,-.2,0)),10,{col:0xffe6a0,sp0:.8,sp1:2.2,up:true,g:-1.5,drag:.6,inten:2,l0:.8,l1:1.4,w:.04}))}catch(e){}}}
