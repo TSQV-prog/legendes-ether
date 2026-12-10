@@ -1031,6 +1031,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
  .hx .eslot .iic{width:min(62px,15cqh);height:min(62px,15cqh)}.hxpil{width:min(72px,18cqh)}
 }
 @media (orientation:portrait){.hxcards{display:flex}.hxcards .hlc{width:64px;height:84px}.hxids,.hxcols{grid-template-columns:1fr}}
+
+/* icônes de navigation illustrées (déc. 2026) */
+#nav button b.nimg{filter:none;width:46px;height:46px;display:grid;place-items:center;transform:none!important}
+#nav button b.nimg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000c) saturate(.9) brightness(.85);transition:.2s}
+#nav button.on b.nimg img{filter:drop-shadow(0 0 10px #ffd86a) drop-shadow(0 3px 4px #000) brightness(1.08) sepia(.35);transform:scale(1.12)}
+#nav button{font-family:Georgia,serif;font-size:11.5px!important;color:#d8c9a8;gap:3px}#nav button.on{color:#ffe7a8}
+.hxnav{gap:4px}
+.hxnav button{padding:4px 0 5px;font-family:Georgia,serif;font-size:11px}
+.hxnav .hxim{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 4px #000c) brightness(.85);transition:.2s}
+.hxnav button.on{background:radial-gradient(ellipse at 50% 40%,#ffd86a40,#0000 70%),linear-gradient(#3a2a10,#1a1206);border:1px solid #d9b25a;color:#ffe7a8;box-shadow:0 0 14px #ffc94a55}
+.hxnav button.on .hxim{filter:drop-shadow(0 0 10px #ffd86a) brightness(1.1) sepia(.35);transform:scale(1.1)}
+@media (orientation:landscape) and (max-height:470px){.hxnav .hxim{width:30px;height:30px}#nav button b.nimg{width:32px;height:32px}}
+@media (orientation:portrait){#nav button b.nimg{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -1541,11 +1554,11 @@ function bgHTML(id,sm,arena){
 
 /* ================== INTERFACE ================== */
 let tab='havre', bagF='tout', HSEL=null, HTAB='pro', HSORT='pow';
-const TABS=[['havre','🏰','Havre'],['map','🗺️','Aventure'],['sum','🔮','Invoquer'],['her','🦸','Héros'],['bag','🎒','Sac'],['def','🏆','Défis']];
+const TABS=[['havre','🏰','Havre','house'],['map','🗺️','Aventure','map'],['sum','🔮','Invoquer','orb'],['her','🦸','Héros','helm'],['bag','🎒','Sac','bag'],['def','🏆','Défis','trophy']];
 function render(){
  checkDay();
  $('#top').innerHTML=`<div class="chip"><i>🪙</i>${fmt(S.gold)}</div><div class="chip"><i>💎</i>${S.cr}</div><div class="chip"><i>📜</i>${S.scroll}</div><div class="chip"><i>🧪</i>${S.pot}</div><button class="gear tav" onclick="tavern()">🍺${loginReady()||dqReady()?'<i class=dot></i>':''}</button><button class="gear acvb" onclick="achievements()">🏅${achReadyN()?'<i class=dot></i>':''}</button><button class="gear" onclick="settings()">⚙️</button>`;
- $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('');
+ $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b class="nimg"><img src="ico/${t[3]}.webp" alt=""></b>${t[2]}</button>`).join('');
  const v=$('#view');
  v.className=(tab==='havre'?'hv ':'')+'t-'+tab;
  $('#app').classList.toggle('homeon',tab==='havre'||tab==='map');
@@ -1943,6 +1956,7 @@ function vHer(){
  if(HTAB==='pro')body=hxProfile(h,st);
  if(HTAB==='bio')body=hxBio(h);
  const dots={lvl:S.pot>0&&h.lvl<cap,asc:h.lvl>=cap&&h.tier<4,tal:talPts(h)>0&&h.tier>=1&&TROWS.some((r,i)=>h.tier>=r.t&&(['a','b','s'].some(k=>!canTal(h,'r'+i+k)))),eq:Object.keys(SLOT).some(k=>!h.eq[k]&&S.items.some(i=>i.slot===k&&!owner(i.u)))};
+ const HXIC={pro:'t_profil',lvl:'t_niveau',asc:'medal',eq:'t_equip',tal:'t_talents',sk:'t_tenues',bio:'t_bio'};
  const NAV=[['pro','hx-i-prof','Profil'],['lvl','hx-i-lvl','Niveau'],['asc','hx-i-asc','Éveil'],['eq','hx-i-eq','Équipement'],['tal','hx-i-tal','Talents'],['sk','hx-i-sk','Tenues'],['bio','hx-i-bio','Bio']];
  const nstar=4;
  const sm=innerHeight<500,lcols=Math.max(1,Math.min(sm?2:4,Math.ceil(list.length/Math.max(3,Math.floor((innerHeight-(sm?90:150))/(sm?66:82))))));
@@ -1965,7 +1979,7 @@ function vHer(){
   <div class="hxbody">${body}</div>
   ${HTAB==='pro'||HTAB==='eq'?`<div class="hxbtns"><button class="hxauto" onclick="autoEquip('${h.u}')">ÉQUIPEMENT AUTO</button><button class="hxauto hxun" ${Object.values(h.eq).some(Boolean)?'':'disabled'} onclick="unequipAll('${h.u}')">TOUT DÉSÉQUIPER</button></div>`:''}
  </div>
- <div class="hxnav">${NAV.map(([k,ic,n])=>`<button class="${HTAB===k?'on':''}" onclick="herTab('${k}')"><span class="hxico ${ic}"></span>${n}${dots[k]?'<em></em>':''}</button>`).join('')}</div>
+ <div class="hxnav">${NAV.map(([k,ic,n])=>`<button class="${HTAB===k?'on':''}" onclick="herTab('${k}')"><img class="hxim" src="ico/${HXIC[k]}.webp" alt="">${n}${dots[k]?'<em></em>':''}</button>`).join('')}</div>
 </div>`}
 let HSUB='stats';
 function hxStats(h,st){const d=HD[h.id],c=CLASS[d.cls],T=heroTal(h);
