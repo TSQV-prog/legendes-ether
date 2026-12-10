@@ -11,7 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
 import {BIOMES,makeProp,v3} from './biomes.js?v=8';
-import {VFX} from './vfx.js?v=2';
+import {VFX} from './vfx.js?v=3';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -345,6 +345,12 @@ export async function startExpedition3D(cfg){
   chest=new THREE.Group();const base=new THREE.Mesh(part(false),mat);base.castShadow=true;chest.add(base);
   chestLid=new THREE.Group();chestLid.position.set(0,cut,zb);const lm=new THREE.Mesh(part(true),mat);lm.position.set(0,-cut,-zb);lm.castShadow=true;chestLid.add(lm);chest.add(chestLid);
   chestIn=new THREE.Mesh(new THREE.PlaneGeometry(geo.boundingBox.max.x*1.6,-zb*1.5),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));chestIn.rotation.x=-Math.PI/2;chestIn.position.y=cut*.9;chest.add(chestIn);
+  /* trésor visible à l'ouverture : tas de pièces d'or, gemmes, gobelet */
+  {const W=geo.boundingBox.max.x*1.5,D=-zb*1.35,hh=h,gold=new THREE.MeshStandardMaterial({color:0xffc43a,metalness:1,roughness:.28,emissive:0x5a3800,emissiveIntensity:.5});
+   const coin=new THREE.CylinderGeometry(hh*.055,hh*.055,hh*.012,14);const N=170;const im=new THREE.InstancedMesh(coin,gold,N);const o=new THREE.Object3D();
+   for(let i=0;i<N;i++){const x=(Math.random()-.5)*W,z=(Math.random()-.5)*D;const d=Math.hypot(x/(W/2),z/(D/2));const y=cut*.82+hh*.2*Math.max(0,1-d*d)+Math.random()*hh*.03;o.position.set(x,y,z+zb*.05);o.rotation.set((Math.random()-.5)*1.2,Math.random()*6,(Math.random()-.5)*1.2);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
+   chest.add(im);const gc=[0xff2a4a,0x2a8aff,0x3aff7a,0xb04aff,0xffffff];for(let i=0;i<9;i++){const g=new THREE.Mesh(new THREE.OctahedronGeometry(hh*(.05+Math.random()*.03),0),new THREE.MeshStandardMaterial({color:gc[i%5],metalness:.2,roughness:.05,emissive:gc[i%5],emissiveIntensity:.6}));g.scale.y=1.4;g.position.set((Math.random()-.5)*W*.8,cut*.82+hh*.16+Math.random()*hh*.08,(Math.random()-.5)*D*.7);g.rotation.set(Math.random(),Math.random()*6,Math.random());chest.add(g)}
+   const gob=new THREE.Group();const cup=new THREE.Mesh(new THREE.CylinderGeometry(hh*.08,hh*.04,hh*.12,14,1,true),gold);cup.position.y=hh*.16;const stem=new THREE.Mesh(new THREE.CylinderGeometry(hh*.012,hh*.012,hh*.09,8),gold);stem.position.y=hh*.06;const ft=new THREE.Mesh(new THREE.CylinderGeometry(hh*.05,hh*.05,hh*.012,14),gold);gob.add(cup,stem,ft);gob.position.set(W*.22,cut*.86+hh*.08,-D*.15);gob.rotation.z=.25;chest.add(gob)}
   const s=1.0/h;chest.scale.setScalar(s);const x=px(chestZ);chest.position.set(x,H(x,chestZ),chestZ);chest.rotation.y=Math.PI;scene.add(chest);chest.visible=false}
  // herbe animée : touffes de brins courbes, plus denses au bord du chemin
  const grassU={t:{value:0}};
@@ -423,8 +429,9 @@ export async function startExpedition3D(cfg){
  {const g0=fx.glow.bind(fx),p0=fx.pillar.bind(fx),d0=fx.decal.bind(fx),r0=fx.ring.bind(fx);
   fx.glow=(p,c,s,l)=>{const r=g0(p,c,s,l);try{if(s>=3.5)vfx.blast(p,c,Math.min(1.5,s/5.5));else if(s>=1.6)vfx.sparks(p,8,{col:c,sp0:3,sp1:8,inten:1.6,w:.04,l0:.18,l1:.4})}catch(e){}return r};
   fx.pillar=(p,c,h=6,rr=.6,l=1)=>{const r=p0(p,c,h,rr,l);try{const cc=new THREE.Color(c);if(rr<.75){for(let i=0;i<4;i++)vfx.later(i*.12,()=>vfx.sparks(p.clone().add(new THREE.Vector3((Math.random()-.5),.2,(Math.random()-.5))),7,{col:cc,sp0:1.5,sp1:4,up:true,g:-4,drag:.6,inten:1.6,l0:.6,l1:1.1,w:.05}))}else vfx.column(p,{c0:cc.clone().lerp(new THREE.Color(1,1,1),.75),c1:cc,c2:cc.clone().multiplyScalar(.3),r:rr*1.1,h:h*1.6,life:l*1.15,inten:.22,freq:1.8,spd:3})}catch(e){}return r};
-  fx.decal=(p,c,sz,l,tex,spin,fi)=>{const r=d0(p,c,sz,l,tex,spin,fi);try{if(sz>=5)vfx.scorch(p,{size:sz*.9,glow:c,burn:0x120a06,life:Math.max(3,l*2),inten:1.4})}catch(e){}return r};
-  fx.ring=(p,c,a,b,l,y)=>{const r=r0(p,c,a,b,l,y);try{if(b>=4)vfx.shock(p,{color:c,r1:b*1.1,life:Math.max(.4,l||.5),inten:1.1})}catch(e){}return r}}
+  const isShadow=c=>{const h={};new THREE.Color(c).getHSL(h);return h.h>.7&&h.h<.86&&h.s>.4};
+  fx.decal=(p,c,sz,l,tex,spin,fi)=>{if(isShadow(c))return null;const r=d0(p,c,sz,l,tex,spin,fi);try{if(sz>=5)vfx.scorch(p,{size:sz*.9,glow:c,burn:0x120a06,life:Math.max(3,l*2),inten:1.4})}catch(e){}return r};
+  fx.ring=(p,c,a,b,l,y)=>{if(isShadow(c))return null;const r=r0(p,c,a,b,l,y);try{if(b>=4)vfx.shock(p,{color:c,r1:b*1.1,life:Math.max(.4,l||.5),inten:1.1})}catch(e){}return r}}
  // lucioles & feuilles (permanentes)
  const amb=[];for(const A0 of BIO.amb)for(let i=0;i<A0.n;i++){const z=rnd(-10,LEN+20),x=px(z)+rnd(-12,12);amb.push({x,z,y:H(x,z)+rnd(.4,3),ph:Math.random()*9,kind:A0.k,c:A0.c||[1,1,1],up:A0.up||0})}
  /* décors propres à la région */
@@ -640,7 +647,7 @@ export async function startExpedition3D(cfg){
  const headPos=u=>V(u.pos.x,u.pos.y+(u.side==='h'?1.85*u.scale:(u.hH?u.hH+.25:(u.boss?4.6:u.type==='beast'?1.5:2.0*u.scale/1.1))),u.pos.z);
  const chestPos=u=>V(u.pos.x,u.pos.y+(u.side==='h'?1.1*u.scale:(u.hH?u.hH*.58:(u.boss?2.8:1.0*u.scale))),u.pos.z);
  const SX=(k,...a)=>{try{window.SFX&&window.SFX[k]&&window.SFX[k](...a)}catch(e){}};
- function dmg(a,t,mult,o={}){if(!t.alive)return 0;const em=elemMult(a.el,t.el);const crit=o.crit??Math.random()<(a.side==='h'?.12+(a.critB||0):.06);if(a.sp){if(a.castU>T&&a.ultB)mult*=1+a.ultB;if(a.sp.has('exec')&&t.hp/t.maxHp<.3)mult*=1.5}let v=a.atk*a.atk/(a.atk+t.def)*mult*em*rnd(.92,1.08);if(crit)v*=1.6;if(a.buffT>T)v*=1.25;v=Math.max(1,Math.round(v));
+ function dmg(a,t,mult,o={}){if(!t.alive)return 0;if(a.side==='h'&&a.el==='ombre'&&!o.dot){try{const tp=chestPos(t);const ch=a._chain&&T-a._chain.t<.25&&a._chain.u!==t&&a._chain.u.alive;const fromP=ch?chestPos(a._chain.u):chestPos(a).add(V(0,.25,0));vfx.later(ch?.06:0,()=>vfx.lightning(fromP,tp,0xb45cff,{branches:ch?2:3}));a._chain={t:T,u:t}}catch(e){}}const em=elemMult(a.el,t.el);const crit=o.crit??Math.random()<(a.side==='h'?.12+(a.critB||0):.06);if(a.sp){if(a.castU>T&&a.ultB)mult*=1+a.ultB;if(a.sp.has('exec')&&t.hp/t.maxHp<.3)mult*=1.5}let v=a.atk*a.atk/(a.atk+t.def)*mult*em*rnd(.92,1.08);if(crit)v*=1.6;if(a.buffT>T)v*=1.25;v=Math.max(1,Math.round(v));
   if(t.shield>0){const ab=Math.min(t.shield,v);t.shield-=ab;v-=ab;if(ab>0&&v===0){floatTxt(headPos(t),'Bloqué','sh');return 0}}
   if(RG==='jungle'&&t.alive&&!o.nproc&&Math.random()<.2&&!(t.psn&&t.psn.until>T)){t.psn={until:T+3,v:t.maxHp*.025,next:T+.5,src:a}}
   if(RG==='faille'&&a.alive&&a!==t){a.hp=Math.min(a.maxHp,a.hp+v*.15)}
@@ -840,7 +847,7 @@ export async function startExpedition3D(cfg){
    if(waveI>=nW&&lead>chestZ-3.2&&!chestDone){state='chest';chestT=T}}
   if(state==='fight'){const ms=waveMons[waveI].filter(m=>m.alive);if(!ms.length&&!ended){waveI++;setWave();later(.01,()=>{});if(waveI>=nW&&TW){banner('Étage franchi !','#7dffb0');state='won';later(1.2,()=>{for(const h of alive('h'))if(h.acts&&h.acts.win)play(h,'win',{once:true,restart:true});SX('success')});later(3.2,()=>finish(true));return}if(waveI>=nW){banner('Victoire !','#7dffb0');chest.visible=true;fx.pillar(chest.position,C(0xffd27a),12,1.2,3);fx.glow(chest.position.clone().add(V(0,1,0)),C(0xffe08a),6,1)}state='travel';lead=Math.max(lead,Math.min(...hs.map(h=>h.pos.z))+.5);$('.x3-boss').hidden=!(bossU&&bossU.alive)}}
   if(state==='chest'&&!chestDone){const t=T-chestT;if(t>.3&&!chestDone){chestDone=true;const opener=hs[0];chestOpenT=T+(opener?.75:.1);later(opener?.7:.05,()=>SX('chest'));later(opener?1.25:.6,()=>SX('success'));if(opener){const cp=chest.position;face(opener,cp);const d=play(opener,'pick',{once:true,ts:1.6,restart:true});opener.busy=T+3;
-     later(1.2,()=>{fx.pillar(cp,C(0xffe08a),14,1.4,2.5);fx.ring(cp,C(0xffe9a8),.5,7,1);fx.glow(cp.clone().add(V(0,1,0)),C(0xfff0b0),9,1.2);fx.flash=.5;P.burst(cp.clone().add(V(0,.8,0)),120,{cols:[C(0xffd96a),C(0xfff6c8),C(0x8ff0ff)],sp0:2,sp1:7,up:true,g:6,l0:.8,l1:1.6,s0:.15,s1:.4});
+     later(1.2,()=>{fx.ring(cp,C(0xffe9a8),.5,7,1);fx.glow(cp.clone().add(V(0,1,0)),C(0xfff0b0),9,1.2);fx.flash=.5;P.burst(cp.clone().add(V(0,.8,0)),120,{cols:[C(0xffd96a),C(0xfff6c8),C(0x8ff0ff)],sp0:2,sp1:7,up:true,g:6,l0:.8,l1:1.6,s0:.15,s1:.4});
       for(let i=0;i<20;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.03,14),new THREE.MeshStandardMaterial({color:0xffcf4a,metalness:.9,roughness:.25,emissive:0x6a4a00,emissiveIntensity:.6}));m.position.copy(cp).add(V(0,.9,0));const a=Math.random()*6.3;loot.push({m,v:V(Math.cos(a)*rnd(1,3),rnd(4,7),Math.sin(a)*rnd(1,3)),t:0,st:'fly'});scene.add(m)}
       for(const h of alive('h'))if(h.acts&&h.acts.win)later(.6,()=>play(h,'win',{once:true,restart:true}))});
      later(4.2,()=>finish(true))}else later(1,()=>finish(true))}}
@@ -931,7 +938,10 @@ export async function startExpedition3D(cfg){
    else if(a.kind==='ash'){if(Math.random()<.03)PP.emit({x:a.x,y:a.y+4,z:a.z,vx:rnd(-.4,.4),vy:-.5,vz:rnd(-.4,.4),life:5,s0:.12,s1:.12,r:.25,gc:.22,b:.22,drag:.05,a0:.6})}
    else if(a.kind==='feather'){if(Math.random()<.012)PP.emit({x:a.x,y:a.y+5,z:a.z,vx:rnd(-.3,.3),vy:-.35,vz:rnd(-.3,.3),life:7,s0:.2,s1:.2,r:1,gc:1,b:1,drag:.05,a0:.85})}}
   for(const t of torches){const f=t.userData.fl;f.scale.setScalar(1.15+Math.sin(T*13+t.position.x)*.12+Math.sin(T*7.3)*.08)}
-  if(chestLid&&chestOpenT>=0&&T>=chestOpenT){const k=Math.min(1,(T-chestOpenT)/.55),e=1-Math.pow(1-k,3),w=T-chestOpenT-.55;chestLid.rotation.x=-1.95*e+(w>0?Math.sin(w*16)*Math.exp(-w*7)*.07:0);chestIn.material.opacity=.9*e}
+  if(chestLid&&chestOpenT>=0&&T>=chestOpenT){const k=Math.min(1,(T-chestOpenT)/.55),e=1-Math.pow(1-k,3),w=T-chestOpenT-.55;chestLid.rotation.x=-1.95*e+(w>0?Math.sin(w*16)*Math.exp(-w*7)*.07:0);chestIn.material.opacity=.9*e;
+   if(!chest.userData.burst&&k>.25){chest.userData.burst=1;try{const top=chest.position.clone().add(V(0,.9,0));vfx.flash(top,0xffc040,14,1.6,9);vfx.sparks(top,70,{col:0xffd060,sp0:2,sp1:7,up:true,inten:2.2,l0:.6,l1:1.3,w:.05,g:6});
+    const cg=new THREE.CylinderGeometry(.09,.09,.02,12),cm=new THREE.MeshStandardMaterial({color:0xffc43a,metalness:1,roughness:.25,emissive:0x5a3800,emissiveIntensity:.6});vfx.debris(top,22,{geo:cg,mat:cm,up:7,sp:2.6,s0:1,s1:1.3});
+    for(let i=0;i<6;i++)vfx.later(.3+i*.25,()=>vfx.sparks(top.clone().add(V(0,-.2,0)),10,{col:0xffe6a0,sp0:.8,sp1:2.2,up:true,g:-1.5,drag:.6,inten:2,l0:.8,l1:1.4,w:.04}))}catch(e){}}}
   for(const g of props)if(g.userData.float){g.position.y=g.userData.y0+Math.sin(grassU.t.value*.6+g.userData.ph)*.4;g.rotation.y+=rdt*.2}
   $('.x3-flash').style.opacity=fx.flash;
   if(!noRender)composer.render();uiT+=rdt;if(uiT>.05){uiT=0;updUI()}frames++}

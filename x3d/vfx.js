@@ -71,8 +71,8 @@ export class VFX{
  sparks(pos,n,o){for(let i=0;i<n;i++){const th=Math.random()*6.283,ph=Math.acos(rnd(o.up?.1:-1,1)),sp=rnd(o.sp0??4,o.sp1??12);const d=V(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
   this.spL.push({p:pos.clone().add(d.clone().multiplyScalar(o.r||.2)),v:d.multiplyScalar(sp),t:0,life:rnd(o.l0??.35,o.l1??.8),w:o.w??.05,c:new THREE.Color(o.col).multiplyScalar(o.inten??3),g:o.g??14,drag:o.drag??1.5})}}
  /* débris de roche qui retombent et rebondissent */
- debris(pos,n,o){const mat=new THREE.MeshStandardMaterial({color:o.col||0x6a5a48,roughness:.9,flatShading:true});for(let i=0;i<n;i++){const m=new THREE.Mesh(this.rockGeo,mat);const s=rnd(o.s0??.12,o.s1??.35);m.scale.set(s,s*rnd(.6,1),s*rnd(.7,1.2));m.castShadow=true;m.position.copy(pos);this.scene.add(m);
-  const a=Math.random()*6.283,h=rnd(3,o.up??9),sp=rnd(2,o.sp??7);this.rocks.push({m,v:V(Math.cos(a)*sp,h,Math.sin(a)*sp),w:V(rnd(-9,9),rnd(-9,9),rnd(-9,9)),t:0,life:rnd(2.5,3.5)})}}
+ debris(pos,n,o){const mat=o.mat||new THREE.MeshStandardMaterial({color:o.col||0x6a5a48,roughness:.9,flatShading:true});for(let i=0;i<n;i++){const m=new THREE.Mesh(o.geo||this.rockGeo,mat);const s=rnd(o.s0??.12,o.s1??.35);m.scale.set(s,s*rnd(.6,1),s*rnd(.7,1.2));m.castShadow=true;m.position.copy(pos);this.scene.add(m);
+  const a=Math.random()*6.283,h=rnd(3,o.up??9),sp=rnd(2,o.sp??7);this.rocks.push({m,off:o.geo?.02:s*.6,v:V(Math.cos(a)*sp,h,Math.sin(a)*sp),w:V(rnd(-9,9),rnd(-9,9),rnd(-9,9)),t:0,life:o.life||rnd(2.5,3.5)})}}
  update(dt){this.time+=dt;for(let i=this.q.length-1;i>=0;i--)if(this.q[i].at<=this.time){const f=this.q[i].f;this.q.splice(i,1);f()}
   for(let i=this.items.length-1;i>=0;i--){const it=this.items[i];it.t+=dt;const u=Math.min(1,it.t/it.life);it.upd&&it.upd(u,dt);if(u>=1){this.scene.remove(it.obj);it.obj.geometry&&it.obj.geometry.dispose();it.obj.material&&it.obj.material.dispose();this.items.splice(i,1)}}
   for(const L of this.lights){L.t+=dt;const u=Math.min(1,L.t/L.life);L.l.intensity=L.i0*(1-u)*(1-u)}
@@ -85,12 +85,27 @@ export class VFX{
    M.copy(basis).scale(V(s.w*(1-u*.6),len,1)).setPosition(s.p);this.spk.setMatrixAt(k,M);this.spk.setColorAt(k,s.c.clone().multiplyScalar(1-u));k++}
   this.spk.count=k;this.spk.instanceMatrix.needsUpdate=true;if(this.spk.instanceColor)this.spk.instanceColor.needsUpdate=true;
   for(let i=this.rocks.length-1;i>=0;i--){const r=this.rocks[i];r.t+=dt;r.v.y-=20*dt;r.m.position.addScaledVector(r.v,dt);r.m.rotation.x+=r.w.x*dt;r.m.rotation.y+=r.w.y*dt;
-   const gy=this.ground(r.m.position.x,r.m.position.z)+r.m.scale.y*.6;if(r.m.position.y<gy){r.m.position.y=gy;r.v.y*=-.35;r.v.x*=.6;r.v.z*=.6;r.w.multiplyScalar(.6)}
+   const gy=this.ground(r.m.position.x,r.m.position.z)+r.off;if(r.m.position.y<gy){r.m.position.y=gy;r.v.y*=-.35;r.v.x*=.6;r.v.z*=.6;r.w.multiplyScalar(.6)}
    if(r.t>r.life-.6)r.m.scale.multiplyScalar(1-dt*2.5);if(r.t>r.life){this.scene.remove(r.m);this.rocks.splice(i,1)}}
   for(const [k,it] of this.shields){it.t+=dt;const p=it.getPos();if(p)it.m.position.copy(p);const fi=Math.min(1,it.t/.25),fo=Math.min(1,(it.life-it.t)/.6);const a=Math.max(0,Math.min(fi,fo))*(.85+.15*Math.sin(it.t*5));it.m.material.uniforms.a.value=a;it.m.material.uniforms.time.value=this.time;it.m.scale.setScalar(.92+.08*fi);
    if(it.t>=it.life){this.scene.remove(it.m);it.m.geometry.dispose();it.m.material.dispose();this.shields.delete(k)}}
   this.shake=Math.max(0,this.shake-dt*2.5)}
 
+ /* éclair : trait brisé qui scintille, cœur presque blanc et halo coloré, ramifications ; enchaînement possible */
+ lightning(from,to,color,o={}){const c=new THREE.Color(color);const tex=this._ltex||(this._ltex=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,8,64);const t=new THREE.CanvasTexture(cv);return t})());
+  const mk=(w,col,op)=>new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tex,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  const grp=new THREE.Group();const glow=mk(0,c.clone().multiplyScalar(1.6),.55),core=mk(0,c.clone().lerp(new THREE.Color(1,1,1),.75).multiplyScalar(2.2),1),br=mk(0,c.clone().multiplyScalar(1.3),.6);grp.add(glow,br,core);grp.renderOrder=5;
+  const path=(a,b,n,amp)=>{const pts=[a.clone(),b.clone()];for(let it=0;it<n;it++){const np=[pts[0]];for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];const m=p0.clone().add(p1).multiplyScalar(.5);const L=p0.distanceTo(p1);m.add(V(rnd(-1,1),rnd(-.7,1),rnd(-1,1)).multiplyScalar(L*amp));np.push(m,p1)}pts.splice(0,pts.length,...np)}return pts};
+  const ribbon=(geo,lines,w)=>{const cp=this.cam.position,P=[],UV=[];for(const pts of lines)for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=b.clone().sub(a);const mid=a.clone().add(b).multiplyScalar(.5);const side=d.clone().cross(cp.clone().sub(mid)).normalize().multiplyScalar(w*(pts.ww||1));
+    const v=[a.clone().add(side),a.clone().sub(side),b.clone().add(side),b.clone().sub(side)];P.push(...v[0].toArray(),...v[1].toArray(),...v[2].toArray(),...v[1].toArray(),...v[3].toArray(),...v[2].toArray());UV.push(0,0,0,1,1,0,0,1,1,1,1,0)}
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));geo.computeBoundingSphere()};
+  const build=()=>{const main=path(from,to,5,.16);const lines=[main];const bl=[];for(let k=0;k<(o.branches??3);k++){const i=1+Math.floor(Math.random()*(main.length-2));const a=main[i];const L=from.distanceTo(to)*rnd(.15,.35);const b=a.clone().add(V(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).normalize().multiplyScalar(L));const p2=path(a,b,3,.22);p2.ww=.5;bl.push(p2)}
+   ribbon(glow.geometry,[main],o.w?o.w*5:.42);ribbon(core.geometry,[main],o.w||.06);ribbon(br.geometry,bl,o.w?o.w*2.5:.16)};
+  build();let acc=0;const life=o.life||.38;this.flash(to.clone(),c,7,.3,7);this.sparks(to,16,{col:c,sp0:3,sp1:9,inten:2.2,l0:.15,l1:.4,w:.035,g:3});
+  this.burst(to.clone(),{c0:c.clone().lerp(new THREE.Color(1,1,1),.7),c1:c,c2:c.clone().multiplyScalar(.2),r0:.15,r1:.8,life:.3,inten:1.4,freq:3,rim:2});
+  return this.add(grp,life,(u,dt)=>{acc+=dt;if(acc>.045){acc=0;build()}const f=(1-u);glow.material.opacity=.55*f;core.material.opacity=f;br.material.opacity=.6*f*(Math.random()<.7?1:.2)})}
+ /* éclair en chaîne : source → cible 1 → cible 2 → … */
+ chain(from,targets,color,step=.07){let prev=from;targets.forEach((t,i)=>{const a=prev.clone(),b=t.clone();this.later(i*step,()=>this.lightning(a,b,color,{branches:i?2:3}));prev=t})}
  /* bouclier de lumière autour d'un personnage soigné : sphère à reflets qui suit sa cible plusieurs secondes */
  shield(key,getPos,color,life=3.2,r=1.15){const ex=this.shields.get(key);if(ex){ex.life=Math.max(ex.life,ex.t+life);return}
   const c=new THREE.Color(color);const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{time:{value:0},a:{value:0},c:{value:c},c2:{value:c.clone().lerp(new THREE.Color(1,1,1),.6)}},
