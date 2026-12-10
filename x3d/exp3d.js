@@ -352,8 +352,15 @@ export async function startExpedition3D(cfg){
    const coin=new THREE.CylinderGeometry(hh*.05,hh*.05,hh*.011,16);const N=420;const im=new THREE.InstancedMesh(coin,gold,N);const o=new THREE.Object3D();
    for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());const x=Math.cos(a)*r*W*.5,z=Math.sin(a)*r*D*.5;o.position.set(x,mound(x,z)+Math.random()*hh*.012,z+zb*.05);o.rotation.set((Math.random()-.5)*.9,Math.random()*6,(Math.random()-.5)*.9);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
    chest.add(im);const gc=[0xe0103a,0x1a6aff,0x18c85a,0x9a2aff,0xffffff,0xff8a10];
-   for(let i=0;i<11;i++){const c=gc[i%6];const g=new THREE.Mesh(i%3?new THREE.OctahedronGeometry(hh*(.045+Math.random()*.03),0):new THREE.IcosahedronGeometry(hh*.05,0),new THREE.MeshPhysicalMaterial({color:c,metalness:0,roughness:.08,clearcoat:1,emissive:c,emissiveIntensity:.18,flatShading:true}));
-    const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.8;const x=Math.cos(a)*r*W*.5,z=Math.sin(a)*r*D*.5;g.scale.y=1.35;g.position.set(x,mound(x,z)+hh*.015,z+zb*.05);g.rotation.set(Math.random()*.8,Math.random()*6,Math.random()*.8);chest.add(g)}
+   /* gemmes taillées : brillant (couronne + pavillon à facettes), ovale, émeraude ; cœur lumineux et éclat scintillant */
+   const gemCut=(kind,r)=>{let pts;if(kind===0)pts=[[0,-.9],[1,0],[.92,.12],[.55,.32],[0,.32]];else if(kind===1)pts=[[0,-.7],[.7,-.25],[1,0],[.85,.22],[.45,.34],[0,.34]];else pts=[[0,-.5],[.95,-.1],[1,0],[1,.1],[.7,.3],[0,.3]];
+    const g=new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x*r,y*r)),kind===2?4:8);if(kind===1)g.scale(1,1,.72);if(kind===2)g.scale(1.25,1,.8);return g.toNonIndexed()};
+   const spk=new THREE.SpriteMaterial({map:TEX.soft,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55});
+   for(let i=0;i<12;i++){const c=new THREE.Color(gc[i%6]);const kind=i%3,r=hh*(.07+Math.random()*.03);const geo2=gemCut(kind,r);geo2.computeVertexNormals();
+    const mat=new THREE.MeshPhysicalMaterial({color:c,metalness:.05,roughness:.02,clearcoat:1,clearcoatRoughness:0,specularIntensity:1,specularColor:new THREE.Color(1,1,1),sheen:.5,sheenColor:c.clone().lerp(new THREE.Color(1,1,1),.5),emissive:c,emissiveIntensity:.12,flatShading:true});
+    const g=new THREE.Group();const shell=new THREE.Mesh(geo2,mat);const core=new THREE.Mesh(new THREE.OctahedronGeometry(r*.35,0),new THREE.MeshBasicMaterial({color:c.clone().lerp(new THREE.Color(1,1,1),.4),transparent:true,opacity:.85}));core.position.y=-r*.15;g.add(core,shell);
+    if(i%2===0){const sp=new THREE.Sprite(spk);sp.scale.setScalar(r*1.1);sp.position.set(r*.3,r*.4,0);g.add(sp)}
+    const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*.8;const x=Math.cos(a)*rr*W*.5,z=Math.sin(a)*rr*D*.5;g.position.set(x,mound(x,z)+r*.45,z+zb*.05);g.rotation.set((Math.random()-.5)*.5,Math.random()*6,(Math.random()-.5)*.5);chest.add(g)}
    const gob=new THREE.Group();const lat=[];for(const [r,y] of [[.01,0],[.06,0],[.06,.012],[.012,.02],[.012,.09],[.035,.1],[.075,.17],[.08,.2]])lat.push(new THREE.Vector2(r*hh,y*hh));const cupG=new THREE.LatheGeometry(lat,20);const cup=new THREE.Mesh(cupG,gold);gob.add(cup);
    for(let k=0;k<3;k++){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(hh*.014,0),new THREE.MeshStandardMaterial({color:0xe0103a,emissive:0xe0103a,emissiveIntensity:.6}));const a=k/3*6.283;gem.position.set(Math.cos(a)*hh*.072,hh*.15,Math.sin(a)*hh*.072);gob.add(gem)}
    gob.position.set(W*.2,mound(W*.2,-D*.12)-hh*.02,-D*.12+zb*.05);gob.rotation.z=.12;chest.add(gob);
