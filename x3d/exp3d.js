@@ -10,7 +10,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
-import {BIOMES,makeProp,v3} from './biomes.js?v=6';
+import {BIOMES,makeProp,v3} from './biomes.js?v=7';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -135,7 +135,7 @@ export async function startExpedition3D(cfg){
  // étalonnage « anime » : couleurs fraîches et saturées, ombres bleutées, hautes lumières chaudes
  const grade=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
-   c=mix(vec3(l),c,1.25);c+=vec3(.0,.02,.05)*pow(1.-l,3.);c=mix(c,c*vec3(1.05,1.02,.95),smoothstep(.55,1.,l));
+   c=mix(vec3(l),c,${(BIO.sat||1.25).toFixed(2)});c+=vec3(.0,.02,.05)*pow(1.-l,3.);c=mix(c,c*vec3(1.05,1.02,.95),smoothstep(.55,1.,l));
    c=(c-.5)*1.05+.5+.012;vec2 q=vUv-.5;c*=1.-.22*dot(q,q);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});composer.addPass(grade);
  function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;R.setSize(w,h);composer.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w/h<.75?55:45;cam.updateProjectionMatrix()}
  resize();addEventListener('resize',resize);
@@ -152,15 +152,15 @@ export async function startExpedition3D(cfg){
  const loadG=u=>job(L.loadAsync(base+u));
  const getJ=u=>job(fetch(base+u).then(r=>r.json()));
  const A={};
- const pGrass=loadTex('tex/grass.jpg'),pDirt=loadTex('tex/dirt.jpg');
+ const pGrass=loadTex('tex/grass.jpg'),pDirt=loadTex('tex/dirt.jpg');const pPaint=BIO.painted?['grass','dirt','moss','stone'].map(k=>loadTex('tex/'+BIO.painted+'_'+k+'.jpg')):null;
  const ENV=['treeA','treeB','rocks','bush','mush','log','arch','chest'];const pEnv=ENV.map(n=>loadG('env/'+n+'.json'));
  const QN=BIO.qn?[...new Set([...(BIO.qn.trees||[]),...(BIO.qn.bush||[]),...(BIO.qn.fl||[])].map(t=>t[0]))]:[];const pQN=QN.map(n=>loadG('env/qn/'+n+'.json'));
  const pMon={};for(const m of needMon)pMon[m]=loadG(MON3D[m].file);
  const pHero=heroesCfg.map(h=>{const d=HERO3D[h.id];if(!d)return Promise.resolve(null);
   const pc=loadG(d.glb||d.char);const pa=d.glb?Promise.resolve(null):d.pack?getJ(d.pack):Promise.all(Object.values(d.gltfClips).map(n=>loadG('hero/baldo_m_'+n+'.json')));return Promise.all([pc,pa])});
  const pArt=heroesCfg.map(h=>HERO3D[h.id]?Promise.resolve(null):job(new Promise(ok=>texL.load(h.art,t=>{t.colorSpace=THREE.SRGBColorSpace;ok(t)},undefined,()=>ok(null)))));
- let grassT,dirtT,envG,monG={},heroG,artT;
- try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt);const qnG=await Promise.all(pQN);QN.forEach((n,i)=>A['qn_'+n]=qnG[i])}
+ let grassT,dirtT,paintT=null,envG,monG={},heroG,artT;
+ try{[grassT,dirtT]=await Promise.all([pGrass,pDirt]);if(pPaint)paintT=await Promise.all(pPaint);envG=await Promise.all(pEnv);for(const k in pMon)monG[k]=await pMon[k];heroG=await Promise.all(pHero);artT=await Promise.all(pArt);const qnG=await Promise.all(pQN);QN.forEach((n,i)=>A['qn_'+n]=qnG[i])}
  catch(e){console.error(e);$('.x3-lm').textContent='Impossible de charger la 3D.';throw e}
  ENV.forEach((n,i)=>A[n]=envG[i]);
 
@@ -198,10 +198,10 @@ export async function startExpedition3D(cfg){
  const gw=90,gl=150,gseg=[150,250];const gg=new THREE.PlaneGeometry(gw,gl,gseg[0],gseg[1]);gg.rotateX(-Math.PI/2);gg.translate(0,0,LEN/2);
  {const p=gg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));gg.computeVertexNormals()}
  const gmat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,metalness:0});
- gmat.onBeforeCompile=s=>{s.uniforms.tG={value:grassT};s.uniforms.tD={value:dirtT};s.uniforms.arena={value:V(px(ARENA.z),ARENA.z,ARENA.r)};
+ gmat.onBeforeCompile=s=>{s.uniforms.tG={value:grassT};if(paintT){s.uniforms.pG={value:paintT[0]};s.uniforms.pD={value:paintT[1]};s.uniforms.pM={value:paintT[2]};s.uniforms.pS={value:paintT[3]}}s.uniforms.tD={value:dirtT};s.uniforms.arena={value:V(px(ARENA.z),ARENA.z,ARENA.r)};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vW;uniform sampler2D tG;uniform sampler2D tD;uniform vec3 arena;
+ varying vec3 vW;uniform sampler2D tG;uniform sampler2D tD;uniform vec3 arena;${paintT?'uniform sampler2D pG;uniform sampler2D pD;uniform sampler2D pM;uniform sampler2D pS;':''}
  float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),u.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x),u.y);}
  float pxz(float z){return 3.2*sin(z*.055)+1.4*sin(z*.13+1.);}`).replace('#include <map_fragment>',`
@@ -223,6 +223,13 @@ export async function startExpedition3D(cfg){
   d=mix(vec3(.15,.13,.11),stn,ed);cobE=ed*(.6+.4*smoothstep(0.,.6,.75-F1));}`:''}
  float edgeD=smoothstep(.9,1.9,dist);d=mix(d,${v3(BIO.ground.de)},edgeD*.45);
  float wet=smoothstep(.66,.8,n2(vW.xz*.35+11.))*(1.-edgeD);d*=1.-wet*.18;
+ ${paintT?`/* sol peint à la main : herbe + sous-bois moussu, chemin de terre avec passages dallés */
+ {vec2 pu=vW.xz*.085;vec3 pg=texture2D(pG,pu).rgb,pg2=texture2D(pG,vec2(pu.y,-pu.x)*.71+.37).rgb,pm=texture2D(pM,vW.xz*.075+.21).rgb;
+  vec3 G=mix(pg,pg2,smoothstep(.35,.65,nb));G=mix(G,pm,smoothstep(.5,.72,nn)*.75);G*=mix(.9,1.08,smoothstep(.3,.7,nf));
+  g=G*${v3(BIO.paintTint||[1,1,1])};
+  vec3 D=mix(texture2D(pD,vW.xz*.19).rgb,texture2D(pD,vec2(-vW.z,vW.x)*.13+.5).rgb,.5);D=mix(D,vec3(dot(D,vec3(.33))),.35)*${v3(BIO.dirtTint||[.8,.74,.66])};
+  float st=smoothstep(.42,.55,n2(vW.xz*.09+9.));vec3 Ds=texture2D(pS,vW.xz*.3).rgb;
+  d=mix(D,Ds,st*smoothstep(1.6,.6,pathD));d=mix(d,G*.8,smoothstep(.75,1.,m<1.?1.-m:0.)*.0);}`:''}
  vec3 col=mix(g,d,m);
  // liseré d'herbe plus sombre au contact du chemin
  col*=1.-.16*smoothstep(.4,.0,abs(m-.45))*(1.-m);

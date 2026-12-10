@@ -14,7 +14,7 @@ const FORET={
  water:{deep:[.008,.07,.16],sh:[.05,.3,.3],foam:[.8,.9,.95],hl:[.6,.8,.9],a:.88},
  blades:{b0:[.05,.17,.05],b1:[.1,.26,.06],m0:[.14,.38,.07],m1:[.26,.52,.08],t0:[.4,.66,.1],t1:[.56,.76,.14],ty:[.86,.84,.38],tf:[.9,.86,.5],em:[.08,.11,.02],lawn:1,tall:1,edge:1},
  flowers:{n:1500,cols:[0xffffff,0xfff27a,0xffffff,0xc9b2ff,0x9fd8ff]},
- pebble:[1.02,1,.92],slab:[1,.95,.86],slabs:60,ferns:1,fernHue:[.22,.28],
+ pebble:[1.02,1,.92],slab:[1,.95,.86],slabs:60,ferns:1,fernHue:[.22,.28],painted:null,paintTint:[1,1,1],
  trees:{n:1,tint:null},bush:{n:1,tint:null},rocks:{n:1,tint:null},mush:{n:1,em:0x6a3cff},logs:1,arches:[10],archTint:null,
  shafts:{n:10,col:0xfff0c8},amb:[{k:'fly',n:135,c:[.75,1,.35]},{k:'leaf',n:45}],runes:0x7dffb0,
  props:[],crack:null,
@@ -22,8 +22,12 @@ const FORET={
 
 const mk=o=>{const b=JSON.parse(JSON.stringify(FORET));for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k]))Object.assign(b[k],o[k]);else b[k]=o[k]}return b};
 
+/* essai déc. 2026 : la forêt reçoit un sol peint à la main */
+const FORET2=mk({painted:'foret',paintTint:[.92,1,.9],dirtTint:[.78,.7,.6],slabs:0,sat:1.08,
+ blades:{b0:[.03,.11,.04],b1:[.06,.17,.05],m0:[.09,.25,.06],m1:[.16,.36,.07],t0:[.2,.4,.08],t1:[.28,.48,.1],ty:[.42,.52,.16],tf:[.55,.58,.28],em:[.02,.04,.01],lawn:0,tall:0,edge:1},
+ trees:{n:1,tint:null}});
 export const BIOMES={
- foret:FORET,
+ foret:FORET2,
  // Village des Lanternes : fin d'après-midi dorée, ruelles pavées, lanternes et maisons à colombages
  village:mk({name:'village',
   sky:{top:[.14,.22,.55],mid:[.62,.5,.62],hor:[1,.74,.5],m1:[.62,.5,.58],m2a:[.38,.32,.42],m2b:[.6,.46,.5],below:[.8,.6,.5],sun:[1,.7,.4],cloud:[1,.86,.74],cshade:[.72,.52,.6]},

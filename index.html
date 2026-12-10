@@ -1845,7 +1845,7 @@ async function start3D(){
  B={si,mode:null,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=10')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=11')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
  const ms=monStats(si.p,false),mb=monStats(si.p,true);if(si.mod){const tm2=si.mod.id;for(const o of [ms,mb]){if(tm2==='blinde')o.def*=1.5;if(tm2==='rapide')o.spd=(o.spd||100)*1.35;if(tm2==='colosse')o.hp*=1.4;if(tm2==='furie')o.atk*=1.25}}
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',
   stage:{title:si.tower?'Tour — étage '+si.tower:r.n+' — '+(si.boss?'Boss':'Étape '+(si.j+1)),towerRoom:!!si.tower,waves:si.waves,regen:r.id==='foret',region:r.id,bossName:r.boss[0]},
@@ -1864,7 +1864,7 @@ async function startDef(ri,uids){const r=REGIONS[ri];
  B={si:{r,ri,def:true},mode:'def',heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=10')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=11')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
  const p=ri*STAGES+1,ms=monStats(p,false),mb=monStats(p+4,true);
  const waves=[r.mons.map(t=>({type:t,el:r.el})),[{type:r.boss[1],el:r.el,boss:true}]];
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',mode:'def',
