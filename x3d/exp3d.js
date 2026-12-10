@@ -25,7 +25,7 @@ function noise(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=f
 
 /* ======================= TERRAIN ======================= */
 const px=z=>3.2*Math.sin(z*.055)+1.4*Math.sin(z*.13+1);
-const ARENA={z:74,r:9};
+const ARENA={z:170,r:9};/* chemin doublé (déc. 2026) : arène du boss au bout d'un parcours de 192 m */
 const POND={x:0,z:33,r:6.5};POND.x=px(33)-14;
 function clearing(x,z){const dz=z-ARENA.z,dx=x-px(ARENA.z);return Math.max(0,1-Math.hypot(dx,dz)/ARENA.r)}
 let TWH=null,HFLAT=0;const torches=[];// étage de la Tour : sol plat dans la salle ronde
@@ -167,7 +167,7 @@ export async function startExpedition3D(cfg){
  ENV.forEach((n,i)=>A[n]=envG[i]);
 
  /* ----- monde ----- */
- const LEN=96;
+ const LEN=192;
  scene.fog=new THREE.Fog(BIO.fog[0],BIO.fog[1],BIO.fog[2]);R.toneMappingExposure=BIO.light.exp||1;
  // ciel
  const sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0}},
@@ -197,7 +197,7 @@ export async function startExpedition3D(cfg){
  const sun=new THREE.DirectionalLight(BIO.light.sc,BIO.light.si);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
  const fill=new THREE.DirectionalLight(BIO.light.fc,BIO.light.fi);fill.position.set(20,15,-30);scene.add(fill);
  // sol
- const gw=90,gl=150,gseg=[150,250];const gg=new THREE.PlaneGeometry(gw,gl,gseg[0],gseg[1]);gg.rotateX(-Math.PI/2);gg.translate(0,0,LEN/2);
+ const gw=90,gl=LEN+54,gseg=[150,Math.round((LEN+54)*1.67)];const gg=new THREE.PlaneGeometry(gw,gl,gseg[0],gseg[1]);gg.rotateX(-Math.PI/2);gg.translate(0,0,LEN/2);
  {const p=gg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));gg.computeVertexNormals()}
  const gmat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,metalness:0});
  gmat.onBeforeCompile=s=>{s.uniforms.tG={value:grassT};if(paintT){s.uniforms.pG={value:paintT[0]};s.uniforms.pD={value:paintT[1]};s.uniforms.pM={value:paintT[2]};s.uniforms.pS={value:paintT[3]}}s.uniforms.tD={value:dirtT};s.uniforms.arena={value:V(px(ARENA.z),ARENA.z,ARENA.r)};
@@ -437,7 +437,7 @@ export async function startExpedition3D(cfg){
   const KS=BIO.kkScale||5.5;const kk=(n,sc=1)=>{const src=KK[n];if(!src)return null;if(!n.startsWith('building'))sc*=n.startsWith('fence')?.45:.6;const m=src.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});m.scale.setScalar(KS*sc);const w=new THREE.Group();w.add(m);w.userData.h=new THREE.Box3().setFromObject(m).max.y;return w};
   const pickW=l=>{let t=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const e of l){t-=e[1];if(t<=0)return e}return l[0]};
   const put=(g,x,z,ry,sink=0)=>{g.position.set(x,H(x,z)-sink,z);g.rotation.y=ry;scene.add(g);props.push(g);if(g.userData.glow){const sp=new THREE.Sprite(glowM(g.userData.glow.col));sp.scale.setScalar(1.6);sp.position.copy(g.userData.glow.pos);g.add(sp)}return g};
-  for(const P0 of BIO.props){const k=P0.k;
+  for(const P00 of BIO.props){const P0={...P00,n:Math.round(P00.n*LEN/96)};const k=P0.k;
    if(k==='lantern'){for(let i=0;i<P0.n;i++){const z=-8+i*(LEN+14)/P0.n+rnd(-.5,.5),side=i%2?1:-1,x=px(z)+side*2.9;if(clearing(x,z)>.5||!free(x,z,.8))continue;reg(x,z,.8);put(makeProp('lantern'),x,z,side>0?Math.PI:0)}}
    else if(k==='skyl'){for(let i=0;i<P0.n;i++){const z=rnd(-5,LEN+20),x=px(z)+rnd(-14,14);const g=put(makeProp('skyl'),x,z,0);g.position.y+=rnd(6,14);g.userData.y0=g.position.y;g.userData.ph=Math.random()*6}}
    else if(k==='fence'){for(let i=0;i<P0.n;i++){const z=-10+i*(LEN+14)/P0.n,side=i%2?1:-1,x=px(z)+side*rnd(4.6,5.2);if(clearing(x,z)>.3)continue;const dz=1,ang=Math.atan2(px(z+dz)-px(z),dz);put(makeProp('fence'),x,z,ang+Math.PI/2,0)}}
@@ -606,7 +606,7 @@ export async function startExpedition3D(cfg){
   u.obj.position.y=(u.obj.userData.y0??(u.obj.userData.y0=u.obj.position.y))+(moving?Math.abs(Math.sin(u.ph))*.08:0)}
 
  /* ----- vagues ----- */
- const waves=cfg.stage.waves;const nW=waves.length;const waveZ=TW?waves.map(()=>ARENA.z+2.6):waves.map((w,i)=>i===nW-1&&w.some(m=>m.boss)?ARENA.z:18+i*(46/Math.max(1,nW-1||1))*(nW>1?1:0)+ (nW===1?16:0));
+ const waves=cfg.stage.waves;const nW=waves.length;const waveZ=TW?waves.map(()=>ARENA.z+2.6):(()=>{const hb=waves.length&&waves[nW-1].some(m=>m.boss),nn=hb?nW-1:nW,zEnd=hb?ARENA.z-26:LEN-28;return waves.map((w,i)=>hb&&i===nW-1?ARENA.z:nn<=1?34:18+i*(zEnd-18)/(nn-1))})();
  const waveMons=waves.map((w,i)=>{const z0=waveZ[i];const n=w.length;return w.map((m,j)=>{const type=m.boss?BIO.boss.type:TM(m.type);const off=n===1?0:(j/(n-1)-.5)*Math.min(6,n*2.2);const z=z0+(m.boss?3:Math.abs(off)*.35+rnd(0,1.2));const x=px(z)+off;
    return spawnMonster(type,!!m.boss,V(x,0,z),Object.assign({el:m.el},m.boss?cfg.monBoss:cfg.mon))})});
  for(const u of units){u.spd0=u.spd;if(RG==='lagon'&&!(u.side==='h'&&u.el==='eau')){u.spd*=.75;u.spd0=u.spd;u.mvK=.8}}let windT=6;
