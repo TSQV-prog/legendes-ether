@@ -891,6 +891,81 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .hf2 span{display:block;width:56%;height:56%;margin:-6px auto 0}.hf2 b{margin-top:-4px}.hf2 span img{width:100%;height:100%}.home2 .hfight{right:calc(16px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){.home2 .hstage{left:calc((100cqw - max(100cqw,175cqh))*.5)}.hress{top:calc(66px + env(safe-area-inset-top));gap:6px}.hres{min-width:70px;margin-left:12px}.hmbar{padding:0 8px env(safe-area-inset-bottom);height:calc(150px + env(safe-area-inset-bottom));flex-direction:column;justify-content:flex-end}.hshop{display:none}.hmenu{flex:none;width:100%}.hmi{min-width:0}.home2 .hfight{bottom:calc(84px + env(safe-area-inset-bottom));width:80px;height:80px}}
 @media (max-height:420px){.hmbar{height:calc(64px + env(safe-area-inset-bottom))}.hmi .hico{width:26px;height:26px}.hshop span{width:64px;height:64px;padding:13px}.home2 .hfight{width:84px;height:84px}}
+
+/* écran de préparation au combat : bannières (déc. 2026) */
+
+.sheet.prepm{position:relative;isolation:isolate;overflow-x:hidden;background:#100c08;border:2px solid #8a6a2a;box-shadow:0 0 0 1px #000,0 18px 50px #000c;color:#f6ecd6}
+.sheet.prepm:before{content:"";position:absolute;inset:0;background:var(--pbg) center/cover;filter:blur(3px) brightness(.42) saturate(1.1);z-index:-2;transform:scale(1.05)}
+.sheet.prepm:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 0,#000a 78%),linear-gradient(#0008,transparent 25%,transparent 60%,#000c);z-index:-1;pointer-events:none}
+.sheet.prepm .x{background:#0009;border:2px solid #8a6a2a;color:#f6ecd6}
+.prepm h2.ptl{margin:0 46px 0 0;font:700 25px/1.15 Cinzel,Georgia,serif;letter-spacing:1.5px;text-transform:uppercase;color:#d9b25a;text-shadow:0 2px 0 #000,0 0 18px #000}
+.prepm h2.ptl small{font:900 12px Nunito,sans-serif;color:#fff;letter-spacing:3px;margin-left:8px;padding:2px 9px;border:1px solid #ffb199;border-radius:4px;background:#8a2216;vertical-align:4px}
+.prepm .prule{display:inline-block;margin:8px 0 6px;padding:5px 12px;border-radius:8px;background:#15110cdd;border:1px solid #ffffff1a;font-size:12.5px;font-weight:800;color:#bfae8c;line-height:1.35}.prepm .prule b{color:#ffd86a;margin-right:4px}
+.pfoes{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 6px;position:relative;min-height:96px}
+.pfoes:before{content:"";position:absolute;left:8%;right:8%;bottom:2px;height:20px;background:radial-gradient(ellipse,#000b,transparent 70%)}
+.pfoes>div{position:relative;text-align:center}.pfoes .pb:after{content:"BOSS";position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:2px;color:#fff;background:#b3261e;border:1px solid #ffb199;border-radius:4px;padding:0 5px;z-index:2}
+.pfoes i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;background:#000a;border-radius:9px;padding:0 4px}
+.pduel{margin:8px 0 10px;padding:9px 14px 12px;border-radius:14px;background:#15110cdd;border:1px solid #ffffff1a;box-shadow:inset 0 1px 0 #ffffff12}
+.pduel .dt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pduel .pw span{display:block;font-size:10.5px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#bfae8c}
+.pduel .pw b{font-size:28px;line-height:1;font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #000}.pduel .pw.r{text-align:right}.pduel .pw.r b{color:#e9dcc0;font-size:22px}
+.pverd{text-align:center}.pverd b{display:inline-block;font-size:14px;font-weight:900;letter-spacing:1px;padding:5px 13px;border-radius:999px;color:#fff;background:linear-gradient(var(--vc),color-mix(in srgb,var(--vc) 55%,#000));border:1px solid color-mix(in srgb,var(--vc) 60%,#fff);box-shadow:0 0 18px color-mix(in srgb,var(--vc) 45%,transparent);white-space:nowrap}
+.pverd small{display:block;font-size:10.5px;color:#bfae8c;font-weight:800;margin-top:3px}
+.pgauge{position:relative;height:13px;margin-top:20px;border-radius:8px;background:linear-gradient(90deg,#7a1f1a 0,#b3471e 22%,#c9a227 40%,#3c9a44 58%,#1f7a2e 100%);box-shadow:inset 0 0 0 1px #0008,inset 0 2px 4px #0007}
+.pgauge .rec{position:absolute;top:-6px;bottom:-6px;left:40%;width:3px;background:#fff;box-shadow:0 0 6px #fff}
+.pgauge .rec:after{content:"Conseillé";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#fff;white-space:nowrap}
+.pgauge .me{position:absolute;top:50%;width:24px;height:24px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#fff3c0,#d9a52a);border:2px solid #fff;box-shadow:0 0 12px #ffd76a;transition:left .6s}
+.pgauge .me:after{content:"⚔";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-45deg);font-size:12px;color:#3a2405}
+.plines{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin:2px 0 4px}
+.pgrp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pgrp>.lab{font-size:10.5px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:2px 10px;border-radius:4px;white-space:nowrap}
+.pgrp.f>.lab{color:#ffd2b8;background:#6a1e12cc;border:1px solid #d9774f}.pgrp.b>.lab{color:#e5e0d2;background:#3a3a36cc;border:1px solid #9a968a}
+.pgrp .row{display:flex;gap:14px;align-items:flex-end;flex-wrap:nowrap}
+.pban{--a:.66;--w:140px;--h:286px;position:relative;width:var(--w);height:var(--h);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;filter:drop-shadow(0 8px 10px #000c);transition:transform .15s}
+.pban:active{transform:scale(.96)}.pgrp.f .pban{--w:152px;--h:306px}
+.pban .cl{position:absolute;inset:14px 0 0;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%);background:linear-gradient(180deg,var(--ec2) 0,#0d0b09 78%)}
+.pban .cl:before{content:"";position:absolute;inset:3px;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%);background:linear-gradient(180deg,color-mix(in srgb,var(--ec) 42%,#120e0a) 0,#120e0a 70%)}
+.pban .rod{position:absolute;top:7px;left:-7px;right:-7px;height:13px;border-radius:7px;background:linear-gradient(#f3d98a,#a77a22 60%,#5e3f0d);box-shadow:0 2px 4px #000a;z-index:3}
+.pban .rod:before,.pban .rod:after{content:"";position:absolute;top:-3px;width:16px;height:19px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff2c4,#b8862a 60%,#5e3f0d)}.pban .rod:before{left:-5px}.pban .rod:after{right:-5px}
+.pban .art{position:absolute;left:3px;right:3px;top:20px;height:calc(var(--h)*var(--a));overflow:hidden}
+.pban .art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--ec) 38%,transparent),transparent 65%)}
+.pban .art img{position:absolute;left:50%;top:5px;height:250%;transform:translateX(-50%)}
+.pban .art:after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,#120e0a)}
+.pban .el{position:absolute;top:24px;left:7px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:radial-gradient(circle at 40% 35%,var(--ec),color-mix(in srgb,var(--ec) 40%,#000));border:2px solid #f3d98a;box-shadow:0 2px 6px #000;z-index:2}
+.pban .rar{position:absolute;top:26px;right:7px;z-index:2;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:5px;background:#000b;border:1px solid var(--rc);color:var(--rc)}
+.pban .inf{position:absolute;left:0;right:0;top:calc(20px + var(--h)*var(--a) - 14px);text-align:center;z-index:2}
+.pban .nm{font:700 18px/1.1 Cinzel,Georgia,serif;color:#fff;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.pban .ci{font-size:10.5px;font-weight:800;color:#bfae8c;white-space:nowrap}
+.pban .pp{margin-top:2px;font-size:13.5px;font-weight:900;color:#ffe08a}
+.pban .adv{position:absolute;top:calc(20px + var(--h)*var(--a) - 38px);left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;color:#fff;background:linear-gradient(#ff9a3c,#c2501b);border:1px solid #ffd29a;box-shadow:0 0 10px #ff7a2a88}
+.pban .adv.mal{background:linear-gradient(#8a2a2a,#4a1010);border-color:#ff8a8a;box-shadow:none}
+.pban .sw{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);z-index:4;font-size:10px;font-weight:900;color:#1b1408;background:linear-gradient(#f3d98a,#b8862a);border-radius:999px;padding:2px 8px;white-space:nowrap;box-shadow:0 2px 4px #000}
+.pban.empty .cl{background:#ffffff22}.pban.empty .cl:before{background:#0c0a08cc}.pban.empty .plus{position:absolute;inset:14px 0 0;display:grid;place-items:center;font-size:40px;color:#ffffff66;font-weight:300}
+.prepm .plg{text-align:center;font-size:11px;color:#bfae8c;font-weight:800;margin:12px 0 10px;line-height:1.4}
+.prepm .pbt{display:flex;gap:12px}
+.prepm .pbt .btn{height:54px;font-size:17px}.prepm .pbt .btn.ghost{flex:1;background:linear-gradient(#2b2219,#17120d);border:2px solid #5e4a2a;color:#f6ecd6;box-shadow:none}
+.prepm .pbt .btn.go{flex:1.5;font-size:20px;letter-spacing:1px}
+.prepm .lnk2d{color:#bfae8c}
+@media (max-width:600px){
+ .prepm h2.ptl{font-size:19px}.prepm .prule{font-size:11px}
+ .pfoes{min-height:70px}.pduel .pw b{font-size:21px}.pduel .pw.r b{font-size:16px}.pverd b{font-size:11.5px;padding:4px 8px}.pverd small{font-size:9.5px}
+ .plines{gap:8px;flex-wrap:nowrap}.pgrp .row{gap:7px}.pgrp>.lab{font-size:8.5px;letter-spacing:1px;padding:2px 5px}
+ .pban{--w:76px;--h:192px}.pgrp.f .pban{--w:82px;--h:204px}
+ .pban .rod{left:-4px;right:-4px;height:10px}.pban .rod:before,.pban .rod:after{width:12px;height:14px}
+ .pban .el{width:22px;height:22px;font-size:11px;left:3px}.pban .rar{font-size:8.5px;right:3px;padding:1px 3px}
+ .pban .nm{font-size:13px;padding:0 2px}.pban .ci{font-size:8.5px}.pban .pp{font-size:11px}
+ .pban .adv{font-size:8.5px;padding:1px 4px}.pban .sw{font-size:8.5px;padding:1px 5px}
+ .prepm .pbt .btn{height:48px;font-size:15px}.prepm .pbt .btn.go{font-size:17px}}
+@media (max-height:560px){
+ .sheet.prepm{padding:10px 14px 10px}.prepm h2.ptl{font-size:18px}.prepm .prule{font-size:10.5px;margin:4px 0 2px;padding:3px 9px}
+ .ptop{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:2px 0 4px}
+ .pfoes{min-height:0}.pfoes>div{width:44px!important}.pfoes>div.pb{width:72px!important}
+ .pduel{margin:0;padding:5px 12px 8px}.pduel .pw b{font-size:19px}.pduel .pw.r b{font-size:15px}.pverd b{font-size:11.5px;padding:3px 9px}.pverd small{display:none}.pgauge{height:9px;margin-top:15px}.pgauge .me{width:18px;height:18px}
+ .pban{--w:88px;--h:150px;--a:.56}.pgrp.f .pban{--w:94px;--h:158px}.pgrp .row{gap:10px}.plines{gap:12px;flex-wrap:nowrap}
+ .pban .art img{height:270%}.pban .rod{height:10px}.pban .el{width:22px;height:22px;font-size:11px}.pban .rar{font-size:8.5px}
+ .pban .nm{font-size:13.5px}.pban .ci{font-size:8.5px}.pban .pp{font-size:11px}.pban .adv{font-size:8.5px;padding:1px 5px}.pban .sw{font-size:8.5px}
+ .pgrp>.lab{font-size:8.5px}.prepm .plg{display:none}.pbt{margin-top:8px}
+ .prepm .pbt .btn{height:38px;font-size:14px}.prepm .pbt .btn.go{font-size:16px}.prepm .pbt+div{margin-top:4px!important}}
 </style>
 </head>
 <body>
@@ -1659,15 +1734,32 @@ function prep(g){
  const si=stageInfo(g);window._si=si;
  const tm=S.team.map(H).filter(Boolean),tp=teamPower(),rp=recPower(g);
  const all=si.waves.flat();const types=[...new Map(all.map(m=>[m.type+m.el+m.boss,m])).values()];
- modal(`<h2 style="font-size:24px">${si.r.n} — ${si.boss?'Boss':'Étape '+(si.j+1)}</h2>
- <div class="sub" style="margin:4px 0 10px">${si.r.rule} : ${si.r.rd}</div>
- <div class="row" style="flex-wrap:wrap;gap:4px;justify-content:center;background:#0004;border-radius:14px;padding:8px">${types.map(m=>`<div style="width:${m.boss?110:70}px;text-align:center">${monVis(m.type,m.el,m.boss,si.r.id)}<div style="font-size:12px">${ELEM[m.el].ic}</div></div>`).join('')}</div>
- <div class="row" style="justify-content:space-between;margin:12px 2px;font-weight:900"><span>Ton équipe : ${fmt(tp)}</span><span style="color:${tp>=rp?'#7dff8a':'#ff8a8a'}">Conseillé : ${fmt(rp)}</span></div>
- ${tm.length?formHTML(tm):'<div class="team"><div class="slot">+</div></div>'}
- <div class="sec" style="margin:4px 2px">Éléments : avantages et malus</div>${matchHTML(tm.map(h=>[HD[h.id].n,HD[h.id].el]),[...new Set(all.map(m=>m.el))])}
- <div class="sub" style="margin:6px 2px 12px">🔥 bat 🌿, 🌿 bat 💧, 💧 bat 🔥 (+30 % de dégâts, et −25 % dans l'autre sens) · ☀️ et 🌙 se font +30 % mutuellement.</div>
- <div class="row"><button class="btn ghost" style="flex:1" onclick="closeM();go('her')">Modifier l'équipe</button><button class="btn" style="flex:1.4" ${tm.length?'':'disabled'} onclick="closeM();start3D()">⚔️ Combattre</button></div>
- <div style="text-align:center;margin-top:8px"><button class="lnk2d" ${tm.length?'':'disabled'} onclick="closeM();startBattle()">Combat rapide en 2D</button></div>`)}
+ window._prepEls=[...new Set(all.map(m=>m.el))];
+ modal(`<h2 class="ptl">${si.r.n} <small>${si.boss?'BOSS':'ÉTAPE '+(si.j+1)}</small></h2>
+ <div class="prule"><b>✦ ${si.r.rule}</b>${si.r.rd}</div>
+ <div class="ptop"><div class="pfoes">${types.map(m=>`<div class="${m.boss?'pb':''}" style="width:${m.boss?104:64}px">${monVis(m.type,m.el,m.boss,si.r.id)}<i>${ELEM[m.el].ic}</i></div>`).join('')}</div>
+ ${prepGauge(tp,rp)}</div>
+ ${tm.length?prepBanHTML(tm):'<div class="plines"><div class="pgrp"><div class="row">'+prepEmpty()+'</div></div></div>'}
+ <div class="plg">🔥 bat 🌿 · 🌿 bat 💧 · 💧 bat 🔥 (+30 %, et −25 % dans l'autre sens) · ☀️ et 🌙 se font +30 %<br>Touche une bannière pour faire avancer ou reculer un héros.</div>
+ <div class="pbt"><button class="btn ghost" onclick="closeM();go('her')">Modifier l'équipe</button><button class="btn go" ${tm.length?'':'disabled'} onclick="closeM();start3D()">⚔️ COMBATTRE</button></div>
+ <div style="text-align:center;margin-top:8px"><button class="lnk2d" ${tm.length?'':'disabled'} onclick="closeM();startBattle()">Combat rapide en 2D</button></div>`,'center prepm');
+ const sh=document.querySelector('#modal .sheet.prepm');if(sh)sh.style.setProperty('--pbg',`url(bg/arena_${si.r.id}.webp)`)}
+/* jauge « ta puissance / conseillé » : le repère blanc (40 %) = puissance conseillée, échelle logarithmique */
+function prepGauge(tp,rp){const r=rp>0?tp/rp:1,pos=Math.max(3,Math.min(97,40+Math.log2(Math.max(r,.01))*22));
+ const v=r>=2?['ÉCRASANT','#3fae4a','Victoire très probable']:r>=1.2?['AVANTAGE','#4a9a3a','Tu es plus fort que conseillé']:r>=.9?['ÉQUILIBRÉ','#b8901e','Combat serré']:r>=.7?['RISQUÉ','#c2601b','Renforce ton équipe']:['TRÈS DANGEREUX','#b3261e','Ton équipe est trop faible'];
+ const x=(r>=10?Math.round(r):r.toFixed(1)).toString().replace('.',',');
+ return `<div class="pduel"><div class="dt"><div class="pw"><span>Ta puissance</span><b>${fmt(tp)}</b></div><div class="pverd" style="--vc:${v[1]}"><b>${v[0]} ×${x}</b><small>${v[2]}</small></div><div class="pw r"><span>Conseillé</span><b>${fmt(rp)}</b></div></div><div class="pgauge"><div class="rec"></div><div class="me" style="left:${pos}%"></div></div></div>`}
+function prepEmpty(n=1){return `<button class="pban empty" onclick="closeM();go('her')"><div class="rod"></div><div class="cl"></div><div class="plus">+</div></button>`.repeat(n)}
+function prepBanHTML(list){window._formTeam=list;window._formR=prepBanHTML;const mels=window._prepEls||[];
+ const ban=h=>{const d=HD[h.id],E=ELEM[d.el],c=CLASS[d.cls],R=RAR[d.rar],fr=isFrontH(h);
+  const adv=mels.filter(e=>matchup(d.el,e)==='adv'),mal=mels.filter(e=>elemMult(d.el,e)<1);
+  const chip=adv.length?`<div class="adv">▲ +30 % contre ${adv.map(e=>ELEM[e].ic).join('')}</div>`:mal.length?`<div class="adv mal">▼ −25 % contre ${mal.map(e=>ELEM[e].ic).join('')}</div>`:'';
+  const flt=h.sk&&h.sk!=='base'&&ARTFILT[h.sk]?` style="filter:${ARTFILT[h.sk]}"`:'';
+  return `<button class="pban" style="--ec:${E.main};--ec2:${E.dark};--rc:${R.c}" onclick="formToggle('${h.id}')"><div class="rod"></div><div class="cl"></div><div class="art"><img src="art/${h.id}_${h.tier}_c.webp" alt=""${flt}></div>
+   <div class="el">${E.ic}</div><div class="rar">${d.rar==='C'?'👑':'★'} ${d.rar}</div>${chip}
+   <div class="inf"><div class="nm">${d.n}</div><div class="ci">${c.ic} ${c.n} · Niv. ${h.lvl}</div><div class="pp">⚔ ${fmt(power(h))}</div></div><div class="sw">${fr?'▼ Reculer':'▲ Avancer'}</div></button>`};
+ const f=list.filter(isFrontH),b=list.filter(h=>!isFrontH(h)),emp=Math.max(0,4-list.length);
+ return `<div class="plines" id="formw">${f.length?`<div class="pgrp f"><div class="lab">⚔️ Première ligne</div><div class="row">${f.map(ban).join('')}</div></div>`:''}${b.length||emp?`<div class="pgrp b"><div class="lab">🏹 Arrière-garde</div><div class="row">${b.map(ban).join('')}${prepEmpty(emp)}</div></div>`:''}</div>`}
 const HAS3D={foret:1};
 async function start3D(){
  const si=window._si,r=si.r;
@@ -1977,10 +2069,10 @@ let B=null;
 
 /* formation : chaque héros en première ligne (visée par les monstres) ou en arrière-garde (protégée) */
 function isFrontH(h){const v=S.form&&S.form[h.id];return v==null?['guerrier','gardien','assassin'].includes(HD[h.id].cls):v===1}
-function formHTML(list){window._formTeam=list;const chip=h=>`<button class="formc" onclick="formToggle('${h.id}')"><div class="pf">${heroSVG(HD[h.id],h.tier,{sk:h.sk,face:true})}</div>${HD[h.id].n}<em>${CLASS[HD[h.id].cls].ic} ${isFrontH(h)?'▼ reculer':'▲ avancer'}</em></button>`;
+function formHTML(list){window._formTeam=list;window._formR=formHTML;const chip=h=>`<button class="formc" onclick="formToggle('${h.id}')"><div class="pf">${heroSVG(HD[h.id],h.tier,{sk:h.sk,face:true})}</div>${HD[h.id].n}<em>${CLASS[HD[h.id].cls].ic} ${isFrontH(h)?'▼ reculer':'▲ avancer'}</em></button>`;
  const f=list.filter(isFrontH),b=list.filter(h=>!isFrontH(h));
  return `<div class="formw" id="formw"><div class="formr f"><span>⚔️ Première ligne<small>Les monstres la visent</small></span>${f.map(chip).join('')||'<i class="empty">Personne : tout le groupe est exposé</i>'}</div><div class="formr b"><span>🏹 Arrière-garde<small>Protégée tant que la ligne tient</small></span>${b.map(chip).join('')||'<i class="empty">Touche un héros pour le reculer</i>'}</div></div>`}
-function formToggle(id){S.form=S.form||{};const h=(window._formTeam||[]).find(x=>x.id===id);if(!h)return;S.form[id]=isFrontH(h)?0:1;save();const el=document.getElementById('formw');if(el)el.outerHTML=formHTML(window._formTeam);try{SFX.click()}catch(e){}}
+function formToggle(id){S.form=S.form||{};const h=(window._formTeam||[]).find(x=>x.id===id);if(!h)return;S.form[id]=isFrontH(h)?0:1;save();const el=document.getElementById('formw');if(el)el.outerHTML=(window._formR||formHTML)(window._formTeam);try{SFX.click()}catch(e){}}
 function startBattle(){
  const si=window._si;const ri=si.ri,r=si.r;
  const heroes=(si.tower?towerTeam():S.team.map(H).filter(Boolean)).map((h,i,a)=>{const st=stats(h),d=HD[h.id];return {front:isFrontH(h),side:'h',h,d,name:d.n,el:d.el,cls:d.cls,maxHp:st.hp,hp:si.tower?Math.max(1,Math.round(st.hp*towerHpOf(h.id))):st.hp,atk:st.atk,def:st.def,spd:st.spd,g:rnd(0,40),en:0,sh:0,psn:0,taunt:0,alive:true,i,n:a.length,ifx:heroFx(h)}});
