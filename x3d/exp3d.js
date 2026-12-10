@@ -11,7 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
 import {BIOMES,makeProp,v3} from './biomes.js?v=8';
-import {VFX} from './vfx.js?v=4';
+import {VFX} from './vfx.js?v=5';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -126,7 +126,7 @@ export async function startExpedition3D(cfg){
  root.appendChild(ui);
  const $=s=>ui.querySelector(s);
  const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
- const DPR=Math.min(cfg.dpr||devicePixelRatio,1.6);R.setPixelRatio(DPR);
+ const DPR=Math.min(cfg.dpr||devicePixelRatio,2);R.setPixelRatio(DPR);
  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
  root.prepend(R.domElement);R.domElement.className='x3-cv';
  const scene=new THREE.Scene();

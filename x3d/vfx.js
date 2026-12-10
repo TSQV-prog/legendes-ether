@@ -91,21 +91,49 @@ export class VFX{
    if(it.t>=it.life){this.scene.remove(it.m);it.m.geometry.dispose();it.m.material.dispose();this.shields.delete(k)}}
   this.shake=Math.max(0,this.shake-dt*2.5)}
 
- /* éclair : trait brisé qui scintille, cœur presque blanc et halo coloré, ramifications ; enchaînement possible */
- lightning(from,to,color,o={}){const c=new THREE.Color(color);const tex=this._ltex||(this._ltex=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,8,64);const t=new THREE.CanvasTexture(cv);return t})());
-  const mk=(w,col,op)=>new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tex,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
-  const grp=new THREE.Group();const glow=mk(0,c.clone().multiplyScalar(1.6),.55),core=mk(0,c.clone().lerp(new THREE.Color(1,1,1),.75).multiplyScalar(2.2),1),br=mk(0,c.clone().multiplyScalar(1.3),.6);grp.add(glow,br,core);grp.renderOrder=5;
-  const path=(a,b,n,amp)=>{const pts=[a.clone(),b.clone()];for(let it=0;it<n;it++){const np=[pts[0]];for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];const m=p0.clone().add(p1).multiplyScalar(.5);const L=p0.distanceTo(p1);m.add(V(rnd(-1,1),rnd(-.7,1),rnd(-1,1)).multiplyScalar(L*amp));np.push(m,p1)}pts.splice(0,pts.length,...np)}return pts};
-  const ribbon=(geo,lines,w)=>{const cp=this.cam.position,P=[],UV=[];for(const pts of lines)for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=b.clone().sub(a);const mid=a.clone().add(b).multiplyScalar(.5);const side=d.clone().cross(cp.clone().sub(mid)).normalize().multiplyScalar(w*(pts.ww||1));
-    const v=[a.clone().add(side),a.clone().sub(side),b.clone().add(side),b.clone().sub(side)];P.push(...v[0].toArray(),...v[1].toArray(),...v[2].toArray(),...v[1].toArray(),...v[3].toArray(),...v[2].toArray());UV.push(0,0,0,1,1,0,0,1,1,1,1,0)}
-   geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));geo.computeBoundingSphere()};
-  const build=()=>{const main=path(from,to,5,.16);const lines=[main];const bl=[];for(let k=0;k<(o.branches??3);k++){const i=1+Math.floor(Math.random()*(main.length-2));const a=main[i];const L=from.distanceTo(to)*rnd(.15,.35);const b=a.clone().add(V(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).normalize().multiplyScalar(L));const p2=path(a,b,3,.22);p2.ww=.5;bl.push(p2)}
-   ribbon(glow.geometry,[main],o.w?o.w*5:.22);ribbon(core.geometry,[main],o.w||.032);ribbon(br.geometry,bl,o.w?o.w*2.5:.08)};
-  build();let acc=0;const life=o.life||.38;this.flash(to.clone(),c,7,.3,7);this.sparks(to,16,{col:c,sp0:3,sp1:9,inten:2.2,l0:.15,l1:.4,w:.035,g:3});
-  this.burst(to.clone(),{c0:c.clone().lerp(new THREE.Color(1,1,1),.7),c1:c,c2:c.clone().multiplyScalar(.2),r0:.15,r1:.8,life:.3,inten:1.4,freq:3,rim:2});
-  return this.add(grp,life,(u,dt)=>{acc+=dt;if(acc>.045){acc=0;build()}const f=(1-u);glow.material.opacity=.55*f;core.material.opacity=f;br.material.opacity=.6*f*(Math.random()<.7?1:.2)})}
+ /* éclair d'ombre « haute fidélité » : ruban à 4 couches dans un seul shader (brume, halo, cœur chaud, filament blanc),
+    croissance de la source vers la cible, scintillement, amincissement en fin de vie, arcs secondaires, lumière qui vacille */
+ lightning(from,to,color,o={}){const c=new THREE.Color(color);const life=o.life||.42,grow=o.grow||.07;
+  if(!this._lmat){this._lmat=1}
+  const mkMat=(wMul,core)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
+   uniforms:{u:{value:0},head:{value:0},time:{value:0},c:{value:c.clone()},hot:{value:c.clone().lerp(new THREE.Color(1,.85,1),.55)},core:{value:core}},
+   vertexShader:`attribute float along;attribute float sd;varying float vA;varying float vS;void main(){vA=along;vS=sd;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float u,head,time,core;uniform vec3 c,hot;varying float vA;varying float vS;
+    float h1(float x){return fract(sin(x*91.3)*43758.5);}
+    void main(){if(vA>head)discard;float x=abs(vS);float fl=.75+.25*h1(floor(time*40.)+vA*7.);
+     float haze=exp(-x*x*3.)*.18,halo=exp(-x*x*14.)*.55,hotc=exp(-x*x*60.)*1.1,fil=exp(-x*x*260.)*1.8;
+     float tipGlow=smoothstep(.12,0.,head-vA)*1.5;float fade=(1.-u)*(1.-u);
+     vec3 col=c*(haze+halo)*1.6+hot*hotc*1.3+vec3(1.,.95,1.)*fil*core;col*=fl*(1.+tipGlow);gl_FragColor=vec4(col*fade,1.);}`});
+  const grp=new THREE.Group();grp.renderOrder=6;const meshes=[];
+  const path=(a,b,n,amp)=>{let pts=[a.clone(),b.clone()];for(let it=0;it<n;it++){const np=[pts[0]];for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];const m=p0.clone().add(p1).multiplyScalar(.5);const L=p0.distanceTo(p1);m.add(V(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).multiplyScalar(L*amp*(it<2?1:.8)));np.push(m,p1)}pts=np}return pts};
+  const strip=(pts,w,taper)=>{const cp=this.cam.position,n=pts.length,P=[],A=[],S=[],I=[];for(let i=0;i<n;i++){const pr=pts[Math.max(0,i-1)],nx=pts[Math.min(n-1,i+1)];const d=nx.clone().sub(pr).normalize();const side=d.clone().cross(cp.clone().sub(pts[i])).normalize();
+    const t=i/(n-1);const ww=w*(taper?(1-.55*t)*(.6+.4*Math.sin(Math.PI*Math.min(1,t*1.4+.2))):Math.sin(Math.PI*t)*.9+.1);P.push(...pts[i].clone().add(side.clone().multiplyScalar(ww)).toArray(),...pts[i].clone().sub(side.clone().multiplyScalar(ww)).toArray());A.push(t,t);S.push(1,-1);
+    if(i){const k=(i-1)*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('along',new THREE.Float32BufferAttribute(A,1));g.setAttribute('sd',new THREE.Float32BufferAttribute(S,1));g.setIndex(I);g.computeBoundingSphere();return g};
+  const mainM=new THREE.Mesh(new THREE.BufferGeometry(),mkMat(1,1)),brM=[];for(let k=0;k<(o.branches??3);k++){const m=new THREE.Mesh(new THREE.BufferGeometry(),mkMat(1,.6));brM.push(m);grp.add(m)}grp.add(mainM);
+  const W=o.w||.17;
+  const build=()=>{const main=path(from,to,6,.13);mainM.geometry.dispose();mainM.geometry=strip(main,W,true);
+   brM.forEach(m=>{const i=4+Math.floor(Math.random()*(main.length-10));const a=main[i];const L=from.distanceTo(to)*rnd(.12,.3);const b=a.clone().add(V(rnd(-1,1),rnd(-.5,.7),rnd(-1,1)).normalize().multiplyScalar(L));m.geometry.dispose();m.geometry=strip(path(a,b,4,.2),W*.55,true);m.userData.a0=i/(main.length-1)})};
+  build();let acc=0;
+  // lumière violette qui vacille au milieu de l'éclair, flash et éclat à l'impact
+  const mid=from.clone().lerp(to,.5);this.flash(mid,c,10,life,9);
+  this.later(grow,()=>{this.flash(to.clone(),c.clone().lerp(new THREE.Color(1,.8,1),.3),16,.5,9);this.sparks(to,26,{col:c.clone().lerp(new THREE.Color(1,.8,1),.4),sp0:3,sp1:11,inten:2.4,l0:.18,l1:.5,w:.03,g:3});
+   this.sparks(to,10,{col:0xffffff,sp0:6,sp1:14,inten:3,l0:.08,l1:.2,w:.02,g:0});
+   this.burst(to.clone(),{c0:c.clone().lerp(new THREE.Color(1,1,1),.7),c1:c,c2:c.clone().multiplyScalar(.15),r0:.1,r1:.6,life:.28,inten:1,freq:3.6,rim:3});
+   this.burst(to.clone(),{smoke:1,c0:0x2a0a3a,c1:0x07020c,r0:.2,r1:.9,life:.8,freq:2,spd:1,rise:.6,alpha:.7});
+   for(let k=0;k<4;k++)this.later(k*.07,()=>this.arc(to,c,.55));
+   for(let k=0;k<5;k++)this.later(.1+k*.12,()=>this.sparks(to.clone().add(V(rnd(-.3,.3),0,rnd(-.3,.3))),3,{col:c,sp0:.4,sp1:1.2,up:true,g:-1.5,drag:.4,inten:2,l0:.6,l1:1.1,w:.025}))});
+  for(let k=0;k<3;k++)this.later(k*.08,()=>this.arc(from,c,.4));
+  return this.add(grp,life,(u,dt)=>{acc+=dt;const age=u*life;const head=Math.min(1,age/grow);if(acc>.04&&head>=1){acc=0;build()}
+   const thin=1-Math.max(0,(u-.45)/.55)*.7;mainM.scale.set(1,1,1);for(const m of [mainM,...brM]){const mu=m.material.uniforms;mu.u.value=u;mu.head.value=m===mainM?head:(head>=1?1:0);mu.time.value=this.time;mu.core.value=thin}})}
+ /* petit arc électrique autour d'un point (crépitement) */
+ arc(at,color,r=.5){const a=at.clone().add(V(rnd(-1,1),rnd(-.6,.8),rnd(-1,1)).normalize().multiplyScalar(r*rnd(.3,.6))),b=at.clone().add(V(rnd(-1,1),rnd(-.6,.8),rnd(-1,1)).normalize().multiplyScalar(r));
+  this.lightningLite(a,b,color)}
+ lightningLite(a,b,color){const c=new THREE.Color(color);const pts=[a.clone()];const n=8;for(let i=1;i<n;i++){const t=i/n;pts.push(a.clone().lerp(b,t).add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(.08)))}pts.push(b.clone());
+  const g=new THREE.BufferGeometry().setFromPoints(pts);const m=new THREE.Line(g,new THREE.LineBasicMaterial({color:c.clone().lerp(new THREE.Color(1,.9,1),.5).multiplyScalar(2.2),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  return this.add(m,rnd(.08,.16),(u)=>{m.material.opacity=1-u})}
  /* éclair en chaîne : source → cible 1 → cible 2 → … */
- chain(from,targets,color,step=.07){let prev=from;targets.forEach((t,i)=>{const a=prev.clone(),b=t.clone();this.later(i*step,()=>this.lightning(a,b,color,{branches:i?2:3}));prev=t})}
+ chain(from,targets,color,step=.09){let prev=from;targets.forEach((t,i)=>{const a=prev.clone(),b=t.clone();this.later(i*step,()=>this.lightning(a,b,color,{branches:i?2:3,w:i?.13:.17}));prev=t})}
  /* bouclier de lumière autour d'un personnage soigné : sphère à reflets qui suit sa cible plusieurs secondes */
  shield(key,getPos,color,life=3.2,r=1.15){const ex=this.shields.get(key);if(ex){ex.life=Math.max(ex.life,ex.t+life);return}
   const c=new THREE.Color(color);const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{time:{value:0},a:{value:0},c:{value:c},c2:{value:c.clone().lerp(new THREE.Color(1,1,1),.6)}},
