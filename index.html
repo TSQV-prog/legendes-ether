@@ -816,7 +816,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .hxbio .hxbt{font:900 15px Cinzel,serif;color:#ffe9b0;margin-bottom:8px}
 .hxbr{display:flex;flex-direction:column;gap:3px;padding:8px 10px;margin-bottom:6px;border-radius:8px;background:linear-gradient(90deg,#ffffff16,#ffffff06);border:1px solid #ffffff20}
 .hxbr small{font-size:12px;font-weight:700;color:#ddd6f5}
-.hxbody .card{background:#0a0618b0}
+.hxbody .card{background:#120e0ad0;border-color:#4a3a22}
 @media (orientation:landscape) and (max-height:470px){
  .hx{grid-template-columns:70px minmax(0,1fr) minmax(220px,33%) 64px}
  .hxname{font-size:28px}.hxstars i{font-size:16px}.hxpills{margin:2px 0 5px}.hxpow b{font-size:20px}.hxpow small{font-size:8.5px}.hxtags{top:calc(3% + 42px)}.hxtags span{width:24px;height:24px;font-size:13px}
@@ -2521,13 +2521,16 @@ function vSum2(){
 function crownInfo(id){const d=HD[id];modal(`<div style="text-align:center"><div class="rarb" style="--rc:${RAR.C.c}">COURONNÉ</div><h2 style="font-size:28px">${d.n}</h2><div style="color:var(--mut);font-weight:800">${d.t}</div><div class="tiers" style="margin-top:8px">${[1,2,3,4].map(t=>`<div class="tier">${heroSVG(d,t)}${stars(t)}</div>`).join('')}</div><p style="font-weight:800;font-size:13px">${RACE[d.race].ic} ${RACE[d.race].n} · ${CLASS[d.cls].ic} ${CLASS[d.cls].n} · ${ELEM[d.el].ic} ${ELEM[d.el].n}<br><span style="color:var(--gold)">Pouvoir de la couronne :</span> compte pour deux dans le bonus de clan de sa race (${RACE[d.race].clan}).</p></div>`,'center')}
 
 /* ---- éveil par cristaux d'âme ---- */
-function ascCost(h){const d=HD[h.id];return {soul:SOULC[d.rar][h.tier-1],g:ASCG[h.tier]}}
+/* Couronnés : éveil plus exigeant (déc. 2026) — or ×4 à ×4,5, plus des essences Légendaires, des éclats de couronne et des sceaux mystiques */
+const CROWNASC=[null,{soul:1,g:3000,essL:2,shard:20,seal:0},{soul:1,g:22000,essL:4,shard:40,seal:1},{soul:1,g:110000,essL:6,shard:60,seal:2}];
+function ascCost(h){const d=HD[h.id];if(d.rar==='C'){const x=CROWNASC[h.tier];return {soul:x.soul,g:x.g,essL:x.essL,shard:x.shard,seal:x.seal}}return {soul:SOULC[d.rar][h.tier-1],g:ASCG[h.tier]}}
+function ascExtraOk(c){return (S.ess.L||0)>=(c.essL||0)&&(S.shard||0)>=(c.shard||0)&&(S.seal||0)>=(c.seal||0)}
 function soulHave(h){const d=HD[h.id];return (S.soul[h.id]||0)+(S.ess[d.rar]||0)}
 function ascend2(u){
  const h=H(u),d=HD[h.id];if(h.tier>=4)return;const c=ascCost(h);
- if(h.lvl<CAP[h.tier-1]||soulHave(h)<c.soul||S.gold<c.g)return;
+ if(h.lvl<CAP[h.tier-1]||soulHave(h)<c.soul||S.gold<c.g||!ascExtraOk(c))return;
  let need=c.soul;const own=Math.min(S.soul[h.id]||0,need);S.soul[h.id]=(S.soul[h.id]||0)-own;need-=own;S.ess[d.rar]-=need;
- const before=stats(h);S.gold-=c.g;h.tier++;const after=stats(h);qInc('asc');save();closeM();render();
+ const before=stats(h);S.gold-=c.g;if(c.essL)S.ess.L-=c.essL;if(c.shard)S.shard-=c.shard;if(c.seal)S.seal-=c.seal;h.tier++;const after=stats(h);qInc('asc');save();closeM();render();
  const fx=$('#fx');fx.hidden=false;fx.style.setProperty('--rc',ELEM[d.el].glow);
  fx.innerHTML=`<div class="reveal"><div class="rv" style="width:min(70vw,300px)">${heroSVG(d,h.tier-1,{sk:h.sk})}</div></div>`;
  setTimeout(()=>{fx.innerHTML=`<div class="fxorb"></div>`},900);
@@ -2536,9 +2539,10 @@ function ascend2(u){
  <button class="btn" onclick="closeFx();openHero('${u}')">Magnifique !</button></div>`},2050)}
 function ascBlock(h){
  if(h.tier>=4)return `<div class="card" style="padding:12px;margin-top:10px;text-align:center;font-weight:900;color:var(--gold)">✦ Palier Divin atteint ✦</div>`;
- const d=HD[h.id],c=ascCost(h),cap=CAP[h.tier-1],have=S.soul[h.id]||0,ess=S.ess[d.rar]||0,ok=h.lvl>=cap&&have+ess>=c.soul&&S.gold>=c.g;
+ const d=HD[h.id],c=ascCost(h),cap=CAP[h.tier-1],have=S.soul[h.id]||0,ess=S.ess[d.rar]||0,ok=h.lvl>=cap&&have+ess>=c.soul&&S.gold>=c.g&&ascExtraOk(c);
+ const col=b=>b?'#7dff8a':'#ff8a8a',xtra=d.rar==='C'?` · <span style="color:${col((S.ess.L||0)>=c.essL)}">${c.essL} essences Légendaires</span> · <span style="color:${col((S.shard||0)>=c.shard)}">${c.shard} éclats de couronne 👑</span>${c.seal?` · <span style="color:${col((S.seal||0)>=c.seal)}">${c.seal} sceau${c.seal>1?'x':''} mystique${c.seal>1?'s':''} 🔶</span>`:''}`:'';
  return `<div class="card" style="padding:12px;margin-top:10px;font-size:13px;font-weight:800">Passer au palier <b style="color:var(--gold)">${TIERN[h.tier]}</b> : stats ×${(TIERM[h.tier]/TIERM[h.tier-1]).toFixed(2).replace('.',',')}, nouvelle apparence, niveau max ${CAP[h.tier]}.
- <div style="margin:6px 0;color:var(--mut)">Requis : <span style="color:${h.lvl>=cap?'#7dff8a':'#ff8a8a'}">Niveau ${cap}</span> · <span style="color:${have+ess>=c.soul?'#7dff8a':'#ff8a8a'}">${c.soul} cristal${c.soul>1?'x':''} d'âme</span> · <span style="color:${S.gold>=c.g?'#7dff8a':'#ff8a8a'}">${fmt(c.g)} 🪙</span></div>
+ <div style="margin:6px 0;color:var(--mut)">Requis : <span style="color:${h.lvl>=cap?'#7dff8a':'#ff8a8a'}">Niveau ${cap}</span> · <span style="color:${have+ess>=c.soul?'#7dff8a':'#ff8a8a'}">${c.soul} cristal${c.soul>1?'x':''} d'âme</span> · <span style="color:${S.gold>=c.g?'#7dff8a':'#ff8a8a'}">${fmt(c.g)} 🪙</span>${xtra}</div>${d.rar==='C'?`<div style="font-size:11px;color:#ffe066;margin-bottom:4px">👑 Héros Couronné : son éveil demande des ressources rares en plus. Tu as ${S.ess.L||0} essences Légendaires, ${S.shard||0} éclats et ${S.seal||0} sceaux.</div>`:''}
  <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Tu as ${have} cristal${have>1?'x':''} d'âme de ${d.n} et ${ess} essence${ess>1?'s':''} d'âme ${RAR[d.rar].n} (remplacent un cristal manquant). Les cristaux viennent des doublons.</div>
  <button class="btn" style="width:100%" ${ok?'':'disabled'} onclick="ascend2('${h.u}')">🌟 Éveiller au palier ${h.tier+1}</button></div>`}
 
