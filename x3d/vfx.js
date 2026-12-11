@@ -3,6 +3,7 @@
 // fumée sombre en mélange normal, étincelles étirées selon leur vitesse, lumière dynamique,
 // ondes de choc, brûlures au sol qui persistent, débris qui rebondissent.
 import * as THREE from 'three';
+import {installFire} from './fire.js?v=2';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -46,12 +47,12 @@ export class VFX{
   const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);this.spkMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,vertexColors:false});
   this.spk=new THREE.InstancedMesh(g,this.spkMat,1600);this.spk.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(1600*3),3);this.spk.frustumCulled=false;this.spk.count=0;scene.add(this.spk);this.spL=[];
   this.rocks=[];this.rockGeo=new THREE.DodecahedronGeometry(1,0);
-  this.lights=[];for(let i=0;i<4;i++){const l=new THREE.PointLight(0xffffff,0,18,2);scene.add(l);this.lights.push({l,t:1,life:1,i0:0})}
+  this.lights=[];for(let i=0;i<6;i++){const l=new THREE.PointLight(0xffffff,0,18,2);scene.add(l);this.lights.push({l,t:1,life:1,i0:0})}
  }
  later(d,f){this.q.push({at:this.time+d,f})}
  add(obj,life,upd){this.scene.add(obj);this.items.push({obj,life,t:0,upd});return obj}
  /* lumière dynamique : flash qui éclaire le décor */
- flash(pos,color,inten=40,life=.5,dist=16){const L=this.lights.reduce((a,b)=>a.t/a.life>b.t/b.life?a:b);L.l.position.copy(pos);L.l.color.set(color);L.l.distance=dist;L.i0=inten;L.t=0;L.life=life}
+ flash(pos,color,inten=40,life=.5,dist=16){const fr=this.lights.filter(L=>!L.hold);const L=(fr.length?fr:this.lights).reduce((a,b)=>a.t/a.life>b.t/b.life?a:b);L.l.position.copy(pos);L.l.color.set(color);L.l.distance=dist;L.i0=inten;L.t=0;L.life=life}
  /* volume de bruit qui grossit puis s'érode */
  burst(pos,o){const geo=o.geo||new THREE.IcosahedronGeometry(1,4);const m=new THREE.Mesh(geo,noiseMat(o));m.position.copy(pos);m.scale.setScalar(o.r0??.3);if(o.rot)m.rotation.set(...o.rot);m.renderOrder=o.smoke?2:3;
   const r0=o.r0??.3,r1=o.r1??3,life=o.life??.9,rise=o.rise||0,sy=o.sy||1;
@@ -75,7 +76,8 @@ export class VFX{
   const a=Math.random()*6.283,h=rnd(3,o.up??9),sp=rnd(2,o.sp??7);this.rocks.push({m,off:o.geo?.02:s*.6,v:V(Math.cos(a)*sp,h,Math.sin(a)*sp),w:V(rnd(-9,9),rnd(-9,9),rnd(-9,9)),t:0,life:o.life||rnd(2.5,3.5)})}}
  update(dt){this.time+=dt;for(let i=this.q.length-1;i>=0;i--)if(this.q[i].at<=this.time){const f=this.q[i].f;this.q.splice(i,1);f()}
   for(let i=this.items.length-1;i>=0;i--){const it=this.items[i];it.t+=dt;const u=Math.min(1,it.t/it.life);it.upd&&it.upd(u,dt);if(u>=1){this.scene.remove(it.obj);it.obj.geometry&&it.obj.geometry.dispose();it.obj.material&&it.obj.material.dispose();this.items.splice(i,1)}}
-  for(const L of this.lights){L.t+=dt;const u=Math.min(1,L.t/L.life);L.l.intensity=L.i0*(1-u)*(1-u)}
+  for(const L of this.lights){if(L.hold){const h=L.hold;if(this.time>=h.until){L.hold=null;L.l.intensity=0;L.t=L.life=1;continue}const p=h.getPos();if(p)L.l.position.copy(p);const a=(this.time-h.t0)/h.dur;L.l.intensity=h.inten*Math.min(1,a*8)*(1-a*a)*(.72+.28*Math.sin(this.time*31+Math.sin(this.time*13)*3));continue}L.t+=dt;const u=Math.min(1,L.t/L.life);L.l.intensity=L.i0*(1-u)*(1-u)}
+  this._fireUpd&&this._fireUpd(dt);
   // étincelles
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),up=V(0,1,0),camP=this.cam.position;let k=0;
   for(let i=this.spL.length-1;i>=0;i--){const s=this.spL[i];s.t+=dt;if(s.t>=s.life){this.spL.splice(i,1);continue}s.v.y-=s.g*dt;s.v.multiplyScalar(Math.exp(-s.drag*dt));s.p.addScaledVector(s.v,dt);
@@ -179,3 +181,4 @@ export class VFX{
   this.shock(p.clone().setY(pos.y),{color:0xb060ff,r1:7*s,life:.5,inten:1.1});this.scorch(pos,{size:6*s,burn:0x0a0410,glow:0xa040ff,life:4.5,inten:2});
   this.sparks(p,120,{col:0xc080ff,sp0:5,sp1:14,inten:2,g:2,drag:2.2,w:.05});this.shake=Math.max(this.shake,.8*s)}
 }
+installFire(VFX);

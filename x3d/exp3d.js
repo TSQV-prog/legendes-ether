@@ -11,7 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX,makeTextures,Particles,FX} from './fx3d.js?v=5';
 import {BIOMES,makeProp,v3} from './biomes.js?v=8';
-import {VFX} from './vfx.js?v=5';
+import {VFX} from './vfx.js?v=6';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -682,17 +682,17 @@ export async function startExpedition3D(cfg){
   if(f.k==='chain'){let from=t;const hit=new Set([t]);for(let k=0;k<1+l;k++){let b=null,bd=7;for(const e of alive('m')){if(e.dormant||hit.has(e))continue;const d=dist(from,e);if(d<bd){bd=d;b=e}}if(!b)break;hit.add(b);const src=from;later(.08+k*.1,()=>{if(!b.alive)return;fx.bolt(chestPos(src),chestPos(b),C(0xa8e4ff),40,()=>{fx.glow(chestPos(b),C(0xbfeeff),2.2,.25);PS.burst(chestPos(b),10,{col:C(0xd8f4ff),sp0:2,sp1:5,l0:.15,l1:.3,s0:.1,s1:.2});dmg(a,b,.3+.1*l,{nproc:1})},'spark',.18)});from=b}}
   if(f.k==='entangle'&&t.alive){t.rootT=Math.max(t.rootT||0,T+1+.5*l);fx.thorns(t.pos,C(0x5dff6a),1+.2*(t.radius||1),10,1+.5*l);floatTxt(headPos(t),'🌿 Enchevêtré','heal')}
   if(f.k==='aqua'&&t.alive){t.slowT=Math.max(t.slowT||0,T+2+l);fx.bubble(t,C(0x4fc8ff),(2+l)/speed);floatTxt(headPos(t),'💧 Prison aqueuse','')}
-  if(f.k==='burn'&&t.alive){t.burn={until:T+3+l,v:a.atk*.25*l,src:a,next:T+.5};floatTxt(headPos(t),'🔥 Brûlure','crit')}
+  if(f.k==='burn'&&t.alive){t.burn={until:T+3+l,v:a.atk*.25*l,src:a,next:T+.5};try{vfx.burnOn(()=>t.alive?chestPos(t):null,3+l,.7*(t.scale||1))}catch(e){}floatTxt(headPos(t),'🔥 Brûlure','crit')}
   if(f.k==='shadow'&&t.alive){later(.12,()=>{if(!t.alive)return;fx.glow(chestPos(t),C(0x8a3dff),2.6,.35);P.burst(chestPos(t),18,{col:C(0x9a5aff),sp0:1,sp1:3.5,l0:.3,l1:.6,s0:.15,s1:.35,g:-1});dmg(a,t,(.35+.25*l)/Math.max(.2,a.atk/(a.atk+t.def)),{nproc:1})})}}}
  // ----- compétences spéciales des arbres de talents -----
  function talProc(a,t,crit){const S2=a.sp;a.acnt++;
-  if(S2.has('ignite')&&t.alive&&Math.random()<.2){t.burn={until:T+3,v:a.atk*.3,src:a,next:T+.5};P.burst(chestPos(t),14,{cols:[C(0xffc060),C(0xff5010)],sp0:1,sp1:3,up:true,g:-2,l0:.3,l1:.6,s0:.15,s1:.3})}
+  if(S2.has('ignite')&&t.alive&&Math.random()<.2){t.burn={until:T+3,v:a.atk*.3,src:a,next:T+.5};try{vfx.burnOn(()=>t.alive?chestPos(t):null,3,.65*(t.scale||1))}catch(e){}}
   if(S2.has('tide')&&t.alive&&Math.random()<.2){t.slowT=T+2.5;fx.bubble(t,C(0x8fe0ff),2.5/speed)}
   if(S2.has('roots')&&t.alive&&Math.random()<.15){t.rootT=T+1.2;fx.thorns(t.pos,C(0x5dff6a),1,8,1.2)}
   if(S2.has('bite')&&t.alive&&Math.random()<.25)later(.12,()=>{if(!t.alive)return;fx.glow(chestPos(t),C(0x8a3dff),2.4,.3);dmg(a,t,.5/Math.max(.2,a.atk/(a.atk+t.def)),{nproc:1})});
   if(S2.has('twin')&&t.alive&&Math.random()<.25)later(.22,()=>{if(!t.alive)return;fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),a.root.rotation.y+.6,C(0xb07aff),2,.25);dmg(a,t,1,{nproc:1});floatTxt(headPos(a),'👥','')});
   if(S2.has('judge')&&crit&&t.alive)later(.1,()=>{if(!t.alive)return;fx.pillar(t.pos,C(0xfff3a8),7,.6,.8);dmg(a,t,.6,{nproc:1})});
-  if(S2.has('meteor')&&a.acnt%4===0&&t.alive){const p=t.pos.clone();fx.decal(p,C(0xff8a3a),3.5,1,TEX.runes,1);fx.bolt(V(p.x+3,p.y+14,p.z-4),V(p.x,p.y+.3,p.z),C(0xff7a2a),26,()=>{fx.ring(p,C(0xff6a1a),.5,4,.5);fx.glow(V(p.x,p.y+.6,p.z),C(0xffa040),5,.4);fx.shake=Math.max(fx.shake,.5);P.burst(V(p.x,p.y+.3,p.z),50,{cols:[C(0xffd070),C(0xff6a1a),C(0xff3010)],sp0:2,sp1:7,up:true,g:6,l0:.5,l1:1,s0:.2,s1:.45});for(const e of alive('m'))if(e.pos.distanceTo(p)<2.6)dmg(a,e,1.5,{nproc:1})},'orb',.6)}
+  if(S2.has('meteor')&&a.acnt%4===0&&t.alive){const p=t.pos.clone();fx.decal(p,C(0xff8a3a),3.5,1,TEX.runes,1);vfx.meteor(V(p.x,p.y+.3,p.z),.8,{onHit:()=>{for(const e of alive('m'))if(e.pos.distanceTo(p)<2.6)dmg(a,e,1.5,{nproc:1})}})}
   if(S2.has('bless')&&a.acnt%3===0){const lo=lowest();if(lo){heal(lo,lo.maxHp*.05,a)}}
   if(S2.has('wrath')&&a.acnt%5===0){fx.thorns(a.pos,C(0x4dff6a),3.2,18,1.2);fx.ring(a.pos,C(0x6dff7a),.5,6,.6);for(const e of near(a,4.5))dmg(a,e,.8,{nproc:1})}}
  function talUlt(u){const S2=u.sp;if(!S2||!S2.size)return;u.castU=T+3.5;
@@ -702,12 +702,12 @@ export async function startExpedition3D(cfg){
  function regenFx(a){const f=a.ifx&&a.ifx.find(x=>x.k==='regen');if(!f)return;const l=f.lv;for(const h of alive('h')){h.rgn={until:T+3+l,p:.02*l,next:T+.5};fx.pillar(h.pos,C(0xfff3a8),4,.5,1)}floatTxt(headPos(a),'✨ Lumière apaisante','heal')}
  function statusTick(){for(const u of units){if(!u.alive)continue;
   if(u.sp&&u.sp.has('spring')&&T>=(u.sprT||0)){u.sprT=T+1;if(u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.03)}
-  if(u.burn&&u.burn.until>T&&T>=u.burn.next){u.burn.next+=.5;P.burst(chestPos(u),8,{cols:[C(0xffc060),C(0xff5010)],sp0:.5,sp1:1.5,up:true,g:-2,l0:.3,l1:.6,s0:.15,s1:.3});u.hp-=Math.round(u.burn.v);floatTxt(headPos(u),'🔥'+Math.round(u.burn.v),'adv');if(u.hp<=0){u.hp=0;die(u,u.burn.src);continue}}
+  if(u.burn&&u.burn.until>T&&T>=u.burn.next){u.burn.next+=.5;u.hp-=Math.round(u.burn.v);floatTxt(headPos(u),'🔥'+Math.round(u.burn.v),'adv');if(u.hp<=0){u.hp=0;die(u,u.burn.src);continue}}
   if(u.psn&&u.psn.until>T&&T>=u.psn.next){u.psn.next+=.5;P.burst(chestPos(u),6,{col:C(0x8aff4a),sp0:.4,sp1:1.2,up:true,g:-1,l0:.3,l1:.6,s0:.12,s1:.25});u.hp-=Math.round(u.psn.v);floatTxt(headPos(u),'☠️'+Math.round(u.psn.v),'mal');if(u.hp<=0){u.hp=0;die(u,u.psn.src);continue}}
   if(u.rgn&&u.rgn.until>T&&T>=u.rgn.next){u.rgn.next+=.5;heal(u,u.maxHp*u.rgn.p);PS.burst(chestPos(u),4,{col:C(0xfff3a8),sp0:.3,sp1:1,up:true,g:-1,l0:.4,l1:.7,s0:.1,s1:.2})}}}
  function heal(t,v,src){if(!t.alive)return;if(RG==='desert')v*=.6;v=Math.round(v);if(src&&src.side==='h'&&v>=t.maxHp*.04){try{vfx.shield(t,()=>chestPos(t),src.cls==='soigneur'||src.el==='lumiere'?0xffe6a0:src.el==='nature'?0x9dffb0:src.el==='eau'?0x8ad8ff:0xfff0c0,3.2,1.15*(t.scale||1))}catch(e){}}const eff=Math.max(0,Math.min(v,t.maxHp-t.hp));t.hp=Math.min(t.maxHp,t.hp+v);if(src&&src.side==='h'&&eff>0)STA(src).h+=eff;floatTxt(headPos(t),'+'+v,'heal')}
  const STA=u=>u.st||(u.st={d:0,t:0,h:0});
- function die(t,a){if(t.side==='m'&&a&&a.sp&&a.sp.has('ashes')){const p=t.pos.clone();later(.15,()=>{fx.ring(p,C(0xff7a2a),.5,5,.5);fx.glow(V(p.x,p.y+.8,p.z),C(0xff9040),4,.4);P.burst(V(p.x,p.y+.6,p.z),40,{cols:[C(0xffd070),C(0xff5010),C(0x555555)],sp0:2,sp1:6,up:true,g:5,l0:.5,l1:1,s0:.2,s1:.4});for(const e of alive('m'))if(e!==t&&!e.dormant&&e.pos.distanceTo(p)<3.5)dmg(a,e,.8,{nproc:1})})}
+ function die(t,a){if(t.side==='m'&&a&&a.sp&&a.sp.has('ashes')){const p=t.pos.clone();later(.15,()=>{vfx.fireExplode(V(p.x,p.y+.7,p.z),.7,{ground:false});for(const e of alive('m'))if(e!==t&&!e.dormant&&e.pos.distanceTo(p)<3.5)dmg(a,e,.8,{nproc:1})})}
   t.alive=false;t.hud.style.display='none';t.side==='m'?SX('mdeath',!!t.boss):SX('hdeath');
   if(t.side==='m'){kills++;if(a)a.kills++;if(t.kind==='beast'||t.kind==='blob'){t.mode='dead'}else play(t,'die',{once:true,fade:.1});
    later(1.3,()=>{fx.glow(chestPos(t),C(0x9fffb0),3,.6);P.burst(chestPos(t),26,{col:C(0x8dffb0),sp0:.5,sp1:2.5,up:true,l0:.6,l1:1.3,s0:.15,s1:.35,g:-.6});dropLoot(t)});
@@ -765,14 +765,14 @@ export async function startExpedition3D(cfg){
      later(3,()=>{if(u.w)u.w.userData.glow.material.opacity=0})}}];
   if(u.id==='fenn')return [
    {name:'Flèche Ardente',icon:'🔥',cd:5,auto:u=>!!nearest(u),cast:u=>{const t=nearest(u);if(!t)return;hold(u,true);u.aimUntil=T+1.6;face(u,t.pos);play(u,'atk',{once:true,ts:3,restart:true});u.busy=T+.9;u.drawUntil=T+.65;
-     later(.66,()=>{if(!t.alive||!u.alive)return;const from=chestPos(u).add(V(0,.35,0));fx.bolt(from,chestPos(t),C(0xff7a2a),20,()=>{fx.glow(chestPos(t),C(0xffa040),4,.4);fx.ring(t.pos,C(0xff6a1a),.4,3.2,.45);P.burst(chestPos(t),45,{cols:[C(0xffd070),C(0xff6a1a),C(0xff3010)],sp0:2,sp1:6,l0:.4,l1:.9,s0:.2,s1:.45,g:-2});for(const e of alive('m'))if(e.pos.distanceTo(t.pos)<2.3)dmg(u,e,1.9)},'arrow',.3)})}},
+     later(.66,()=>{if(!t.alive||!u.alive)return;const from=chestPos(u).add(V(0,.35,0));vfx.fireball(from,chestPos(t),{size:.17,speed:22,arc:.15,boom:.9,onHit:()=>{for(const e of alive('m'))if(e.pos.distanceTo(t.pos)<2.3)dmg(u,e,1.9)}})})}},
    {name:'Pluie de Braises',icon:'🏹',cd:12,auto:u=>alive('m').length>=2||(bossU&&bossU.alive&&bossU.awake),cast:u=>{const t=nearest(u);if(!t)return;hold(u,true);u.aimUntil=T+1.6;face(u,t.pos);play(u,'atk',{once:true,ts:3,restart:true});u.busy=T+.9;const c=t.pos.clone();
-     fx.decal(c,C(0xff8a3a),7,2.2,TEX.runes,1);later(.66,()=>{fx.bolt(chestPos(u).add(V(0,.4,0)),V(u.pos.x,u.pos.y+12,u.pos.z+2),C(0xff9a4a),30,null,'arrow',.3)});
-     for(let i=0;i<16;i++)later(1+i*.07,()=>{const p=c.clone().add(V(rnd(-3,3),0,rnd(-3,3)));const from=p.clone().add(V(rnd(-1,1),11,-3));fx.bolt(from,V(p.x,H(p.x,p.z)+.1,p.z),C(0xff6a1a),28,()=>{fx.glow(V(p.x,H(p.x,p.z)+.3,p.z),C(0xffa040),2.2,.3);P.burst(V(p.x,H(p.x,p.z)+.2,p.z),10,{cols:[C(0xffc060),C(0xff5010)],sp0:1,sp1:3.5,up:true,g:4,l0:.3,l1:.6,s0:.15,s1:.3});for(const e of alive('m'))if(e.pos.distanceTo(p)<1.6)dmg(u,e,.55)},'arrow',.25)})}},
+     fx.decal(c,C(0xff8a3a),3.6,1.6,TEX.runes,1);later(.66,()=>{fx.bolt(chestPos(u).add(V(0,.4,0)),V(u.pos.x,u.pos.y+12,u.pos.z+2),C(0xff9a4a),30,null,'arrow',.3)});
+     for(let i=0;i<16;i++)later(1+i*.07,()=>{const p=c.clone().add(V(rnd(-3,3),0,rnd(-3,3)));const from=p.clone().add(V(rnd(-1,1),11,-3));vfx.meteor(V(p.x,H(p.x,p.z)+.2,p.z),.5,{dx:from.x-p.x,h:11,dz:-3,ground:i%4===0,onHit:()=>{for(const e of alive('m'))if(e.pos.distanceTo(p)<1.6)dmg(u,e,.55)}})})}},
    {name:'Phénix Embrasé',icon:'🐦‍🔥',cd:28,ult:1,auto:u=>near(u,12).length>=2||(bossU&&bossU.alive&&bossU.awake),cast:u=>{const t=nearest(u);if(!t)return;hold(u,true);u.aimUntil=T+1.6;face(u,t.pos);play(u,'atk',{once:true,ts:1.8,restart:true});u.busy=T+2;u.drawUntil=T+1.1;u.w.userData.glow.material.opacity=.9;
      fx.decal(u.pos,C(0xff8a3a),4,2,TEX.runes,2);for(let k=0;k<8;k++)later(k*.12,()=>P.burst(chestPos(u),8,{cols:[C(0xffc060),C(0xff5010)],sp0:.5,sp1:1.5,up:true,g:-2,l0:.5,l1:.9,s0:.15,s1:.35,spread:.5}));
      later(1.12,()=>{if(!u.alive)return;const dir=t.pos.clone().sub(u.pos).setY(0).normalize();const hit=new Set();fx.flash=.3;
-      fx.phoenix(chestPos(u),dir,C(0xff8a30),18,1.4,p=>{for(const e of alive('m'))if(!hit.has(e)&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<2.6){hit.add(e);dmg(u,e,4.2,{crit:true});fx.glow(chestPos(e),C(0xffb050),5,.5);fx.ring(e.pos,C(0xff6a1a),.5,4,.5);fx.shake=Math.max(fx.shake,.5)}})});
+      fx.phoenix(chestPos(u),dir,C(0xff8a30),18,1.4,p=>{if(Math.random()<.7)vfx.flame(p.clone().add(V(rnd(-.9,.9),rnd(-.4,.2),rnd(-.9,.9))),{w:rnd(.6,.9),h:rnd(.9,1.3),life:rnd(.3,.45),inten:.75,buoy:1.5});for(const e of alive('m'))if(!hit.has(e)&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<2.6){hit.add(e);dmg(u,e,4.2,{crit:true});vfx.fireExplode(chestPos(e),.7,{ground:false})}})});
      later(3,()=>{if(u.w)u.w.userData.glow.material.opacity=0})}}];
   // héros sans modèle 3D : compétences génériques selon la classe et l'élément
   const melee=MELEE.has(u.cls);
@@ -787,10 +787,10 @@ export async function startExpedition3D(cfg){
       for(const e of alive('m'))if(e.pos.distanceTo(c)<4.2)dmg(u,e,3.8,{crit:true})})};if(t)closeIn(u,t,go);else go()}}]}
   return [
    {name:u.cls==='soigneur'?'Soin':melee?'Frappe':'Tir chargé',icon:u.cls==='soigneur'?'💚':melee?'⚔️':'✨',cd:6,auto:u=>u.cls==='soigneur'?lowest()&&lowest().hp/lowest().maxHp<.78:!!nearest(u),cast:u=>{act3(u,melee?'combo':'atk',.6);
-     if(u.cls==='soigneur'){const t=lowest()||u;later(.3,()=>{heal(t,u.atk*2.2,u)})}else{const t=nearest(u);if(!t)return;later(.25,()=>{if(melee){fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),u.root.rotation.y,ec,2.2,.3);P.burst(chestPos(t),24,{col:ec,sp0:2,sp1:5,l0:.3,l1:.6,s0:.15,s1:.3});dmg(u,t,1.9)}else fx.bolt(chestPos(u),chestPos(t),ec,18,()=>{fx.glow(chestPos(t),ec,3,.35);dmg(u,t,1.9)},'orb',.3)})}}},
+     if(u.cls==='soigneur'){const t=lowest()||u;later(.3,()=>{heal(t,u.atk*2.2,u)})}else{const t=nearest(u);if(!t)return;later(.25,()=>{if(melee){fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),u.root.rotation.y,ec,2.2,.3);P.burst(chestPos(t),24,{col:ec,sp0:2,sp1:5,l0:.3,l1:.6,s0:.15,s1:.3});dmg(u,t,1.9)}else if(u.el==='feu')vfx.fireball(chestPos(u),chestPos(t),{size:.2,speed:18,arc:.3,boom:.7,ground:false,onHit:()=>dmg(u,t,1.9)});else fx.bolt(chestPos(u),chestPos(t),ec,18,()=>{fx.glow(chestPos(t),ec,3,.35);dmg(u,t,1.9)},'orb',.3)})}}},
    {name:u.cls==='barde'?'Hymne':'Onde',icon:u.cls==='barde'?'🎵':'💫',cd:13,auto:u=>alive('m').length>=2,cast:u=>{act3(u,u.acts&&u.acts.combo?'combo':'atk',.8);later(.3,()=>{fx.ring(u.pos,ec,.5,6,.6);fx.decal(u.pos,ec,7,1.4);if(u.cls==='barde'){for(const h of alive('h')){h.buffT=T+8;PS.burst(chestPos(h),10,{col:ec,sp0:1,sp1:2,l0:.5,l1:.9,s0:.2,s1:.35})}}else for(const e of near(u,6))dmg(u,e,1.6)})}},
-   {name:'Ultime',icon:'🌟',cd:28,ult:1,auto:u=>alive('m').length>=2||(bossU&&bossU.alive&&bossU.awake),cast:u=>{act3(u,'ult',1.4);const t=nearest(u);const c=t?t.pos.clone():u.pos.clone();fx.decal(c,ec,10,2,TEX.runes,1.2);
-     later(.8,()=>{fx.pillar(c,ec,14,2,1.4);fx.ring(c,ec,1,8,.8);fx.glow(V(c.x,c.y+1,c.z),ec,10,.6);fx.shake=1;P.burst(V(c.x,c.y+.5,c.z),100,{col:ec,sp0:2,sp1:9,up:true,g:6,l0:.6,l1:1.3,s0:.15,s1:.4});for(const e of alive('m'))if(e.pos.distanceTo(c)<5.5)dmg(u,e,3.8,{crit:true});if(u.cls==='soigneur')for(const h of alive('h'))heal(h,u.atk*2.5,u)})}}]}
+   {name:'Ultime',icon:'🌟',cd:28,ult:1,auto:u=>alive('m').length>=2||(bossU&&bossU.alive&&bossU.awake),cast:u=>{act3(u,'ult',1.4);const t=nearest(u);const c=t?t.pos.clone():u.pos.clone();fx.decal(c,ec,u.el==='feu'?5:10,2,TEX.runes,1.2);
+     later(.8,()=>{if(u.el==='feu'){for(let i=0;i<7;i++)vfx.later(i*.11,()=>{const an=Math.random()*6.28,r=Math.random()*3.2,x=c.x+Math.cos(an)*r,z=c.z+Math.sin(an)*r;vfx.meteor(V(x,H(x,z)+.2,z),.7,{ground:i%3===0})})}else{fx.pillar(c,ec,14,2,1.4);fx.ring(c,ec,1,8,.8);fx.glow(V(c.x,c.y+1,c.z),ec,10,.6);fx.shake=1;P.burst(V(c.x,c.y+.5,c.z),100,{col:ec,sp0:2,sp1:9,up:true,g:6,l0:.6,l1:1.3,s0:.15,s1:.4})}for(const e of alive('m'))if(e.pos.distanceTo(c)<5.5)dmg(u,e,3.8,{crit:true});if(u.cls==='soigneur')for(const h of alive('h'))heal(h,u.atk*2.5,u)})}}]}
  function bump(u){u.bumpT=.35}
  // le combattant de mêlée fonce au contact avant de frapper
  function closeIn(u,t,cb){const d=dist(u,t)-(t.radius||.5);if(d<=1.4||u.kind!=='skel'){face(u,t.pos);cb();return}const from=u.pos.clone(),dir=t.pos.clone().sub(from);dir.y=0;const L=Math.max(0,dir.length()-(t.radius||.5)-.9);dir.normalize();face(u,t.pos);play(u,'run',{ts:2.2});const dur=Math.min(.6,.12+L/16);u.dash={from,dir,L,t:0,dur};u.busy=T+dur+.08;later(dur+.03,()=>{if(u.alive&&t.alive&&!ended)cb()})}
@@ -812,9 +812,9 @@ export async function startExpedition3D(cfg){
  function basicAttack(u,t){if(u.side==='h'&&u.weaponKind==='bow'&&u.kind==='skel')u.aimUntil=T+1.4;face(u,t.pos);if(RG==='faille'&&u.alive){u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.03))}
   if(u.side==='h'){if(u.kind==='skel'){hold(u,true);
     if(u.weaponKind==='sword'||u.weaponKind==='dagger'){SX('swing');play(u,'atk',{once:true,ts:1.7,restart:true});later(.42,()=>{if(!t.alive||!u.alive)return;fx.slash(V(u.pos.x,u.pos.y+1,u.pos.z),u.root.rotation.y,C(0xdff6ff),1.8,.25,rnd(-.4,.4));PS.burst(chestPos(t),10,{col:C(0xfff2c0),sp0:2,sp1:4,l0:.2,l1:.4,s0:.12,s1:.25});dmg(u,t,1)})}
-    else if(u.weaponKind==='staff'){SX('cast',u.el);play(u,'atk',{once:true,ts:2.1,restart:true});later(.5,()=>{if(!t.alive||!u.alive)return;const from=u.w.userData.crystal.getWorldPosition(V());fx.bolt(from,chestPos(t),C(0x8dffd8),14,()=>{fx.glow(chestPos(t),C(0x9fffe0),2,.3);P.burst(chestPos(t),12,{col:C(0x9fffe0),sp0:1,sp1:3,l0:.3,l1:.6,s0:.12,s1:.25});dmg(u,t,1)},'orb',.22)})}
+    else if(u.weaponKind==='staff'){SX('cast',u.el);play(u,'atk',{once:true,ts:2.1,restart:true});later(.5,()=>{if(!t.alive||!u.alive)return;const from=u.w.userData.crystal.getWorldPosition(V());if(u.el==='feu'){vfx.fireball(from,chestPos(t),{size:.14,speed:15,arc:.3,boom:.5,ground:false,onHit:()=>dmg(u,t,1)});return}fx.bolt(from,chestPos(t),C(0x8dffd8),14,()=>{fx.glow(chestPos(t),C(0x9fffe0),2,.3);P.burst(chestPos(t),12,{col:C(0x9fffe0),sp0:1,sp1:3,l0:.3,l1:.6,s0:.12,s1:.25});dmg(u,t,1)},'orb',.22)})}
     else{play(u,'atk',{once:true,ts:3,restart:true});u.drawUntil=T+.65;later(.6,()=>SX('bow'));later(.66,()=>{if(!t.alive||!u.alive)return;fx.bolt((u.B&&u.B('LeftHand')?u.B('LeftHand').getWorldPosition(V()):chestPos(u).add(V(0,.35,0))),chestPos(t),C(0xfff0c0),24,()=>{PS.burst(chestPos(t),8,{col:C(0xffe0a0),sp0:1,sp1:3,l0:.2,l1:.4,s0:.1,s1:.2});dmg(u,t,1)},'arrow',.15)})}}
-   else{bump(u);MELEE.has(u.cls)?SX('swing'):u.cls==='archer'?SX('bow'):SX('cast',u.el);later(.25,()=>{if(!t.alive)return;if(MELEE.has(u.cls)){fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),u.root.rotation.y,C(ELC[u.el]),1.6,.25);dmg(u,t,1)}else fx.bolt(chestPos(u),chestPos(t),C(ELC[u.el]),16,()=>dmg(u,t,1),'orb',.2)})}
+   else{bump(u);MELEE.has(u.cls)?SX('swing'):u.cls==='archer'?SX('bow'):SX('cast',u.el);later(.25,()=>{if(!t.alive)return;if(MELEE.has(u.cls)){fx.slash(V(t.pos.x,t.pos.y+.9,t.pos.z),u.root.rotation.y,C(ELC[u.el]),1.6,.25);dmg(u,t,1)}else if(u.el==='feu')vfx.fireball(chestPos(u),chestPos(t),{size:.13,speed:16,arc:.3,boom:.45,ground:false,onHit:()=>dmg(u,t,1)});else fx.bolt(chestPos(u),chestPos(t),C(ELC[u.el]),16,()=>dmg(u,t,1),'orb',.2)})}
    heal(u,u.maxHp*.02*0)}
   else{// monstre
    if(Math.random()<.3)SX('growl',false);
