@@ -1215,7 +1215,7 @@ function learnTal(u,id){const h=H(u),why=canTal(h,id);if(why){toast('🔒 '+why)
 function resetTal(u){const h=H(u);if(!talSpent(h))return;h.tal={};save();render();toast('🌳 Points de talent rendus')}
 let TSEL='r0s';
 const fxActive=(f,h)=>!IFX[f.k].el||IFX[f.k].el===HD[h.id].el;
-const heroFx=h=>Object.values(h.eq).map(iu=>iu&&I(iu)).filter(it=>it&&it.fx&&fxActive(it.fx,h)).map(it=>({k:it.fx.k,lv:it.fx.lv}));
+const heroFx=h=>Object.values(h.eq).map(iu=>iu&&I(iu)).filter(it=>it&&it.fx&&fxActive(it.fx,h)).map(it=>({k:it.fx.k,lv:it.fx.lv})).sort((a,b)=>b.lv-a.lv).filter((f,i,a)=>f.k==='shadow'||f.k==='chain'||a.findIndex(x=>x.k===f.k)===i);
 const igOf=it=>IG[it.g??0];
 const istars=it=>'★'.repeat(igOf(it).st);
 
@@ -1246,6 +1246,21 @@ function stats(h){
  const o=raceMods(d,{hp,atk,def,spd});
  return {hp:Math.round(o.hp),atk:Math.round(o.atk),def:Math.round(o.def),spd:Math.round(o.spd)}}
 const power=h=>{const s=stats(h);return Math.round(s.hp/8+s.atk*2+s.def*1.5+s.spd)};
+/* valeur d'un équipement pour CE héros : stats réelles + effets de compétence actifs, estimés d'après ce qu'ils font en combat */
+const FXHIT={soigneur:.35,barde:.6};
+function fxValue(h,st){const A=st.atk*2,D=st.hp/8+st.def*1.5,hit=FXHIT[HD[h.id].cls]||1;let v=0;
+ let ch=0;for(const f of heroFx(h)){const l=f.lv;if(f.k==='chain'&&ch++)continue;v+=f.k==='regen'?D*(.12+.14*l):hit*({chain:A*[0,.16,.3,.48][l],burn:A*.25*l,shadow:A*(.12+.08*l),entangle:(A+D)*(.06+.05*l),aqua:(A+D)*(.04+.04*l)}[f.k]||0)}
+ return v}
+const gearScore=h=>{const st=stats(h);return st.hp/8+st.atk*2+st.def*1.5+st.spd*4+fxValue(h,st)};
+const gearWith=(h,slot,iu)=>{const old=h.eq;h.eq={...old,[slot]:iu};try{return gearScore(h)}finally{h.eq=old}};
+/* meilleure combinaison : on améliore emplacement par emplacement jusqu'à stabilité, depuis plusieurs points de départ */
+function bestGear(h){const cur={...h.eq},ks=Object.keys(SLOT),used=new Set(S.heroes.filter(x=>x!==h).flatMap(x=>Object.values(x.eq)).filter(Boolean));
+ const pool={};for(const k of ks)pool[k]=S.items.filter(i=>i.slot===k&&!used.has(i.u));
+ const starts=[cur,EMPTYEQ()];for(const k in IFX){if(IFX[k].el&&IFX[k].el!==HD[h.id].el)continue;const e=EMPTYEQ();for(const q of ks){const b=pool[q].filter(i=>i.fx&&i.fx.k===k).sort((a,b)=>b.fx.lv-a.fx.lv||itemPow(b)-itemPow(a))[0];if(b)e[q]=b.u}starts.push(e)}
+ let best=cur,bs=gearScore(h);
+ try{for(const s0 of starts){h.eq={...s0};let sc=gearScore(h);for(let pass=0;pass<5;pass++){let ch=false;for(const k of ks)for(const it of pool[k]){if(it.u===h.eq[k])continue;const v=gearWith(h,k,it.u);if(v>sc+.01){sc=v;h.eq={...h.eq,[k]:it.u};ch=true}}if(!ch)break}
+  if(sc>bs+.01){bs=sc;best={...h.eq}}}}finally{h.eq=cur}
+ return best}
 const teamPower=()=>S.team.map(H).filter(Boolean).reduce((a,h)=>a+power(h),0);
 
 /* ================== DESSIN DES HÉROS (v2) ================== */
@@ -2004,8 +2019,9 @@ function hxBio(h){const d=HD[h.id],c=CLASS[d.cls],E=ELEM[d.el],R=RACE[d.race];
  <div class="hxbr"><b>${R.ic} ${R.n}</b><small>Bonus : ${R.b} · Clan (2 ${R.np||R.n}) : ${R.clan}</small></div>
  <div class="hxbr"><b>${c.ic} ${c.n} · ${E.ic} ${E.n}</b><small><b style="color:var(--gold)">⚡ ${c.ult}</b> — ${c.ud}</small></div>
  <div class="hxbr" onclick="go('dem');setTimeout(()=>openDem('${h.id}'),50)"><b>${heartsHTML(h.id)}</b><small>${ptsFree(h.id)>0?'<b style="color:var(--gold)">'+ptsFree(h.id)+' points à répartir</b> · ':''}Affection et demeure ›</small></div></div>`}
-function autoEquip(u){const h=H(u);let n=0;for(const k of Object.keys(SLOT)){const cur=h.eq[k]&&I(h.eq[k]);const free=S.items.filter(i=>i.slot===k&&(!owner(i.u)||i.u===h.eq[k]));if(!free.length)continue;const best=free.sort((a,b)=>itemPow(b)-itemPow(a))[0];if(!cur||itemPow(best)>itemPow(cur)){h.eq[k]=best.u;n++}}
- save();if(n){window.SFX&&SFX.equip();toast('🛡️ '+n+' objet'+(n>1?'s':'')+' équipé'+(n>1?'s':''))}else toast('Déjà le meilleur équipement disponible');render()}
+function autoEquip(u){const h=H(u),old={...h.eq},b=bestGear(h);const n=Object.keys(SLOT).filter(k=>b[k]!==old[k]).length;h.eq=b;
+ save();const fx=heroFx(h),ft=fx.length?' · '+fx.map(f=>IFX[f.k].ic+' '+IFX[f.k].n+' '+'I'.repeat(f.lv)).join(', '):'';
+ if(n){window.SFX&&SFX.equip();toast('🛡️ '+n+' objet'+(n>1?'s':'')+' équipé'+(n>1?'s':'')+ft)}else toast('Déjà le meilleur équipement disponible'+ft);render()}
 function talTree(h){const d=HD[h.id],E=ELEM[d.el],t=talOf(h);
  return `<div class="ttree" style="--ec:${E.main}">${TROWS.map((row,r)=>{const lk=h.tier<row.t;const node=(k)=>{const id='r'+r+k,n=t[id]||0;
    if(k==='s'){const sp=TSPEC[d.el][r];const ok=!canTal(h,id);return `<button class="tn sp ${n?'on':''} ${ok?'can':''} ${TSEL===id?'sel':''}" onclick="TSEL='${id}';render()"><img src="sk/${d.el}_${r}.webp" alt=""><span>${sp.n}</span></button>`}
@@ -2101,12 +2117,12 @@ function itemCard(it,o={}){const G=igOf(it),f=it.fx&&IFX[it.fx.k];const h=o.h;co
   ${f?`<div class="ifx ${act?'':'off'}">${f.ic} <b>${f.n}</b> ${'I'.repeat(it.fx.lv)} — ${f.d(it.fx.lv)}${f.el?` <i>${act?'':'(inactif : héros '+ELEM[f.el].n+' requis)'}</i>`:''}</div>`:''}${o.extra||''}</div>${o.btn||''}</div>`}
 const owner=iu=>S.heroes.find(h=>Object.values(h.eq).includes(iu));
 function pickItem(u,slot){
- const h=H(u),cur=h.eq[slot],ci=cur&&I(cur),cp=ci?itemPow(ci):0;
+ const h=H(u),cur=h.eq[slot],ci=cur&&I(cur),cp=gearScore(h);
  const list=S.items.filter(i=>i.slot===slot).sort((a,b)=>(b.g??0)-(a.g??0)||itemPow(b)-itemPow(a));
  modal(`<h2 style="font-size:22px">${SLOT[slot].ic} ${SLOT[slot].n} — ${HD[h.id].n}</h2><div class="sub" style="margin:4px 0 12px">Les monstres lâchent surtout des objets Communs ★2 ; les boss lâchent plus souvent les grades rares. Dès Mythique ★4, un effet spécial s'ajoute aux compétences.</div>
  ${ci?`<div class="sec" style="margin-top:0">Équipé</div>${itemCard(ci,{h,btn:`<button class="btn ghost mini" onclick="equip('${u}','${slot}',null)">Retirer</button>`})}`:''}
- ${list.filter(i=>i.u!==cur).length?'<div class="sec">Dans ton sac</div>'+list.filter(i=>i.u!==cur).map(it=>{const ow=owner(it.u),dp=Math.round(itemPow(it)-cp);
-  return itemCard(it,{h,extra:`<div class="icmp ${dp>=0?'up':'dn'}">${dp>=0?'▲':'▼'} ${fmt(Math.abs(dp))} de puissance${ow?` · porté par ${HD[ow.id].n}`:''}</div>`,btn:`<button class="btn mini" onclick="equip('${u}','${slot}','${it.u}')">Équiper</button>`})}).join(''):'<div class="card" style="padding:16px;text-align:center;color:var(--mut);font-weight:800">Aucun autre objet de ce type pour l\'instant. Va combattre !</div>'}`)}
+ ${list.filter(i=>i.u!==cur).length?'<div class="sec">Dans ton sac</div>'+list.filter(i=>i.u!==cur).map(it=>{const ow=owner(it.u),dp=Math.round(gearWith(h,slot,it.u)-cp);
+  return itemCard(it,{h,extra:`<div class="icmp ${dp>=0?'up':'dn'}">${dp>=0?'▲':'▼'} ${fmt(Math.abs(dp))} pour ce héros, effet compris${ow?` · porté par ${HD[ow.id].n}`:''}</div>`,btn:`<button class="btn mini" onclick="equip('${u}','${slot}','${it.u}')">Équiper</button>`})}).join(''):'<div class="card" style="padding:16px;text-align:center;color:var(--mut);font-weight:800">Aucun autre objet de ce type pour l\'instant. Va combattre !</div>'}`)}
 function equip(u,slot,iu){if(iu)qInc('equip');if(iu){const ow=owner(iu);if(ow)ow.eq[slot]=null}H(u).eq[slot]=iu;save();render();openHero(u)}
 function vBag(){
  const list=S.items.filter(i=>bagF==='tout'||i.slot===bagF).sort((a,b)=>(b.g??0)-(a.g??0)||itemPow(b)-itemPow(a));
