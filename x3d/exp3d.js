@@ -26,6 +26,7 @@ function noise(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=f
 
 /* ======================= TERRAIN ======================= */
 const px=z=>3.2*Math.sin(z*.055)+1.4*Math.sin(z*.13+1);
+const PACE=.85;/* rythme de base des combats (1 = ancien rythme) ; même valeur dans index.html */
 const ARENA={z:170,r:9};/* chemin doublé (déc. 2026) : arène du boss au bout d'un parcours de 192 m */
 const POND={x:0,z:33,r:6.5};POND.x=px(33)-14;
 function clearing(x,z){const dz=z-ARENA.z,dx=x-px(ARENA.z);return Math.max(0,1-Math.hypot(dx,dz)/ARENA.r)}
@@ -958,7 +959,7 @@ export async function startExpedition3D(cfg){
    u.hud.style.display='';u.hud.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;u.hudV.style.width=(u.hp/u.maxHp*100).toFixed(1)+'%';u.hudS.style.width=(u.shield>0?Math.min(100,u.shield/u.maxHp*100):0).toFixed(1)+'%'}
   if(bossU)$('.x3-bb i').style.width=(bossU.hp/bossU.maxHp*100).toFixed(1)+'%';
   for(const u of heroUnits){u.cardBar.style.width=(u.hp/u.maxHp*100).toFixed(1)+'%';u.card.classList.toggle('dead',!u.alive);
-   u.btns.forEach((b,i)=>{const r=Math.max(0,u.cd[i]-T),cd=u.skills[i].cd;b.style.setProperty('--p',(r/cd*360).toFixed(0)+'deg');b.querySelector('.cdt').textContent=r>0?Math.ceil(r/speed):'';b.classList.toggle('ready',r<=0&&u.alive&&state==='fight')})}}
+   u.btns.forEach((b,i)=>{const r=Math.max(0,u.cd[i]-T),cd=u.skills[i].cd;b.style.setProperty('--p',(r/cd*360).toFixed(0)+'deg');b.querySelector('.cdt').textContent=r>0?Math.ceil(r/(speed*PACE)):'';b.classList.toggle('ready',r<=0&&u.alive&&state==='fight')})}}
  let uiT=0,frames=0;
  function frame(){if(cfg.manualLoop)return;raf=requestAnimationFrame(frame);const raw=clock.getDelta();let dt=Math.min(.05,raw);if(cfg.fixedDt)dt=cfg.fixedDt;
   // tant que l'écran de chargement est affiché, l'image se prépare mais le temps du combat est arrêté
@@ -968,7 +969,7 @@ export async function startExpedition3D(cfg){
    return}
   loop(dt)}
  let warm={n:0,ok:0,t0:performance.now(),open:0};
- function loop(rdt,noRender){const sm=slowmo>0?.35:1;slowmo=Math.max(0,slowmo-rdt);const dt=rdt*speed*sm;step(dt);
+ function loop(rdt,noRender){const sm=slowmo>0?.35:1;slowmo=Math.max(0,slowmo-rdt);const dt=rdt*speed*PACE*sm;step(dt);
   // caméra
   const hs=alive('h');const pts=[];hs.forEach(h=>{pts.push(V(h.pos.x,h.pos.y,h.pos.z),V(h.pos.x,h.pos.y+1.9*h.scale,h.pos.z))});
   if(state==='fight'){const hc=hs.length?centroid(hs):camT;for(const m of units)if(m.side==='m'&&m.alive&&!m.dormant&&dist(m,{pos:hc})<16){pts.push(V(m.pos.x,m.pos.y,m.pos.z),V(m.pos.x,m.pos.y+(m.boss?4.2:1.6),m.pos.z))}}

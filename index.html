@@ -1863,7 +1863,7 @@ async function start3D(){
  B={si,mode:null,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=23')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=24')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
  const ms=monStats(si.p,false),mb=monStats(si.p,true);if(si.mod){const tm2=si.mod.id;for(const o of [ms,mb]){if(tm2==='blinde')o.def*=1.5;if(tm2==='rapide')o.spd=(o.spd||100)*1.35;if(tm2==='colosse')o.hp*=1.4;if(tm2==='furie')o.atk*=1.25}}
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',
   stage:{title:si.tower?'Tour — étage '+si.tower:r.n+' — '+(si.boss?'Boss':'Étape '+(si.j+1)),towerRoom:!!si.tower,waves:si.waves,regen:r.id==='foret',region:r.id,bossName:r.boss[0]},
@@ -1882,7 +1882,7 @@ async function startDef(ri,uids){const r=REGIONS[ri];
  B={si:{r,ri,def:true},mode:'def',heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=23')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=24')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
  const p=ri*STAGES+1,ms=monStats(p,false),mb=monStats(p+4,true);
  const waves=[r.mons.map(t=>({type:t,el:r.el})),[{type:r.boss[1],el:r.el,boss:true}]];
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',mode:'def',
@@ -2207,7 +2207,7 @@ function startBattle(){
  heroes.forEach(u=>{u.dom=mkUnit(u);if(u.sh>0)u.dom.classList.add('shielded')});
  $('#hbar').innerHTML=heroes.map((u,i)=>`<div class="hcard" id="hc${i}" style="--ec:${ELEM[u.el].main}88" onclick="ult(${i})"><div class="face">${heroSVG(u.d,u.h.tier,{sk:u.h.sk,face:true})}</div><div class="bar b2"><i style="width:100%;background:linear-gradient(#7dff8a,#22b04a)"></i></div><div class="en"><i style="width:0"></i></div><div class="hn">${u.name}</div></div>`).join('')+'<div></div>'.repeat(4-heroes.length);
  spawnWave();
- B.timer=setInterval(tick,40)}
+ B.timer=setInterval(tick,40/pace())}
 function posOf(u){
  // renvoie [x%, y% de la ligne des pieds]
  if(u.side==='h'){const L=B&&B.heroes?B.heroes:[u];const fr=L.filter(x=>x.front),bk=L.filter(x=>!x.front);const row=(fr.length&&bk.length)?(u.front?fr:bk):L,i=row.indexOf(u),n=row.length;const xs=[[50],[33,67],[20,50,80],[13,37.5,62.5,87]][n-1]||[50];const back=fr.length&&bk.length&&!u.front;return [xs[i]??50,back?81:89,back?.9:1]}
@@ -2316,7 +2316,9 @@ const MMELEE=new Set(['beast','golem','plant','slime']);
 const now=()=>performance.now();
 function bc(u,fy=.45){const fr=$('#battle').getBoundingClientRect(),r=u.dom.getBoundingClientRect();return {x:r.left+r.width/2-fr.left,y:r.top+r.height*fy-fr.top,w:r.width,h:r.height}}
 function fxEl(cls,x,y,html=''){const e=document.createElement('div');e.className='fx '+cls;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=html;$('#battle').appendChild(e);return e}
-const D=ms=>ms/(B?B.spd:1);
+/* rythme de base des combats (1 = ancien rythme) ; les défis chronométrés gardent leurs vraies secondes */
+const PACE=.85,pace=()=>B&&B.mode?1:PACE;
+const D=ms=>ms/(B?B.spd*pace():1);
 function shake(px=6,ms=280){const t=[$('#field'),$('#battle .bbg')].filter(Boolean);const k=[];for(let i=0;i<7;i++)k.push({translate:`${rnd(-px,px).toFixed(1)}px ${rnd(-px,px).toFixed(1)}px`});k.push({translate:'0 0'});t.forEach(e=>e.animate(k,{duration:ms}))}
 function hitStop(ms){if(B)B.hs=now()+ms}
 function sparks(x,y,col,n=9,sp=60,sz=5){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=sp*(.5+Math.random()),e=fxEl('spk',x,y);e.style.background=col;e.style.boxShadow=`0 0 8px ${col}`;const s=sz*(.6+Math.random()*.8);e.style.width=e.style.height=s+'px';
