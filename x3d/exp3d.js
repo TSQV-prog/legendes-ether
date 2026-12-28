@@ -860,6 +860,8 @@ export async function startExpedition3D(cfg){
   if(i===2)return hs.reduce((s,h)=>s+h.hp/h.maxHp,0)/hs.length<.7||lo<.4;if(i===1&&u.id!=='mira'&&lo<.97)return false;if(i===0)return lo<.88;return u.skills[i].auto(u)};
  function basicHeal(u,t){if(t!==u)face(u,t.pos);SX('heal');if(u.kind==='skel'){hold(u,true);play(u,'atk',{once:true,ts:2.1,restart:true})}else bump(u);
   later(.45,()=>{if(!u.alive||!t.alive)return;P.burst(chestPos(t),10,{col:C(0xb8ffd8),sp0:.3,sp1:1.1,up:true,g:-.8,l0:.6,l1:1,s0:.06,s1:.14});heal(t,u.atk*.6,u,true)})}
+ // hors combat (marche entre deux vagues, étage gagné) : il soigne en marchant, sans s'arrêter
+ const travelHeal=u=>{if((state!=='travel'&&state!=='won')||T<u.atkT)return;const w=wounded(u,.995);if(!w)return;u.atkT=T+128/u.spd;SX('heal');P.burst(chestPos(w),10,{col:C(0xb8ffd8),sp0:.3,sp1:1.1,up:true,g:-.8,l0:.6,l1:1,s0:.06,s1:.14});heal(w,u.atk*.6,u,true)};
  const centroid=a=>{const c=V();a.forEach(u=>c.add(u.pos));return a.length?c.divideScalar(a.length):c};
  // les archers tirent de profil : le bras de l'arc (gauche) vise la cible, le corps pivote d'un quart de tour
  function face(u,p){u.yawT=Math.atan2(p.x-u.pos.x,p.z-u.pos.z)+(u.aimUntil>T?-1.66:0)}
@@ -935,8 +937,8 @@ export async function startExpedition3D(cfg){
      {const w=wounded(u);if(w){if(w!==u&&dist(u,w)>8){moveTo(u,w.pos,4.6,dt);runAnim(u)}else if(T>=u.atkT){u.atkT=T+128/u.spd;basicHeal(u,w)}else if(u.curK!=='atk'||!u.cur||!u.cur.isRunning())idleAnim(u);continue}}
      if(!t){idleAnim(u);continue}const d=dist(u,t)-t.radius;const rng=u.range;
      if(d>rng){moveTo(u,t.pos,4.6,dt);runAnim(u)}else{face(u,t.pos);if(T>=u.atkT){u.atkT=T+128/u.spd;basicAttack(u,t)}else if(u.curK!=='atk'||!u.cur.isRunning())idleAnim(u)}}
-    else if(manual&&u===Ld){steer(u,dt)}
-    else{const p=state==='chest'?V(px(chestZ-2.5)+u.slot[0]*1.2,0,chestZ-2.6+u.slot[1]*.6):formationPos(u,lead);const L=moveTo(u,p,5.2,dt);if(L>.25)runAnim(u);else{idleAnim(u);if(state==='travel'&&!u.inHandAlways)hold(u,false);if(state!=='chest')u.yawT=0}}}
+    else if(manual&&u===Ld){steer(u,dt);travelHeal(u)}
+    else{travelHeal(u);const p=state==='chest'?V(px(chestZ-2.5)+u.slot[0]*1.2,0,chestZ-2.6+u.slot[1]*.6):formationPos(u,lead);const L=moveTo(u,p,5.2,dt);if(L>.25)runAnim(u);else{idleAnim(u);if(state==='travel'&&!u.inHandAlways)hold(u,false);if(state!=='chest')u.yawT=0}}}
    else{// monstres
     if(u.boss&&u.awake&&T>(u.nextSp||(u.nextSp=T+7))){u.nextSp=T+rnd(8,10);bossSpecial(u);continue}
     if(u.rootT>T){idleAnim(u);continue}const slw=u.slowT>T?.45:1;
