@@ -1863,7 +1863,7 @@ async function start3D(){
  B={si,mode:null,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=22')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=23')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
  const ms=monStats(si.p,false),mb=monStats(si.p,true);if(si.mod){const tm2=si.mod.id;for(const o of [ms,mb]){if(tm2==='blinde')o.def*=1.5;if(tm2==='rapide')o.spd=(o.spd||100)*1.35;if(tm2==='colosse')o.hp*=1.4;if(tm2==='furie')o.atk*=1.25}}
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',
   stage:{title:si.tower?'Tour — étage '+si.tower:r.n+' — '+(si.boss?'Boss':'Étape '+(si.j+1)),towerRoom:!!si.tower,waves:si.waves,regen:r.id==='foret',region:r.id,bossName:r.boss[0]},
@@ -1882,7 +1882,7 @@ async function startDef(ri,uids){const r=REGIONS[ri];
  B={si:{r,ri,def:true},mode:'def',heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=22')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=23')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
  const p=ri*STAGES+1,ms=monStats(p,false),mb=monStats(p+4,true);
  const waves=[r.mons.map(t=>({type:t,el:r.el})),[{type:r.boss[1],el:r.el,boss:true}]];
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',mode:'def',
@@ -2260,7 +2260,7 @@ function act(u){if(B)B._act=u;
   if(u.boss&&u.acts%4===0){banner('💥 Assaut furieux','#d4243fcc');const p=bc(u,.9);u.dom.querySelector('.spr').animate([{translate:'0 0'},{translate:'0 -30px',offset:.4},{translate:'0 8px',offset:.7},{translate:'0 0'}],{duration:D(500)});setTimeout(()=>{if(!B||B.over)return;shake(12,450);ring(p.x,p.y,'#ff4d6d',360,600);hs.forEach(t=>hit(u,t,.75))},D(260));return}
   const tz=hs.filter(h=>h.taunt>0);const fr=hs.filter(h=>h.front);const pool=fr.length&&!(u.type==='spirit'&&Math.random()<.3)?fr:hs;const t=tz.length&&Math.random()<.75?pick(tz):pick(pool);
   if(u.type==='spirit'&&!u.boss){u.ranged=1;shot(u,t,'orb',()=>hit(u,t,1))}else dash(u,t,()=>hit(u,t,1));return}
- if(u.cls==='soigneur'){const low=alive(B.heroes).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low&&low.hp/low.maxHp<(alive(B.heroes).length>1?.97:.75)){pillar(low,'#7dff8a');heal(low,u.atk*1.9*(u.healGive||1));return}}
+ if(u.cls==='soigneur'){const low=alive(B.heroes).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low&&low.hp/low.maxHp<(alive(B.heroes).length>1?.97:.75)){pillar(low,'#7dff8a',.28);heal(low,u.atk*1.9*(u.healGive||1));return}}
  const ms=alive(B.mons);if(!ms.length)return;
  const t=u.cls==='assassin'?ms.sort((a,b)=>a.hp-b.hp)[0]:pick(ms);
  if(MELEE.has(u.cls))dash(u,t,()=>hit(u,t,1));else shot(u,t,u.cls==='archer'?'arrow':u.cls==='mage'?'orb':'spark',()=>hit(u,t,1))}
@@ -2286,7 +2286,7 @@ function talProc(a,t,crit){const S2=a.sp,E=ELEM[a.el];a.acnt++;
  if(S2.has('twin')&&t.alive&&Math.random()<.25)later2(220,()=>{if(t.alive){const p=bc(t,.5);slash(p.x,p.y,'#b07aff');hit(a,t,1,{nproc:1,nofx:1});float(a,'👥','')}});
  if(S2.has('judge')&&crit&&t.alive)later2(120,()=>{if(t.alive){pillar(t,'#fff3a0');hit(a,t,.6,{nproc:1,nofx:1,noen:1})}});
  if(S2.has('meteor')&&a.acnt%4===0&&t.alive)meteor(t,'#ff8a3a',()=>hit(a,t,1.5,{nproc:1,noen:1}));
- if(S2.has('bless')&&a.acnt%3===0){const lo=alive(B.heroes).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];if(lo){pillar(lo,'#fff3a0');heal(lo,lo.maxHp*.05)}}
+ if(S2.has('bless')&&a.acnt%3===0){const lo=alive(B.heroes).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];if(lo){pillar(lo,'#fff3a0',.28);heal(lo,lo.maxHp*.05)}}
  if(S2.has('wrath')&&a.acnt%5===0){shake(6,250);alive(B.mons).forEach(m=>{const p=bc(m,.85);ring(p.x,p.y,'#4dff6a',130,500);hit(a,m,.8,{nproc:1,noen:1,nofx:1})})}}
 // effets d'équipement déclenchés par les ultimes (combat 2D)
 function procFx(a,t,v){for(const f of a.ifx){const l=f.lv;
@@ -2361,7 +2361,7 @@ function meteor(t,col,cb){const p=bc(t,.55),e=fxEl('shot orb big',p.x+140,-40);e
  e.animate([{left:p.x+140+'px',top:'-40px'},{left:p.x+'px',top:p.y+'px'}],{duration:D(340),easing:'ease-in'}).onfinish=()=>{e.remove();ring(p.x,p.y,col,170,500);sparks(p.x,p.y,col,14,110,7);shake(6,240);if(B&&!B.over)cb()}}
 function rainArrow(t,col,cb){const p=bc(t,.5),x0=p.x+rnd(-40,40),e=fxEl('shot arrow',x0,-30);e.style.setProperty('--c',col);
  e.animate([{left:x0+'px',top:'-30px',transform:'translate(-50%,-50%) rotate(80deg)'},{left:p.x+'px',top:p.y+'px',transform:'translate(-50%,-50%) rotate(80deg)'}],{duration:D(260),easing:'ease-in'}).onfinish=()=>{e.remove();if(B&&!B.over)cb()}}
-function pillar(u,col){const p=bc(u,.6),e=fxEl('pillar',p.x,p.y);e.style.setProperty('--c',col);e.animate([{opacity:0,transform:'translate(-50%,-100%) scaleX(.2)'},{opacity:1,transform:'translate(-50%,-100%) scaleX(1)',offset:.3},{opacity:0,transform:'translate(-50%,-100%) scaleX(1.4)'}],{duration:D(700)}).onfinish=()=>e.remove();sparks(p.x,p.y,col,8,50,5)}
+function pillar(u,col,op=1){const p=bc(u,.6),e=fxEl('pillar',p.x,p.y);e.style.setProperty('--c',col);e.animate([{opacity:0,transform:'translate(-50%,-100%) scaleX(.2)'},{opacity:op,transform:'translate(-50%,-100%) scaleX(1)',offset:.3},{opacity:0,transform:'translate(-50%,-100%) scaleX(1.4)'}],{duration:D(700)}).onfinish=()=>e.remove();sparks(p.x,p.y,col,op<1?4:8,50,5)}
 function dome(u,col){const p=bc(u,.6);ring(p.x,p.y,col,u.dom.getBoundingClientRect().width*1.3,600)}
 
 function anim(u,c){const s=u.dom.querySelector('.spr');s.classList.remove(c);void s.offsetWidth;s.classList.add(c)}
@@ -2375,7 +2375,7 @@ function ult(i){
  cutIn(u,()=>{B.ulting=false;if(!B||B.over)return;ultFx(u);const q=B.ultQ&&B.ultQ.shift();if(q!=null){B.heroes[q].en=100;setTimeout(()=>ult(q),50)}})}
 function ultFx(u){if(B)B._act=u;const E=ELEM[u.el];flash(E.glow+'66');anim(u,'act');
  if(u.sp){if(u.sp.has('wavesh')){u.sh+=u.maxHp*.15;u.dom.classList.add('shielded');dome(u,'#6fd0ff')}
-  if(u.sp.has('bloom'))alive(B.heroes).forEach(h=>{pillar(h,'#9dffb0');heal(h,h.maxHp*.1)});
+  if(u.sp.has('bloom'))alive(B.heroes).forEach(h=>{pillar(h,'#9dffb0',.28);heal(h,h.maxHp*.1)});
   if(u.sp.has('tidal'))setTimeout(()=>{if(!B||B.over)return;shake(10,400);alive(B.mons).forEach(m=>{const p=bc(m,.6);ring(p.x,p.y,'#4fc8ff',220,600);hit(u,m,1.2,{noen:1,nproc:1,nofx:1})})},D(500))}
  const ms=alive(B.mons),hs=alive(B.heroes);
  switch(u.cls){
@@ -2384,7 +2384,7 @@ function ultFx(u){if(B)B._act=u;const E=ELEM[u.el];flash(E.glow+'66');anim(u,'ac
   case 'mage':ms.forEach((m,k)=>setTimeout(()=>{if(m.alive&&!B.over){if(u.el==='lumiere'||u.el==='eau'||u.el==='ombre'){const p=bc(m,.5);bolt(p.x,p.y,E.glow);hit(u,m,1.7,{noen:1});shake(6,200)}else meteor(m,E.glow,()=>hit(u,m,1.7,{noen:1}))}},D(k*140)));break;
   case 'archer':for(let k=0;k<5;k++)setTimeout(()=>{const a=alive(B.mons);if(a.length&&!B.over){const t=pick(a);rainArrow(t,E.glow,()=>hit(u,t,1,{noen:1}))}},D(k*120));break;
   case 'assassin':if(ms.length){const t=ms.sort((a,b)=>a.hp-b.hp)[0];dash(u,t,()=>{for(let k=0;k<3;k++)setTimeout(()=>{if(B.over||!t.dom)return;const p=bc(t,.5);slash(p.x+rnd(-15,15),p.y+rnd(-15,15),E.glow,true)},D(k*70));hit(u,t,4,{crit:true,noen:1})})}break;
-  case 'soigneur':hs.forEach(h=>{h.psn=0;h.dom.classList.remove('poisoned');pillar(h,'#9dffb0');heal(h,u.atk*2.6*(u.healGive||1))});break
+  case 'soigneur':hs.forEach(h=>{h.psn=0;h.dom.classList.remove('poisoned');pillar(h,'#9dffb0',.28);heal(h,u.atk*2.6*(u.healGive||1))});break
   case 'barde':hs.forEach(h=>{h.buf=B.t+250;h.en=Math.min(100,h.en+30);const p=bc(h,.4);ring(p.x,p.y,'#ffd84d',140,600);float(h,'🎵 ATQ +25 %','heal')});break
   case 'invocateur':summonCreature(u);break}
  uiBars()}

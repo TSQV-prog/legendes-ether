@@ -89,7 +89,7 @@ export class VFX{
   for(let i=this.rocks.length-1;i>=0;i--){const r=this.rocks[i];r.t+=dt;r.v.y-=20*dt;r.m.position.addScaledVector(r.v,dt);r.m.rotation.x+=r.w.x*dt;r.m.rotation.y+=r.w.y*dt;
    const gy=this.ground(r.m.position.x,r.m.position.z)+r.off;if(r.m.position.y<gy){r.m.position.y=gy;r.v.y*=-.35;r.v.x*=.6;r.v.z*=.6;r.w.multiplyScalar(.6)}
    if(r.t>r.life-.6)r.m.scale.multiplyScalar(1-dt*2.5);if(r.t>r.life){this.scene.remove(r.m);this.rocks.splice(i,1)}}
-  for(const [k,it] of this.shields){it.t+=dt;const p=it.getPos();if(p)it.m.position.copy(p);const fi=Math.min(1,it.t/.25),fo=Math.min(1,(it.life-it.t)/.6);const a=Math.max(0,Math.min(fi,fo))*(.85+.15*Math.sin(it.t*5));it.m.material.uniforms.a.value=a;it.m.material.uniforms.time.value=this.time;it.m.scale.setScalar(.92+.08*fi);
+  for(const [k,it] of this.shields){it.t+=dt;const p=it.getPos();if(p)it.m.position.copy(p);const fi=Math.min(1,it.t/.6),fo=Math.min(1,(it.life-it.t)/.6);const a=Math.max(0,Math.min(fi,fo))*(.85+.15*Math.sin(it.t*5));it.m.material.uniforms.a.value=a;it.m.material.uniforms.time.value=this.time;it.m.scale.setScalar(.92+.08*fi);
    if(it.t>=it.life){this.scene.remove(it.m);it.m.geometry.dispose();it.m.material.dispose();this.shields.delete(k)}}
   this.shake=Math.max(0,this.shake-dt*2.5)}
 
@@ -137,13 +137,15 @@ export class VFX{
  /* éclair en chaîne : source → cible 1 → cible 2 → … */
  chain(from,targets,color,step=.09){let prev=from;targets.forEach((t,i)=>{const a=prev.clone(),b=t.clone();this.later(i*step,()=>this.lightning(a,b,color,{branches:i?2:3,w:i?.13:.17}));prev=t})}
  /* bouclier de lumière autour d'un personnage soigné : sphère à reflets qui suit sa cible plusieurs secondes */
+ /* halo de soin / bouclier : voile diffus et transparent, sans bord net, qui se dissout doucement */
  shield(key,getPos,color,life=3.2,r=1.15){const ex=this.shields.get(key);if(ex){ex.life=Math.max(ex.life,ex.t+life);return}
-  const c=new THREE.Color(color);const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{time:{value:0},a:{value:0},c:{value:c},c2:{value:c.clone().lerp(new THREE.Color(1,1,1),.6)}},
+  const c=new THREE.Color(color);const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{time:{value:0},a:{value:0},c:{value:c}},
    vertexShader:`varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
-   fragmentShader:`uniform float time,a;uniform vec3 c,c2;varying vec3 vN;varying vec3 vV;varying vec3 vP;${NOISE}
-   void main(){float fr=1.-abs(dot(normalize(vN),vV));float rim=pow(fr,2.4);float n=fbm(vP*2.2+vec3(0.,time*.6,time*.3));float sh=smoothstep(.55,.72,n)*.5;
-    float band=smoothstep(.04,0.,abs(fract(vP.y*1.6-time*.5)-.5))*.25;vec3 col=c*(rim*1.6+sh*.8+band)+c2*pow(fr,6.)*1.2+c*.06;gl_FragColor=vec4(col*a,1.);}`});
-  const m=new THREE.Mesh(new THREE.SphereGeometry(r,40,28),mat);m.renderOrder=4;this.scene.add(m);const it={m,t:0,life,getPos};this.shields.set(key,it)}
+   fragmentShader:`uniform float time,a;uniform vec3 c;varying vec3 vN;varying vec3 vV;varying vec3 vP;${NOISE}
+   void main(){float f=abs(dot(normalize(vN),vV));float soft=f*f*(1.-.3*f);float n=fbm(vP*1.1+vec3(0.,-time*.3,time*.12));
+    gl_FragColor=vec4(c*soft*(.55+.45*smoothstep(.3,.75,n))*.24*a,1.);}`});
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),mat);m.renderOrder=4;this.scene.add(m);const it={m,t:0,life,getPos};this.shields.set(key,it)}
+ fadeShield(key){const it=this.shields.get(key);if(it&&it.life-it.t>.6)it.life=it.t+.6}
  /* ====== impact générique : la palette est tirée de la couleur du sort ====== */
  blast(pos,color,s=1){if(this.time-(this._lb||0)<.07)return;this._lb=this.time;const c=new THREE.Color(color),hsl={};c.getHSL(hsl);const p=pos.clone();
   const warm=hsl.h<.12||hsl.h>.94,earth=hsl.s<.25,dark=hsl.l<.3||(hsl.h>.7&&hsl.h<.85);
