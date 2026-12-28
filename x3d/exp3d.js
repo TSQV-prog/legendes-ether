@@ -52,6 +52,7 @@ const HERO3D={
  seraphine:{glb:'hero/seraphine.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'staff',hand:'Right',scale:.95,inHandAlways:true},
  ophaniel:{glb:'hero/ophaniel.json?v=2',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'staff',hand:'Right',scale:.95,inHandAlways:true,backTint:[.62,.64,.68]},
  kharuun:{glb:'hero/kharuun.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Victory_Cheer','dodge':'Stand_Dodge','pick':'Male_Bend_Over_Pick_Up','die':'dying_backwards','win':'Victory_Fist_Pump'},weapon:'staff',hand:'Right',scale:1.08,inHandAlways:true},
+ aria:{glb:'hero/aria.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'harp',wings:.72,lift:.13,hand:'Left',scale:.95,inHandAlways:true},
  dara:{glb:'hero/dara.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Right_Hand_Sword_Slash','combo':'Weapon_Combo','ult':'Sword_Judgment','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'sword',shield:.86,lift:.13,hand:'Right',scale:.95,inHandAlways:true},
  ronce:{glb:'hero/ronce.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Archery_Shot','combo':'Archery_Shot_2','ult':'Archery_Shot_3','dodge':'Roll_Dodge','pick':'Male_Bend_Over_Pick_Up','die':'dying_backwards','win':'Victory_Fist_Pump'},weapon:'bow',hand:'Left',scale:1,inHandAlways:false},
  nyra:{glb:'hero/nyra.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Archery_Shot','combo':'Archery_Shot_2','ult':'Archery_Shot_3','dodge':'Roll_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'bow',hand:'Left',scale:.95,inHandAlways:false},
@@ -90,6 +91,25 @@ function mkShield(h=.86){const g=new THREE.Group(),n=SHIELD_P.length/2,R=[0,.16,
  const E=new THREE.MeshStandardMaterial({color:0x8a6426,metalness:.7,roughness:.4,side:THREE.DoubleSide}),K=new THREE.MeshStandardMaterial({color:0x8a5c36,emissive:0x2a180c,roughness:.85,side:THREE.DoubleSide});
  g.add(new THREE.Mesh(mk(bp,null,bi.slice(0,n*6)),E),new THREE.Mesh(mk(bp,null,bi.slice(n*6)),K));return g}
 let SHIELD_URL='x3d/tex/shield_dara.jpg';
+/* ailes d'ange : découpe peinte, bombée, à deux couches ; battement piloté par wingTick */
+const _tx={};const cutTex=n=>{if(!_tx[n]){const t=_tx[n]=new THREE.TextureLoader().load('x3d/tex/'+n);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4}return _tx[n]};
+function mkWing(w=.8){const h=w*1118/768,out=new THREE.Group(),piv=new THREE.Group(),U={uB:{value:.2}};out.add(piv);
+ for(const [k,dz] of [[1,0],[.94,-.022]]){const g=new THREE.PlaneGeometry(w*k,h*k,10,14);g.translate((.5-.03)*w*k,(.5-.18)*h*k,dz);
+  const m=new THREE.MeshStandardMaterial({map:cutTex('wing_aria.webp'),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,color:0xffffff,emissiveMap:cutTex('wing_aria.webp'),emissive:0x8a93a0,emissiveIntensity:.42});
+  m.onBeforeCompile=q=>{q.uniforms.uB=U.uB;q.vertexShader='uniform float uB;\n'+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);{float d=dot(position.xy,position.xy)/1.3;transformed.z-=uB*d+.05*sin(position.y*5.);}')};m.customProgramCacheKey=()=>'aile';
+  piv.add(new THREE.Mesh(g,m))}
+ out.userData={piv,U};return out}
+function wingTick(u,T,dt){const k=u.curK,W=u.wings;let yaw=.7,roll=-.62,sp=1.7,am=.07;
+ if(k==='run'||k==='walk'){yaw=.95;roll=-.72;sp=6;am=.09}else if(k==='ult'){yaw=.1;roll=.12;sp=7;am=.34}else if(k==='atk'||k==='combo'){yaw=.35;roll=-.12;sp=4.5;am=.14}else if(k==='win'){yaw=.12;roll=.05;sp=3.4;am=.24}else if(k==='die'){yaw=.02;roll=-.35;am=0}
+ const f=Math.min(1,dt*6);W.y+=(yaw-W.y)*f;W.r+=(roll-W.r)*f;W.a+=(am-W.a)*f;W.p+=dt*sp;const s=Math.sin(W.p);
+ for(const w of W.l){const q=w.userData;q.piv.rotation.set(0,W.y-s*W.a,W.r+s*W.a*.8);q.U.uB.value=.2+.35*W.a*Math.sin(W.p-.9)}}
+/* harpe : couches découpées empilées pour donner de l'épaisseur ; même usage qu'un bâton de sort */
+const HARP_P=[[0.084,0.994,0.066,0.988,0.047,0.967,0.022,0.928,0.009,0.892,0.009,0.861,0.053,0.795,0.041,0.766,0.05,0.727,0.037,0.698,0.013,0.666,0.009,0.609,0.022,0.591,0.022,0.555,0.031,0.514,0.053,0.463,0.066,0.448,0.056,0.412,0.084,0.395,0.1,0.369,0.097,0.336,0.069,0.267,0.072,0.238,0.091,0.208,0.1,0.167,0.091,0.133,0.059,0.1,0.053,0.08,0.091,0.059,0.113,0.053,0.194,0.052,0.219,0.062,0.219,0.083,0.234,0.092,0.291,0.098,0.338,0.098,0.381,0.091,0.397,0.083,0.397,0.07,0.406,0.064,0.428,0.059,0.438,0.061,0.45,0.07,0.487,0.056,0.494,0.044,0.484,0.025,0.509,0.011,0.6,0.005,0.719,0.011,0.762,0.022,0.769,0.039,0.819,0.058,0.841,0.075,0.909,0.084,0.969,0.088,0.984,0.092,0.978,0.111,0.953,0.123,0.925,0.127,0.903,0.134,0.878,0.156,0.878,0.177,0.931,0.242,0.953,0.283,0.972,0.344,0.975,0.38,0.966,0.48,0.947,0.528,0.909,0.591,0.887,0.614,0.887,0.622,0.869,0.637,0.863,0.667,0.884,0.675,0.884,0.681,0.875,0.688,0.878,0.705,0.906,0.734,0.916,0.753,0.919,0.8,0.906,0.825,0.878,0.848,0.828,0.869,0.756,0.883,0.7,0.881,0.678,0.902,0.653,0.912,0.628,0.917,0.613,0.912,0.613,0.906,0.631,0.892,0.634,0.881,0.628,0.87,0.597,0.842,0.553,0.822,0.553,0.814,0.566,0.805,0.556,0.795,0.522,0.787,0.456,0.781,0.391,0.781,0.344,0.787,0.309,0.797,0.278,0.82,0.287,0.833,0.322,0.844,0.322,0.85,0.309,0.856,0.284,0.861,0.247,0.861,0.203,0.85,0.191,0.855,0.191,0.886,0.156,0.939,0.119,0.98,0.097,0.992],[0.256,0.691,0.334,0.666,0.381,0.658,0.459,0.652,0.506,0.653,0.559,0.661,0.616,0.68,0.65,0.672,0.7,0.67,0.75,0.641,0.762,0.625,0.759,0.619,0.744,0.613,0.741,0.581,0.778,0.566,0.812,0.537,0.841,0.483,0.85,0.43,0.847,0.378,0.825,0.323,0.803,0.297,0.744,0.253,0.731,0.255,0.681,0.283,0.681,0.287,0.616,0.319,0.537,0.363,0.537,0.369,0.525,0.372,0.487,0.397,0.463,0.406,0.444,0.425,0.431,0.428,0.397,0.445,0.394,0.453,0.366,0.464,0.347,0.488,0.281,0.533,0.253,0.569,0.231,0.617,0.234,0.666,0.247,0.686]];
+function mkHarp(h=.56){const w=h*467/934,g=new THREE.Group(),T=cutTex('harp_aria.webp'),th=.055,X=u=>(u-.5-.36)*w,Y=v=>(v-.5)*h+.02;
+ for(const z of [1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:T,alphaTest:.5,side:THREE.DoubleSide,metalness:.25,roughness:.45,emissiveMap:T,emissive:0x9a7440,emissiveIntensity:.8}));m.position.set(X(.5),.02,z*th/2);g.add(m)}
+ const p=[],ix=[];for(const c of HARP_P){const n=c.length/2;for(let i=0;i<n;i++){const k=(i+1)%n,b=p.length/3,x0=X(c[i*2]),y0=Y(c[i*2+1]),x1=X(c[k*2]),y1=Y(c[k*2+1]);p.push(x0,y0,-th/2,x1,y1,-th/2,x0,y0,th/2,x1,y1,th/2);ix.push(b,b+1,b+2,b+2,b+1,b+3)}}
+ {const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setIndex(ix);G.computeVertexNormals();g.add(new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:0x9a6a2c,emissive:0x2c1b0a,metalness:.35,roughness:.5,side:THREE.DoubleSide})))}
+ const cr=new THREE.Object3D();cr.position.set(-w*.45,h*.2,0);g.add(cr);const gl=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),glowMat(0xffe9a8));gl.position.copy(cr.position);g.add(gl);g.userData={glow:gl,seg:[-h*.45,h*.5],crystal:cr};return g}
 function mkSword(){const g=new THREE.Group(),Lb=.66;
  const blade=new THREE.Mesh(new THREE.BoxGeometry(.045,Lb,.006),MAT.steel);blade.position.y=Lb/2+.075;g.add(blade);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(.032,.07,4),MAT.steel);tip.scale.z=.2;tip.position.y=Lb+.11;g.add(tip);
@@ -564,7 +584,7 @@ export async function startExpedition3D(cfg){
   const S=d.hand,sg=S==='Right'?1:-1;u.fistQ={};
   const curl=(n,ax,a)=>{const b=B(n);if(!b)return;const Pq=new THREE.Quaternion();b.parent.getWorldQuaternion(Pq);const Qw=new THREE.Quaternion().setFromAxisAngle(ax,a);b.quaternion.copy(Pq.clone().invert().multiply(Qw).multiply(Pq).multiply(b.quaternion));b.updateMatrixWorld(true);u.fistQ[b.name]=b.quaternion.clone()};
   curl(S+'HandMiddle1',V(0,0,1),1.35*sg);curl(S+'HandMiddle2',V(0,0,1),1.3*sg);curl(S+'HandMiddle3',V(0,0,1),1.0*sg);curl(S+'HandThumb1',V(1,0,0),.35);curl(S+'HandThumb2',V(0,0,1),.55*sg);curl(S+'HandThumb3',V(0,0,1),.35*sg);
-  const w=d.weapon==='sword'?mkSword():d.weapon==='dagger'?mkDagger():d.weapon==='staff'?mkStaff():mkBow();w.traverse(o=>o.castShadow=true);u.w=w;
+  const w=d.weapon==='sword'?mkSword():d.weapon==='dagger'?mkDagger():d.weapon==='harp'?mkHarp():d.weapon==='staff'?mkStaff():mkBow();w.traverse(o=>o.castShadow=true);u.w=w;
   const h=B(S+'Hand'),m1=B(S+'HandMiddle1'),t1=B(S+'HandThumb1');
   const hp=V().setFromMatrixPosition(h.matrixWorld),mp=V().setFromMatrixPosition(m1.matrixWorld),tp=V().setFromMatrixPosition(t1.matrixWorld);
   const fing=mp.clone().sub(hp).normalize(),palmN=V(0,-1,0);const thumbSide=V().crossVectors(fing,palmN).normalize();if(thumbSide.dot(tp.clone().sub(hp))<0)thumbSide.negate();
@@ -579,6 +599,8 @@ export async function startExpedition3D(cfg){
     const g2=hp2.clone().addScaledVector(f2,.075*d.scale).addScaledVector(palmN,.03*d.scale);const Hq2=new THREE.Quaternion();h2.getWorldQuaternion(Hq2);const D2=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),ax2);
     const want2=f2.clone().sub(ax2.clone().multiplyScalar(f2.dot(ax2))).normalize();const xn2=V(1,0,0).applyQuaternion(D2);D2.premultiply(new THREE.Quaternion().setFromAxisAngle(ax2,Math.atan2(V().crossVectors(xn2,want2).dot(ax2),xn2.dot(want2))));
     h2.add(w2);w2.position.copy(h2.worldToLocal(g2.clone()));w2.quaternion.copy(Hq2.clone().invert().multiply(D2));u.w2=w2}}
+  if(d.wings){const s2=B('Spine2'),p=V().setFromMatrixPosition(s2.matrixWorld),Q=new THREE.Quaternion();s2.getWorldQuaternion(Q);Q.invert();u.wings={l:[],y:.6,r:-.38,a:.07,p:Math.random()*6};
+   for(const sd of [1,-1]){const w=mkWing(d.wings);w.traverse(o=>o.castShadow=true);s2.add(w);w.position.copy(s2.worldToLocal(V(p.x+sd*.045*d.scale,p.y+.1*d.scale,p.z-(d.wingZ||.13)*d.scale)));w.quaternion.copy(Q);w.scale.x=sd;u.wings.l.push(w)}}
   if(d.shield){/* sanglé à l'avant-bras gauche : face vers le dos de la main, pointe vers le bas une fois le coude plié */
    curl('LeftHandMiddle1',V(0,0,1),-1.2);curl('LeftHandMiddle2',V(0,0,1),-1.1);const sh=mkShield(d.shield);sh.traverse(o=>o.castShadow=true);const fa=B('LeftForeArm'),lh=B('LeftHand'),fp=V().setFromMatrixPosition(fa.matrixWorld),hp3=V().setFromMatrixPosition(lh.matrixWorld);
    const fd=hp3.clone().sub(fp).normalize(),nn=V(0,1,0).addScaledVector(fd,-fd.y).normalize(),upv=V().crossVectors(fd,nn).normalize();
@@ -593,7 +615,7 @@ export async function startExpedition3D(cfg){
   if(d.weapon==='bow'){const qv=mkQuiver();qv.traverse(o=>o.castShadow=true);sp.add(qv);qv.position.copy(sp.worldToLocal(V(spP.x-.12*sc,spP.y+.02*sc,spP.z-.17*sc)));qv.quaternion.copy(Sq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-.35)))}
   // animations
   const clips={};if(d.glb){for(const k in d.clipMap){const c=gltf.animations.find(a=>a.name===d.clipMap[k]);if(c)clips[k]=stripRoot(c.clone())}}else if(d.pack){for(const k in d.map){const p=anim[d.map[k]];if(p)clips[k]=stripRoot(clipFromPack(k,p))}}else Object.keys(d.gltfClips).forEach((k,j)=>{clips[k]=stripRoot(anim[j].animations[0])});
-  animSetup(u,m,clips);u.weaponKind=d.weapon;u.inHandAlways=d.inHandAlways}
+  animSetup(u,m,clips);u.weaponKind=d.weapon==='harp'?'staff':d.weapon;u.inHandAlways=d.inHandAlways}
  function hold(u,inHand){if(!u.w)return;const par=inHand?u.B((HERO3D[u.id]).hand+'Hand'):u.B('Spine2'),T=inHand?u.handT:u.backT;if(u.w.parent!==par)par.add(u.w);u.w.position.copy(T.p);u.w.quaternion.copy(T.q);u.inHand=inHand}
  const SEGS=[['LeftUpLeg','LeftLeg',.085],['LeftLeg','LeftFoot',.07],['RightUpLeg','RightLeg',.085],['RightLeg','RightFoot',.07],['Hips','Spine2',.14],['Spine2','Head',.09]];
  const CAND=[];for(const ax of [[1,0,0],[0,0,1]])for(const a of [.25,-.25,.5,-.5,.8,-.8,1.1,-1.1])CAND.push(new THREE.Quaternion().setFromAxisAngle(V(...ax),a));
@@ -958,7 +980,7 @@ export async function startExpedition3D(cfg){
    if(u.shieldT&&u.shieldT<T){u.shield=0;u.shieldT=0}}
   updLoot(dt);
   // arcs : corde tendue
-  for(const u of heroUnits)if(u.weaponKind==='bow'&&u.alive)bowString(u);
+  for(const u of heroUnits){if(u.weaponKind==='bow'&&u.alive)bowString(u);if(u.wings)wingTick(u,T,dt)}
   vfx.update(dt);fx.shake=Math.max(fx.shake,vfx.shake);fx.update(dt);P.update(dt);PS.update(dt);PP.update(dt)}
  let globalCast=-9;
  function runAnim(u,mon){if(u.side==='h'&&!u.inHandAlways)hold(u,false)}
@@ -1041,7 +1063,7 @@ export async function startExpedition3D(cfg){
   tr(()=>composer.dispose&&composer.dispose());tr(()=>R.dispose());tr(()=>R.forceContextLoss());
   root.innerHTML='';root.classList.remove('x3d')}
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!finished){console.error('WebGL context lost');finish(false,true,true)}},false);
- return {joy:(x,y)=>{joy.x=x;joy.y=y;joy.on=!!(x||y)},manual:()=>{cancelAnimationFrame(raf);cfg.manualLoop=true},step:(n,dt,nr)=>{for(let i=0;i<n;i++)loop(dt,nr||i<n-1)},state:()=>({state,waveI,T:+T.toFixed(1),kills,an:units.filter(u=>!u.dormant&&u.alive).map(u=>(u.id||u.type)+':'+(u.kind==='beast'?u.mode:u.curK)+'@'+(u.vs||0).toFixed(1))}),finish,dbg:{cam,scene,THREE,camOff,vfx,fx,rootBind,RPAL,heal:(t,v,a)=>heal(t,v,a),regenFx:a=>regenFx(a),units:()=>units,T:()=>T,heroes:()=>heroUnits,render:()=>composer.render()},cast:(hi,si)=>tryCast(heroUnits.find(u=>u.idx===hi),si,true),setAuto:v=>{auto=v;upd()}}
+ return {joy:(x,y)=>{joy.x=x;joy.y=y;joy.on=!!(x||y)},manual:()=>{cancelAnimationFrame(raf);cfg.manualLoop=true},step:(n,dt,nr)=>{for(let i=0;i<n;i++)loop(dt,nr||i<n-1)},state:()=>({state,waveI,T:+T.toFixed(1),kills,an:units.filter(u=>!u.dormant&&u.alive).map(u=>(u.id||u.type)+':'+(u.kind==='beast'?u.mode:u.curK)+'@'+(u.vs||0).toFixed(1))}),finish,dbg:{wingTick,cam,scene,THREE,camOff,vfx,fx,rootBind,RPAL,heal:(t,v,a)=>heal(t,v,a),regenFx:a=>regenFx(a),units:()=>units,T:()=>T,heroes:()=>heroUnits,render:()=>composer.render()},cast:(hi,si)=>tryCast(heroUnits.find(u=>u.idx===hi),si,true),setAuto:v=>{auto=v;upd()}}
 }
 
 function injectCSS(){if(document.getElementById('x3css'))return;const s=document.createElement('style');s.id='x3css';s.textContent=`
