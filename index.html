@@ -1863,13 +1863,13 @@ async function start3D(){
  B={si,mode:null,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=21')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=22')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return startBattle()}
  const ms=monStats(si.p,false),mb=monStats(si.p,true);if(si.mod){const tm2=si.mod.id;for(const o of [ms,mb]){if(tm2==='blinde')o.def*=1.5;if(tm2==='rapide')o.spd=(o.spd||100)*1.35;if(tm2==='colosse')o.hp*=1.4;if(tm2==='furie')o.atk*=1.25}}
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',
   stage:{title:si.tower?'Tour — étage '+si.tower:r.n+' — '+(si.boss?'Boss':'Étape '+(si.j+1)),towerRoom:!!si.tower,waves:si.waves,regen:r.id==='foret',region:r.id,bossName:r.boss[0]},
   heroes:heroes.map(u=>({ifx:heroFx(u.h),sp:[...(u.sp||[])],critB:u.critB||0,ultB:u.ultB||0,id:u.h.id,front:isFrontH(u.h),name:u.name,cls:u.cls,el:u.el,hp:Math.round(u.maxHp),hp0:si.tower?towerHpOf(u.h.id):null,atk:u.atk,def:u.def,spd:u.spd,tier:u.h.tier,face:heroSVG(u.d,u.h.tier,{sk:u.h.sk,face:true}),art:`art/${u.h.id}_${u.h.tier}_c.webp`})),
-  mon:{hp:ms.hp,atk:ms.atk,def:ms.def,spd:100},monBoss:mb,auto:S.auto3d!==false,spd:S.spd3d||1,
-  onPref:p=>{S.auto3d=p.auto;S.spd3d=p.spd;save()},
+  mon:{hp:ms.hp,atk:ms.atk,def:ms.def,spd:100},monBoss:mb,auto:S.auto3d!==false,spd:si.tower?1:S.spd3d||1,
+  onPref:p=>{S.auto3d=p.auto;if(!si.tower)S.spd3d=p.spd;save()},
   onEnd:(win,info)=>{if(B.endDone)return;B.endDone=true;B.kills=info.kills;B.hpOut=info.hp||null;B.stats3d=info.stats||null;el.hidden=true;el.innerHTML='';B.over=true;if(info.quit){render();if(info.lost)toast('La 3D s\'est interrompue (mémoire du téléphone) : combat annulé, réessaie.');return}
    try{endBattle(win)}catch(e){console.error(e);try{closeM()}catch(_){}quitBattle();toast('Petit souci à la fin du combat : retour à la carte.')}}})}
  catch(e){console.error(e);el.hidden=true;el.innerHTML='';err3d('La 3D ne peut pas démarrer ici',e);startBattle()}}
@@ -1882,7 +1882,7 @@ async function startDef(ri,uids){const r=REGIONS[ri];
  B={si:{r,ri,def:true},mode:'def',heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0,is3d:true};
  applyClans(heroes);applyTal(heroes);
  const el=$('#battle');el.hidden=false;el.innerHTML='';
- let mod;try{mod=await import('./x3d/exp3d.js?v=21')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
+ let mod;try{mod=await import('./x3d/exp3d.js?v=22')}catch(e){console.error(e);el.hidden=true;err3d('La 3D ne peut pas se charger ici',e);return}
  const p=ri*STAGES+1,ms=monStats(p,false),mb=monStats(p+4,true);
  const waves=[r.mons.map(t=>({type:t,el:r.el})),[{type:r.boss[1],el:r.el,boss:true}]];
  try{B.g3=await mod.startExpedition3D({root:el,base:'x3d/',mode:'def',
@@ -2199,7 +2199,7 @@ function formToggle(id){S.form=S.form||{};const h=(window._formTeam||[]).find(x=
 function startBattle(){
  const si=window._si;const ri=si.ri,r=si.r;
  const heroes=(si.tower?towerTeam():S.team.map(H).filter(Boolean)).map((h,i,a)=>{const st=stats(h),d=HD[h.id];return {front:isFrontH(h),side:'h',h,d,name:d.n,el:d.el,cls:d.cls,maxHp:st.hp,hp:si.tower?Math.max(1,Math.round(st.hp*towerHpOf(h.id))):st.hp,atk:st.atk,def:st.def,spd:st.spd,g:rnd(0,40),en:0,sh:0,psn:0,taunt:0,alive:true,i,n:a.length,ifx:heroFx(h)}});
- B={si,mode:si.mode,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:S.spd||1,timer:null,kills:0};
+ B={si,mode:si.mode,heroes,mons:[],wave:0,over:false,t:0,acts:0,auto:S.auto,spd:si.tower?1:S.spd||1,timer:null,kills:0};
  const el=$('#battle');el.hidden=false;
  el.innerHTML=`<div class="bbg">${bgHTML(r.id,false,true)}</div><div class="btop"><div class="wv" id="bwv"></div><div class="rl">✦ <b style="color:var(--gold)">${r.rule}</b><br>${r.rd}</div><button id="bauto" class="${B.auto?'on':''}" onclick="tAuto()">AUTO</button><button id="bspd" onclick="tSpd()">×${B.spd}</button><button onclick="quitBattle()">✕</button></div><div id="field"><div class="gband" style="top:72%;height:26%"></div><div class="gband" style="top:52%;height:14%;opacity:.6"></div></div><div class="hbar" id="hbar"></div>`;
  el.dataset.r=r.id;
@@ -2227,7 +2227,7 @@ function spawnWave(){
  $('#bwv').textContent=(B.si.tower?`🗼 ${B.si.tower} · `:'')+`Vague ${B.wave+1}/${B.si.waves.length}`;
  if(B.si.boss&&B.wave===B.si.waves.length-1) banner('👑 '+B.si.r.boss[0],'#c2185bcc')}
 function tAuto(){B.auto=!B.auto;S.auto=B.auto;save();$('#bauto').className=B.auto?'on':''}
-function tSpd(){B.spd=B.spd%3+1;S.spd=B.spd;save();$('#bspd').textContent='×'+B.spd}
+function tSpd(){B.spd=B.spd%3+1;if(!B.si.tower)S.spd=B.spd;save();$('#bspd').textContent='×'+B.spd}
 /* filet de sécurité : jamais d'écran noir bloquant après un combat */
 setInterval(()=>{try{const b=$('#battle');if(!b||b.hidden||!B||!B.over)return;if(!$('#modal').hidden||document.querySelector('.lootfx'))return;if(b.querySelector('canvas'))return;b._wd=(b._wd||0)+1;if(b._wd>=3){b._wd=0;b.hidden=true;b.innerHTML='';render()}}catch(e){}},1500);
 function quitBattle(){if(B&&B.is3d){B.over=true;$('#battle').hidden=true;$('#battle').innerHTML='';render();return}if(B&&B.mode&&!B.over){B.over=true;clearInterval(B.timer);endBattle(false);return}clearInterval(B.timer);B.over=true;$('#battle').hidden=true;$('#battle').innerHTML='';render()}
@@ -2241,7 +2241,7 @@ function step(){
   let sp=u.spd;if(u.slowT>B.t)sp*=.45;if(rid==='lagon'&&!(u.side==='h'&&u.el==='eau'))sp*=.75;if(u.wind)sp*=u.wind;
   u.g+=sp/32;
   if(u.g>=100){u.g-=100;act(u);if(B.over||B.pause)return}}
- if(B.auto) B.heroes.forEach((u,i)=>{if(u.alive&&u.en>=100)ult(i)})}
+ if(B.auto) B.heroes.forEach((u,i)=>{if(u.alive&&u.en>=100&&!(u.cls==='soigneur'&&alive(B.heroes).length>1&&!alive(B.heroes).some(h=>h.hp/h.maxHp<.8||h.psn>0)))ult(i)})}
 function act(u){if(B)B._act=u;
  const rid=B.si.r.id;
  const fb=B.mode==='fam'&&u.side==='m';
@@ -2260,7 +2260,7 @@ function act(u){if(B)B._act=u;
   if(u.boss&&u.acts%4===0){banner('💥 Assaut furieux','#d4243fcc');const p=bc(u,.9);u.dom.querySelector('.spr').animate([{translate:'0 0'},{translate:'0 -30px',offset:.4},{translate:'0 8px',offset:.7},{translate:'0 0'}],{duration:D(500)});setTimeout(()=>{if(!B||B.over)return;shake(12,450);ring(p.x,p.y,'#ff4d6d',360,600);hs.forEach(t=>hit(u,t,.75))},D(260));return}
   const tz=hs.filter(h=>h.taunt>0);const fr=hs.filter(h=>h.front);const pool=fr.length&&!(u.type==='spirit'&&Math.random()<.3)?fr:hs;const t=tz.length&&Math.random()<.75?pick(tz):pick(pool);
   if(u.type==='spirit'&&!u.boss){u.ranged=1;shot(u,t,'orb',()=>hit(u,t,1))}else dash(u,t,()=>hit(u,t,1));return}
- if(u.cls==='soigneur'){const low=alive(B.heroes).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low&&low.hp/low.maxHp<.75){pillar(low,'#7dff8a');heal(low,u.atk*1.9*(u.healGive||1));return}}
+ if(u.cls==='soigneur'){const low=alive(B.heroes).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low&&low.hp/low.maxHp<(alive(B.heroes).length>1?.97:.75)){pillar(low,'#7dff8a');heal(low,u.atk*1.9*(u.healGive||1));return}}
  const ms=alive(B.mons);if(!ms.length)return;
  const t=u.cls==='assassin'?ms.sort((a,b)=>a.hp-b.hp)[0]:pick(ms);
  if(MELEE.has(u.cls))dash(u,t,()=>hit(u,t,1));else shot(u,t,u.cls==='archer'?'arrow':u.cls==='mage'?'orb':'spark',()=>hit(u,t,1))}

@@ -650,7 +650,7 @@ export async function startExpedition3D(cfg){
   const K={};const kupd=()=>{const x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA||K.KeyQ?1:0),y=(K.ArrowUp||K.KeyW||K.KeyZ?1:0)-(K.ArrowDown||K.KeyS?1:0);if(pid!==null)return;joy.x=x;joy.y=y;joy.on=!!(x||y);const L=Math.hypot(x,y)||1;jk.style.transform=joy.on?`translate(${x/L*R}px,${-y/L*R}px)`:'';jb.classList.toggle('act',joy.on)};
   const kd=e=>{if(/Arrow|Key[WASDZQ]/.test(e.code)){K[e.code]=1;kupd()}},ku=e=>{K[e.code]=0;kupd()};addEventListener('keydown',kd);addEventListener('keyup',ku);jz._off=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku)}}
  heroUnits.slice().sort((a,b)=>a.idx-b.idx).forEach(u=>{const d=document.createElement('div');d.className='x3-hc';d.style.setProperty('--ec','#'+C(ELC[u.el]||0xffffff).getHexString());
-  d.innerHTML=`<div class="x3-face">${u.face||''}</div><div class="x3-hinfo"><b>${u.name}</b><div class="x3-hbar"><i></i></div></div><div class="x3-sk">${u.skills.map((s,i)=>`<button class="x3-btn ${i===2?'ult':''}" data-i="${i}" title="${s.name}"><span class="ic">${s.icon}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('')}</div>`;
+  d.innerHTML=`<div class="x3-face">${u.face||''}</div><div class="x3-hinfo"><b>${u.name}</b><div class="x3-hbar"><i></i></div></div><div class="x3-sk">${u.skills.map((s,i)=>`<button class="x3-btn ${i===2?'ult':''}" data-i="${i}" title="${s.name==='Ultime'?'':s.name}"><span class="ic">${s.icon}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('')}</div>`;
   d.querySelectorAll('.x3-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();tryCast(u,+b.dataset.i,true)});u.card=d;u.cardBar=d.querySelector('.x3-hbar i');u.btns=[...d.querySelectorAll('.x3-btn')];barEl.appendChild(d)});
  function banner(txt,col){const b=$('.x3-banner');b.textContent=txt;b.style.setProperty('--bc',col||'#ffd27a');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
  const proj=V();function screen(p){proj.copy(p).project(cam);return [(proj.x*.5+.5)*root.clientWidth,(-proj.y*.5+.5)*root.clientHeight,proj.z<1]}
@@ -705,7 +705,7 @@ export async function startExpedition3D(cfg){
   if(u.burn&&u.burn.until>T&&T>=u.burn.next){u.burn.next+=.5;u.hp-=Math.round(u.burn.v);floatTxt(headPos(u),'🔥'+Math.round(u.burn.v),'adv');if(u.hp<=0){u.hp=0;die(u,u.burn.src);continue}}
   if(u.psn&&u.psn.until>T&&T>=u.psn.next){u.psn.next+=.5;P.burst(chestPos(u),6,{col:C(0x8aff4a),sp0:.4,sp1:1.2,up:true,g:-1,l0:.3,l1:.6,s0:.12,s1:.25});u.hp-=Math.round(u.psn.v);floatTxt(headPos(u),'☠️'+Math.round(u.psn.v),'mal');if(u.hp<=0){u.hp=0;die(u,u.psn.src);continue}}
   if(u.rgn&&u.rgn.until>T&&T>=u.rgn.next){u.rgn.next+=.5;heal(u,u.maxHp*u.rgn.p);PS.burst(chestPos(u),4,{col:C(0xfff3a8),sp0:.3,sp1:1,up:true,g:-1,l0:.4,l1:.7,s0:.1,s1:.2})}}}
- function heal(t,v,src){if(!t.alive)return;if(RG==='desert')v*=.6;v=Math.round(v);if(src&&src.side==='h'&&v>=t.maxHp*.04){try{vfx.shield(t,()=>chestPos(t),src.cls==='soigneur'||src.el==='lumiere'?0xffe6a0:src.el==='nature'?0x9dffb0:src.el==='eau'?0x8ad8ff:0xfff0c0,3.2,1.15*(t.scale||1))}catch(e){}}const eff=Math.max(0,Math.min(v,t.maxHp-t.hp));t.hp=Math.min(t.maxHp,t.hp+v);if(src&&src.side==='h'&&eff>0)STA(src).h+=eff;floatTxt(headPos(t),'+'+v,'heal')}
+ function heal(t,v,src,quiet){if(!t.alive)return;if(RG==='desert')v*=.6;v=Math.round(v);if(!quiet&&src&&src.side==='h'&&v>=t.maxHp*.04){try{vfx.shield(t,()=>chestPos(t),src.cls==='soigneur'||src.el==='lumiere'?0xffe6a0:src.el==='nature'?0x9dffb0:src.el==='eau'?0x8ad8ff:0xfff0c0,3.2,1.15*(t.scale||1))}catch(e){}}const eff=Math.max(0,Math.min(v,t.maxHp-t.hp));t.hp=Math.min(t.maxHp,t.hp+v);if(src&&src.side==='h'&&eff>0)STA(src).h+=eff;floatTxt(headPos(t),'+'+v,'heal')}
  const STA=u=>u.st||(u.st={d:0,t:0,h:0});
  function die(t,a){if(t.side==='m'&&a&&a.sp&&a.sp.has('ashes')){const p=t.pos.clone();later(.15,()=>{vfx.fireExplode(V(p.x,p.y+.7,p.z),.7,{ground:false});for(const e of alive('m'))if(e!==t&&!e.dormant&&e.pos.distanceTo(p)<3.5)dmg(a,e,.8,{nproc:1})})}
   t.alive=false;t.hud.style.display='none';t.side==='m'?SX('mdeath',!!t.boss):SX('hdeath');
@@ -803,11 +803,17 @@ export async function startExpedition3D(cfg){
  const nearest=u=>{let b=null,bd=1e9;for(const e of alive(u.side==='h'?'m':'h')){if(e.dormant)continue;const d=dist(u,e);if(d<bd){bd=d;b=e}}return b};
  const far=(u,r)=>{let b=null,bd=-1;for(const e of alive('m')){if(e.dormant)continue;const d=dist(u,e);if(d<r&&d>bd){bd=d;b=e}}return b};
  const lowest=()=>alive('h').sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+ // Prêtre : tant qu'il a des alliés, il soigne le plus blessé avant d'attaquer
+ const wounded=(u,lim=.97)=>{if(u.cls!=='soigneur'||alive('h').length<2)return null;const t=lowest();return t&&t.hp/t.maxHp<lim?t:null};
+ const priestSkill=(u,i)=>{const hs=alive('h'),lo=lowest().hp/lowest().maxHp;if(hs.length<2)return u.skills[i].auto(u);
+  if(i===2)return hs.reduce((s,h)=>s+h.hp/h.maxHp,0)/hs.length<.7||lo<.4;if(i===1&&u.id!=='mira'&&lo<.97)return false;if(i===0)return lo<.88;return u.skills[i].auto(u)};
+ function basicHeal(u,t){if(t!==u)face(u,t.pos);SX('heal');if(u.kind==='skel'){hold(u,true);play(u,'atk',{once:true,ts:2.1,restart:true})}else bump(u);
+  later(.45,()=>{if(!u.alive||!t.alive)return;P.burst(chestPos(t),10,{col:C(0xb8ffd8),sp0:.3,sp1:1.1,up:true,g:-.8,l0:.6,l1:1,s0:.06,s1:.14});heal(t,u.atk*.6,u,true)})}
  const centroid=a=>{const c=V();a.forEach(u=>c.add(u.pos));return a.length?c.divideScalar(a.length):c};
  // les archers tirent de profil : le bras de l'arc (gauche) vise la cible, le corps pivote d'un quart de tour
  function face(u,p){u.yawT=Math.atan2(p.x-u.pos.x,p.z-u.pos.z)+(u.aimUntil>T?-1.66:0)}
  function tryCast(u,i,manual){if(!u.alive||ended||state!=='fight')return false;if(u.cd[i]>T||u.busy>T)return false;const s=u.skills[i];if(!nearest(u)&&i!==1&&u.cls!=='soigneur')return false;
-  u.cd[i]=T+s.cd;u.castT=T+3.5;if(s.ult)SX('ult',u.el,u.cls);else if(u.cls==='soigneur'||/Soin|Rosée/.test(s.name))SX('heal');else if(/Bulle/.test(s.name))SX('shield');else{if(MELEE.has(u.cls))SX('swing');SX('cast',u.el)}if(s.ult)talUlt(u);s.cast(u);regenFx(u);if(s.ult){banner(s.name,'#'+C(ELC[u.el]).getHexString());slowmo=.5}u.lastCast=T;if(manual&&u.btns)u.btns[i].classList.add('pop');return true}
+  u.cd[i]=T+s.cd;u.castT=T+3.5;if(s.ult)SX('ult',u.el,u.cls);else if(u.cls==='soigneur'||/Soin|Rosée/.test(s.name))SX('heal');else if(/Bulle/.test(s.name))SX('shield');else{if(MELEE.has(u.cls))SX('swing');SX('cast',u.el)}if(s.ult)talUlt(u);s.cast(u);regenFx(u);if(s.ult){if(s.name!=='Ultime')banner(s.name,'#'+C(ELC[u.el]).getHexString());slowmo=.5}u.lastCast=T;if(manual&&u.btns)u.btns[i].classList.add('pop');return true}
  let slowmo=0;
  function basicAttack(u,t){if(u.side==='h'&&u.weaponKind==='bow'&&u.kind==='skel')u.aimUntil=T+1.4;face(u,t.pos);if(RG==='faille'&&u.alive){u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.03))}
   if(u.side==='h'){if(u.kind==='skel'){hold(u,true);
@@ -855,8 +861,8 @@ export async function startExpedition3D(cfg){
   if(!ended&&!hs.length){ended=true;banner('Défaite…','#ff6a6a');later(2.5,()=>finish(false))}
   // état
   const manual=joyOn()&&state!=='chest',Ld=leaderU();if(joyOn())joy.last=T;
-  if(state==='travel'&&!ended){if(manual&&Ld){lead=Ld.pos.z;xoff=Ld.pos.x-px(Ld.pos.z)-Ld.slot[0]}else if(T-joy.last>1.2){lead=Math.max(lead,Ld?Ld.pos.z-.6:lead)+dt*3.9;xoff*=Math.exp(-dt*.7)}
-   const wz=waveI<nW?waveZ[waveI]:chestZ;if(waveI<nW&&lead>wz-(waves[waveI].some(m=>m.boss)?13:10.5)){state='fight';for(const m of waveMons[waveI]){m.dormant=false;m.alive=true;m.hud.style.display=''}banner(waves[waveI].some(m=>m.boss)?'👑 '+MON3D.boss.name:'⚔️ Combat !',waves[waveI].some(m=>m.boss)?'#ff5a7a':'#ffd27a');
+  if(state==='travel'&&!ended&&!(TW&&T<1.6)){if(manual&&Ld){lead=Ld.pos.z;xoff=Ld.pos.x-px(Ld.pos.z)-Ld.slot[0]}else if(T-joy.last>1.2){lead=Math.max(lead,Ld?Ld.pos.z-.6:lead)+dt*3.9;xoff*=Math.exp(-dt*.7)}
+   const wz=waveI<nW?waveZ[waveI]:chestZ;if(waveI<nW&&lead>wz-(waves[waveI].some(m=>m.boss)?13:10.5)){state='fight';for(const m of waveMons[waveI]){m.dormant=false;m.alive=true;m.hud.style.display=''}if(waves[waveI].some(m=>m.boss))banner('👑 '+MON3D.boss.name,'#ff5a7a');
      if(bossU&&waveMons[waveI].includes(bossU)){bossU.awake=true;SX('roar');SX('music','boss');$('.x3-boss').hidden=false;$('.x3-boss b').textContent=bossU.name;bossU.busy=T+2.5;play(bossU,'roar',{once:true,ts:1.6,restart:true});later(2.4,()=>play(bossU,'idle'));fx.shake=.8;fx.ring(bossU.pos,C(0x7dff9a),1,12,1.2)}
      for(const h of hs){h.cd[0]=Math.min(h.cd[0],T)}setWave()}
    if(waveI>=nW&&lead>chestZ-3.2&&!chestDone){state='chest';chestT=T}}
@@ -872,9 +878,10 @@ export async function startExpedition3D(cfg){
    if(u.busy>T)continue
    if(u.side==='h'){
     if(state==='fight'){const t=u.cls==='assassin'?alive('m').filter(e=>!e.dormant).sort((a,b)=>a.hp-b.hp)[0]:nearest(u);
-     if(auto)for(let i=2;i>=0;i--){if(u.cd[i]<=T&&T-(u.lastCast||-9)>.8&&u.skills[i].auto(u)&&T-(globalCast||-9)>.45){if(tryCast(u,i,false)){globalCast=T;break}}}
+     if(auto)for(let i=2;i>=0;i--){if(u.cd[i]<=T&&T-(u.lastCast||-9)>.8&&(u.cls==='soigneur'?priestSkill(u,i):u.skills[i].auto(u))&&T-(globalCast||-9)>.45){if(tryCast(u,i,false)){globalCast=T;break}}}
      if(u.busy>T)continue;
      if(manual&&u===Ld){steer(u,dt);continue}
+     {const w=wounded(u);if(w){if(w!==u&&dist(u,w)>8){moveTo(u,w.pos,4.6,dt);runAnim(u)}else if(T>=u.atkT){u.atkT=T+128/u.spd;basicHeal(u,w)}else if(u.curK!=='atk'||!u.cur||!u.cur.isRunning())idleAnim(u);continue}}
      if(!t){idleAnim(u);continue}const d=dist(u,t)-t.radius;const rng=u.range;
      if(d>rng){moveTo(u,t.pos,4.6,dt);runAnim(u)}else{face(u,t.pos);if(T>=u.atkT){u.atkT=T+128/u.spd;basicAttack(u,t)}else if(u.curK!=='atk'||!u.cur.isRunning())idleAnim(u)}}
     else if(manual&&u===Ld){steer(u,dt)}
@@ -925,7 +932,14 @@ export async function startExpedition3D(cfg){
   for(const u of heroUnits){u.cardBar.style.width=(u.hp/u.maxHp*100).toFixed(1)+'%';u.card.classList.toggle('dead',!u.alive);
    u.btns.forEach((b,i)=>{const r=Math.max(0,u.cd[i]-T),cd=u.skills[i].cd;b.style.setProperty('--p',(r/cd*360).toFixed(0)+'deg');b.querySelector('.cdt').textContent=r>0?Math.ceil(r/speed):'';b.classList.toggle('ready',r<=0&&u.alive&&state==='fight')})}}
  let uiT=0,frames=0;
- function frame(){if(cfg.manualLoop)return;raf=requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta());if(cfg.fixedDt)dt=cfg.fixedDt;loop(dt)}
+ function frame(){if(cfg.manualLoop)return;raf=requestAnimationFrame(frame);const raw=clock.getDelta();let dt=Math.min(.05,raw);if(cfg.fixedDt)dt=cfg.fixedDt;
+  // tant que l'écran de chargement est affiché, l'image se prépare mais le temps du combat est arrêté
+  if(warm){const n=performance.now();warm.n++;if(raw<.2)warm.ok++;loop(1e-4);
+   if(!warm.open&&((warm.n>=6&&warm.ok>=4)||n-warm.t0>8000)){warm.open=n;$('.x3-lm').textContent='Prêt !';$('.x3-load').classList.add('gone')}
+   else if(warm.open&&n-warm.open>650){warm=null;banner(cfg.stage.title||'En route !','#ffd27a')}
+   return}
+  loop(dt)}
+ let warm={n:0,ok:0,t0:performance.now(),open:0};
  function loop(rdt,noRender){const sm=slowmo>0?.35:1;slowmo=Math.max(0,slowmo-rdt);const dt=rdt*speed*sm;step(dt);
   // caméra
   const hs=alive('h');const pts=[];hs.forEach(h=>{pts.push(V(h.pos.x,h.pos.y,h.pos.z),V(h.pos.x,h.pos.y+1.9*h.scale,h.pos.z))});
@@ -961,8 +975,8 @@ export async function startExpedition3D(cfg){
   $('.x3-flash').style.opacity=fx.flash;
   if(!noRender)composer.render();uiT+=rdt;if(uiT>.05){uiT=0;updUI()}frames++}
  // préchauffage
- $('.x3-lm').textContent='Prêt !';setTimeout(()=>{$('.x3-load').classList.add('gone')},250);
- banner(cfg.stage.title||'En route !','#ffd27a');
+ $('.x3-lm').textContent='Préparation du combat…';
+ if(cfg.manualLoop){$('.x3-load').classList.add('gone');banner(cfg.stage.title||'En route !','#ffd27a')}
  if(cfg.debug)window.__x3={cam,scene,composer,R,sun,hemi,camT,loop:(d)=>loop(d),cz:()=>camZoom,hs:()=>alive("h").map(h=>[h.pos.x.toFixed(1),h.pos.z.toFixed(1),h.busy>T]),ms:()=>alive("m").filter(m=>!m.dormant).map(m=>[m.pos.x.toFixed(1),m.pos.z.toFixed(1)])};
  if(!cfg.manualLoop)frame();
  let finished=false;
@@ -974,7 +988,7 @@ export async function startExpedition3D(cfg){
   tr(()=>composer.dispose&&composer.dispose());tr(()=>R.dispose());tr(()=>R.forceContextLoss());
   root.innerHTML='';root.classList.remove('x3d')}
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!finished){console.error('WebGL context lost');finish(false,true,true)}},false);
- return {joy:(x,y)=>{joy.x=x;joy.y=y;joy.on=!!(x||y)},manual:()=>{cancelAnimationFrame(raf);cfg.manualLoop=true},step:(n,dt,nr)=>{for(let i=0;i<n;i++)loop(dt,nr||i<n-1)},state:()=>({state,waveI,T:+T.toFixed(1),kills,an:units.filter(u=>!u.dormant&&u.alive).map(u=>(u.id||u.type)+':'+(u.kind==='beast'?u.mode:u.curK)+'@'+(u.vs||0).toFixed(1))}),finish,dbg:{cam,scene,THREE,camOff,vfx,heroes:()=>heroUnits,render:()=>composer.render()},cast:(hi,si)=>tryCast(heroUnits.find(u=>u.idx===hi),si,true),setAuto:v=>{auto=v;upd()}}
+ return {joy:(x,y)=>{joy.x=x;joy.y=y;joy.on=!!(x||y)},manual:()=>{cancelAnimationFrame(raf);cfg.manualLoop=true},step:(n,dt,nr)=>{for(let i=0;i<n;i++)loop(dt,nr||i<n-1)},state:()=>({state,waveI,T:+T.toFixed(1),kills,an:units.filter(u=>!u.dormant&&u.alive).map(u=>(u.id||u.type)+':'+(u.kind==='beast'?u.mode:u.curK)+'@'+(u.vs||0).toFixed(1))}),finish,dbg:{cam,scene,THREE,camOff,vfx,units:()=>units,T:()=>T,heroes:()=>heroUnits,render:()=>composer.render()},cast:(hi,si)=>tryCast(heroUnits.find(u=>u.idx===hi),si,true),setAuto:v=>{auto=v;upd()}}
 }
 
 function injectCSS(){if(document.getElementById('x3css'))return;const s=document.createElement('style');s.id='x3css';s.textContent=`
