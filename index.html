@@ -1678,7 +1678,8 @@ const OTHER={
  rcr:{n:'Cristal de race',ic:'🔷',g:150000},
  seal:{n:'Sceau mystique',ic:'🔶',g:400000},
  scroll3:{n:'Lot de 3 parchemins',ic:'📜',g:60000},
- ess:{n:"Essence d'âme Épique",ic:'✴️',g:180000}};
+ ess:{n:"Essence d'âme Épique",ic:'✴️',g:180000},
+ essL:{n:"Essence d'âme Légendaire",ic:'🌟',g:600000}};
 const AFFLINE={humain:["Tu peux compter sur moi, invocateur.","Cette maison… c'est la première vraie maison que j'ai depuis la chute de la Couronne."],
  sylvestre:["La sève chante plus fort quand tu es là.","Je ferai pousser un arbre ici, en ton honneur."],
  nain:["Solide comme le granit, notre amitié !","J'ai gravé ton nom dans la pierre de ma forge."],
@@ -1735,19 +1736,19 @@ function openDem(id){
 
 /* ---- Bazar de Madame Fortune ---- */
 function seedRnd(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-function bazarStock(){affMig();const wk=weekKey();if(S.bz.wk===wk&&S.bz.it.length)return S.bz.it;
+function bazarStock(){affMig();const wk=weekKey(),LEG=()=>({t:'o',k:'essL',q:1,g:OTHER.essL.g});if(S.bz.wk===wk&&S.bz.it.length){if(!S.bz.it.some(x=>x.k==='essL')){S.bz.it.push(LEG());save()}return S.bz.it}
  const r=seedRnd(wk+(S.n||0)+(S.heroes[0]&&S.heroes[0].u||'')),pk=a=>a[Math.floor(r()*a.length)],it=[],used=new Set();
  const fk=Object.keys(FURN).filter(k=>!FURN[k].leg),gk=Object.keys(GIFT).filter(k=>k!=='elixir_amour');
  const add=(t,k,q,g)=>{if(used.has(t+k))return false;used.add(t+k);it.push({t,k,q,g:Math.round(g*(0.9+r()*0.25)/500)*500});return true};
  while(it.filter(x=>x.t==='f').length<4){const k=pk(fk);add('f',k,1+Math.floor(r()*2),FURN[k].g)}
  while(it.filter(x=>x.t==='g').length<2){const k=pk(gk);add('g',k,2+Math.floor(r()*2),GIFT[k].g)}
  if(r()<.35)add('f','statue_couronne',1,FURN.statue_couronne.g);else if(r()<.5)add('g','elixir_amour',1,GIFT.elixir_amour.g);else add('f','lustre_cristal',1,FURN.lustre_cristal.g);
- const ok=Object.keys(OTHER);add('o',pk(ok),1+Math.floor(r()*2),OTHER[pk(ok)].g);
+ const ok=Object.keys(OTHER).filter(k=>k!=='essL');add('o',pk(ok),1+Math.floor(r()*2),OTHER[pk(ok)].g);
  while(it.length<8){const k=pk(ok);add('o',k,1,OTHER[k].g)}
- S.bz={wk,it};save();return it}
+ it.push(LEG());S.bz={wk,it};save();return it}
 const bzDef=x=>x.t==='f'?FURN[x.k]:x.t==='g'?GIFT[x.k]:OTHER[x.k];
 function bzBuy(i){const x=bazarStock()[i],d=bzDef(x);if(!x||x.q<1)return;if(S.gold<x.g){toast(`Il te faut ${fmt(x.g)} 🪙`);return}S.gold-=x.g;x.q--;
- if(x.t==='f')S.furn[x.k]=(S.furn[x.k]||0)+1;else if(x.t==='g')S.gifts[x.k]=(S.gifts[x.k]||0)+1;else if(x.k==='rcr')S.rcr++;else if(x.k==='seal')S.seal++;else if(x.k==='scroll3')S.scroll+=3;else if(x.k==='ess')S.ess.E++;
+ if(x.t==='f')S.furn[x.k]=(S.furn[x.k]||0)+1;else if(x.t==='g')S.gifts[x.k]=(S.gifts[x.k]||0)+1;else if(x.k==='rcr')S.rcr++;else if(x.k==='seal')S.seal++;else if(x.k==='scroll3')S.scroll+=3;else if(x.k==='ess')S.ess.E++;else if(x.k==='essL')S.ess.L=(S.ess.L||0)+1;
  save();render();toast(`${d.ic} ${d.n} acheté !`)}
 function vBazar(){const it=bazarStock();const wl=weekLeft();
  return `<button class="btn ghost mini" onclick="go('havre')">← Havre</button><h1 class="h1" style="margin-top:8px">🎪 Bazar de Madame Fortune</h1>
@@ -1825,7 +1826,7 @@ function monStats(p,boss){const R=REF(p),R0=REF0(),sA=R.atk/R0.atk,sH=R.hp/R0.hp
 function rwStage(p,boss,first,ri){const L=Lexp(p);
  return {xp:Math.round(BAL.xpK*xpNeed(Math.max(1,Math.floor(L)))*(boss?BAL.xpBoss:1)),gold:Math.round((40+30*Math.pow(p,1.5))*(boss?3:1)),
   cr:boss?Math.round(rnd(6,10)):Math.round(rnd(1,3)),pot:Math.random()<(boss?1:.3)?1:0,scroll:boss?(first?3:1):0,
-  ess:boss?(first?{R:6,SR:3,E:1,L:ri>=3?1:0}:{R:1,SR:Math.random()<.5?1:0,E:Math.random()<.15?1:0}):(first?{R:1,SR:Math.random()<.4?1:0}:null),
+  ess:boss?(first?{R:6,SR:3,E:1,L:ri>=3?1:0}:{R:1,SR:Math.random()<.5?1:0,E:Math.random()<.15?1:0,L:ri>=3&&Math.random()<.08?1:0}):(first?{R:1,SR:Math.random()<.4?1:0}:null),
   ni:boss?2:(Math.random()<.75?1:0),gbonus:boss&&first?(ri<2?2:ri<5?3:4):-1}}
 const recPower=p=>{const R=REF(p),pi=Math.floor(p),j=((pi%STAGES)+STAGES)%STAGES,ri=Math.floor(pi/STAGES),D=BAL.DJ[j]*(BAL.CH[Math.min(ri,BAL.CH.length-1)]||1)*(j===STAGES-1?1.25:1);return Math.round(4*(R.hp/8+R.atk*2+55*itemScale(p)*1.15*1.5+105)*D*.92)};
 
@@ -2594,10 +2595,10 @@ function towerInfo(f){
  return {ri,j:boss?5:0,r,boss,waves,p,tower:f,mod}}
 function towerRw(f){const tp=2+(f-1)*.5,R=rwStage(Math.min(41,tp),false,false,0);const o={gold:Math.round(R.gold*1.5),xp:Math.round(R.xp*1.2)};
  if(f%5===0){o.scroll=2;o.cr=40;o.ess=f>=50?'E':'SR'}
- if(f%10===0){o.rcr=1;o.item=1}
+ if(f%10===0){o.rcr=1;o.item=1;if(f>=60)o.essL=1}
  if(f===50){o.seal=1;o.skin='tour'}if(f===100){o.seal=3;o.shard=30;o.skin='infini'}
  return o}
-function rwText(o){const t=[];if(o.scroll)t.push(o.scroll+' 📜');if(o.cr)t.push(o.cr+' 💎');if(o.ess)t.push('1 essence '+RAR[o.ess].n);if(o.rcr)t.push(o.rcr+' 🔷');if(o.item)t.push('objet Épique+');if(o.seal)t.push(o.seal+' 🔶');if(o.shard)t.push(o.shard+' éclats 👑');if(o.skin)t.push('tenue '+SKD[o.skin].n);if(o.tick)t.push(o.tick+' 🎟️');return t.join(' · ')}
+function rwText(o){const t=[];if(o.scroll)t.push(o.scroll+' 📜');if(o.cr)t.push(o.cr+' 💎');if(o.ess)t.push('1 essence '+RAR[o.ess].n);if(o.essL)t.push('1 essence '+RAR.L.n);if(o.rcr)t.push(o.rcr+' 🔷');if(o.item)t.push('objet Épique+');if(o.seal)t.push(o.seal+' 🔶');if(o.shard)t.push(o.shard+' éclats 👑');if(o.skin)t.push('tenue '+SKD[o.skin].n);if(o.tick)t.push(o.tick+' 🎟️');return t.join(' · ')}
 const towerReg=b=>REGIONS.find(r=>r.id===['foret','village','lagon','nuees','faille'][b%5]);
 function towerCard(){
  v2mig();const f=S.tower.f+1,done=S.tower.f>=100,nx=[5,10,50,100].map(s=>Math.ceil(f/s)*s).filter(x=>x<=100);const ms=Math.min(...nx);
@@ -2625,12 +2626,12 @@ function towerEnd(win){
   if(win){Object.assign(S.towerHp,out);if(f%5===0){S.towerHp={};B.towerRest='🛏️ Palier de repos : toute l\'équipe récupère ses PV.'}else B.towerRest='❤️ Les PV restants sont conservés jusqu\'au prochain repos (étage '+Math.ceil(f/5)*5+').'}
   else{S.towerHp={};B.towerRest='🛏️ Ton équipe se replie et récupère ses PV : retente l\'étage.'}save()}
  if(win&&f===S.tower.f+1){
-  const o=towerRw(f);if(f%10===0){o.tick=1;S.tick=(S.tick||0)+1}S.tower.f=f;S.gold+=o.gold;S.cr+=o.cr||0;S.scroll+=o.scroll||0;S.rcr+=o.rcr||0;S.seal+=o.seal||0;S.shard+=o.shard||0;if(o.ess)S.ess[o.ess]++;
+  const o=towerRw(f);if(f%10===0){o.tick=1;S.tick=(S.tick||0)+1}S.tower.f=f;S.gold+=o.gold;S.cr+=o.cr||0;S.scroll+=o.scroll||0;S.rcr+=o.rcr||0;S.seal+=o.seal||0;S.shard+=o.shard||0;if(o.ess)S.ess[o.ess]++;if(o.essL)S.ess.L=(S.ess.L||0)+1;
   let it=null;if(o.item){it=makeItem(Math.round(si.p),true,si.ri,Math.random()<.15?3:2);S.items.push(it)}
   let sk=null;if(o.skin&&!S.skins.includes(o.skin)){S.skins.push(o.skin);sk=SKD[o.skin]}
   B.heroes.forEach(u=>addXP(u.h,o.xp));qInc('win');qInc('tower');if(f%10===0)qInc('boss');save();
   html=rpgResult({title:'Étage '+f+' franchi',sub:B.towerRest||'',xp:o.xp,ups:B.heroes.map(u=>({u,up:0})),
-   loot:[['🪙','Or','+'+fmt(o.gold)],['✨','XP / héros','+'+fmt(o.xp)],['💎','Cristaux',o.cr?'+'+o.cr:''],['📜','Parchemins',o.scroll?'+'+o.scroll:''],['🔷','Cristaux de race',o.rcr?'+'+o.rcr:''],['🔶','Sceaux',o.seal?'+'+o.seal:''],['👑','Éclats',o.shard?'+'+o.shard:''],['✴️','Essence',o.ess?'+1':''],['🎟️','Ticket',o.tick?'+1':'']],
+   loot:[['🪙','Or','+'+fmt(o.gold)],['✨','XP / héros','+'+fmt(o.xp)],['💎','Cristaux',o.cr?'+'+o.cr:''],['📜','Parchemins',o.scroll?'+'+o.scroll:''],['🔷','Cristaux de race',o.rcr?'+'+o.rcr:''],['🔶','Sceaux',o.seal?'+'+o.seal:''],['👑','Éclats',o.shard?'+'+o.shard:''],['✴️',o.ess?'Essence '+RAR[o.ess].n:'Essence',o.ess?'+1':''],['✴️','Essence '+RAR.L.n,o.essL?'+1':''],['🎟️','Ticket',o.tick?'+1':'']],
    extra:sk?`<div class="rpgx">👗 Nouvelle tenue : <b>${sk.n}</b></div>`:'',items:it?itemCard(it,{cls:'drop'}):'',
    buttons:[{t:'Carte',on:'closeM();quitBattle()'},...(f<100?[{t:'Étage '+(f+1)+' ▶',main:1,on:`closeM();quitBattle();towerPrep(${f+1})`}]:[])]})}
  else html=rpgResult({title:'La Tour résiste',lose:1,sub:B.towerRest||'',extra:`<div style="font-weight:800;font-size:13px;line-height:1.6;color:#f3e2b5">L'étage ${f} t'attend. Change d'équipe selon la règle de l'étage, place tes héros fragiles en arrière, éveille tes héros ou améliore leur équipement.</div>`,
