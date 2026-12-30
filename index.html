@@ -1235,6 +1235,8 @@ const H=u=>S.heroes.find(h=>h.u===u);
 const I=u=>S.items.find(i=>i.u===u);
 const xpNeed=l=>Math.floor(14*Math.pow(l,1.42));
 
+/* ajustements propres à un héros (multiplicateurs sur le total) */
+const HMOD={dara:{hp:1.35,def:1.5}};/* porte un grand bouclier : guerrière plus résistante */
 function stats(h){
  const d=HD[h.id],c=CLASS[d.cls],rm=RAR[d.rar].m,tm=TIERM[h.tier-1],lm=1+0.07*(h.lvl-1);
  let hp=c.hp*rm*lm*tm,atk=c.atk*rm*lm*tm,def=c.def*rm*lm*tm,spd=c.spd+(h.tier-1)*6+(d.rar==='L'?6:d.rar==='C'?10:0);
@@ -1243,6 +1245,7 @@ function stats(h){
  atk*=1+pa;hp*=1+ph;
  {const T=heroTal(h);atk*=1+T.atk;hp*=1+T.hp;def*=1+T.def;spd+=T.spd}
  const ap=affPts(h.id);hp*=1+.02*ap.hp;atk*=1+.02*ap.atk;def*=1+.02*ap.def;spd*=1+.02*ap.spd;
+ const hm=HMOD[h.id];if(hm){hp*=hm.hp||1;atk*=hm.atk||1;def*=hm.def||1}
  const o=raceMods(d,{hp,atk,def,spd});
  return {hp:Math.round(o.hp),atk:Math.round(o.atk),def:Math.round(o.def),spd:Math.round(o.spd)}}
 const power=h=>{const s=stats(h);return Math.round(s.hp/8+s.atk*2+s.def*1.5+s.spd)};
