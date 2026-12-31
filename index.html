@@ -1848,7 +1848,7 @@ function monStats(p,boss){const R=REF(p),R0=REF0(),sA=R.atk/R0.atk,sH=R.hp/R0.hp
 function rwStage(p,boss,first,ri){const L=Lexp(p);
  return {xp:Math.round(BAL.xpK*xpNeed(Math.max(1,Math.floor(L)))*(boss?BAL.xpBoss:1)),gold:Math.round((40+30*Math.pow(p,1.5))*(boss?3:1)),
   cr:boss?Math.round(rnd(6,10)):Math.round(rnd(1,3)),pot:Math.random()<(boss?1:.3)?1:0,scroll:boss?(first?3:1):0,
-  ess:boss?(first?{R:6,SR:3,E:1,L:ri>=3?1:0}:{R:1,SR:Math.random()<.5?1:0,E:Math.random()<.15?1:0,L:ri>=3&&Math.random()<.08?1:0}):(first?{R:1,SR:Math.random()<.4?1:0}:null),
+  ess:boss?(first?{R:6,SR:3,E:1,L:ri>=3||Math.random()<.05?1:0}:{R:1,SR:Math.random()<.5?1:0,E:Math.random()<.15?1:0,L:Math.random()<(ri>=3?.15:.05)?1:0}):(first?{R:1,SR:Math.random()<.4?1:0}:null),
   ni:boss?2:(Math.random()<.75?1:0),gbonus:boss&&first?(ri<2?2:ri<5?3:4):-1}}
 const recPower=p=>{const R=REF(p),pi=Math.floor(p),j=((pi%STAGES)+STAGES)%STAGES,ri=Math.floor(pi/STAGES),D=BAL.DJ[j]*(BAL.CH[Math.min(ri,BAL.CH.length-1)]||1)*(j===STAGES-1?1.25:1);return Math.round(4*(R.hp/8+R.atk*2+55*itemScale(p)*1.15*1.5+105)*D*.92)};
 
@@ -2491,7 +2491,7 @@ const EXCH=[{k:'scroll',n:'1 parchemin',ic:'📜',c:30},{k:'rcr',n:'1 cristal de
 
 function v2mig(){
  if(!S)return;
- S.seal??=0;S.rcr??=0;S.shard??=0;S.soul??={};S.ess??={R:0,SR:0,E:0,L:0,C:0};S.tower??={f:0};S.login??={last:'',n:0};S.dq??={day:'',c:{},got:[],all:false};
+ S.seal??=0;S.rcr??=0;S.shard??=0;S.soul??={};S.ess??={R:0,SR:0,E:0,L:0,C:0};S.tower??={f:0};if(!S.towL20){S.ess.L=(S.ess.L||0)+(S.tower.f>=40?2:S.tower.f>=20?1:0);S.towL20=1}S.login??={last:'',n:0};S.dq??={day:'',c:{},got:[],all:false};
  for(const h of S.heroes||[]){const e=h.eq||{};if('armure' in e||'amulette' in e||!('bague' in e)){h.eq=Object.assign(EMPTYEQ(),{arme:e.arme||null,torse:e.torse||e.armure||null,collier:e.collier||e.amulette||null,tete:e.tete||null,bracelet:e.bracelet||null,bague:e.bague||null})}}
  for(const it of S.items||[]){if(it.slot==='armure')it.slot='torse';if(it.slot==='amulette')it.slot='collier';if(it.g==null){it.g={R:0,SR:0,E:1,L:2}[it.r]??0;if(it.g>=2&&!it.fx)it.fx={k:pick(Object.keys(IFX)),lv:it.g-1}}}
  if(!S.v2){S.v2=1;if(S.heroes.length>3||S.cleared>0){S.seal+=1;S.ess.R+=2;S.ess.SR+=2;S.ess.E+=1;S._v2gift=1}}
@@ -2619,7 +2619,7 @@ function towerInfo(f){
  return {ri,j:boss?5:0,r,boss,waves,p,tower:f,mod}}
 function towerRw(f){const tp=2+(f-1)*.5,R=rwStage(Math.min(41,tp),false,false,0);const o={gold:Math.round(R.gold*1.5),xp:Math.round(R.xp*1.2)};
  if(f%5===0){o.scroll=2;o.cr=40;o.ess=f>=50?'E':'SR'}
- if(f%10===0){o.rcr=1;o.item=1;if(f>=60)o.essL=1}
+ if(f%10===0){o.rcr=1;o.item=1;if(f>=60||f%20===0)o.essL=1}
  if(f===50){o.seal=1;o.skin='tour'}if(f===100){o.seal=3;o.shard=30;o.skin='infini'}
  return o}
 function rwText(o){const t=[];if(o.scroll)t.push(o.scroll+' 📜');if(o.cr)t.push(o.cr+' 💎');if(o.ess)t.push('1 essence '+RAR[o.ess].n);if(o.essL)t.push('1 essence '+RAR.L.n);if(o.rcr)t.push(o.rcr+' 🔷');if(o.item)t.push('objet Épique+');if(o.seal)t.push(o.seal+' 🔶');if(o.shard)t.push(o.shard+' éclats 👑');if(o.skin)t.push('tenue '+SKD[o.skin].n);if(o.tick)t.push(o.tick+' 🎟️');return t.join(' · ')}
