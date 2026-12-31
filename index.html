@@ -461,7 +461,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .formr.f{border-color:#ff9a6a88;background:linear-gradient(90deg,#5a1e1088,#0005)}.formr.b{border-color:#6ab8ff66;background:linear-gradient(90deg,#10305a88,#0005)}
 .formc{display:flex;flex-direction:column;align-items:center;background:none;border:2px solid #ffffff30;border-radius:10px;padding:2px 4px;width:62px;color:#fff;font-size:10px;font-weight:900;cursor:pointer}
 .formc .pf{width:38px;height:38px;border-radius:50%;overflow:hidden}.formc .pf svg{width:100%;height:100%}.formc em{font-style:normal;font-size:9px;color:var(--mut)}
-.formc:active{transform:scale(.94)}.formr .empty{font-size:11px;color:var(--mut);font-weight:800}
+.formc:active{transform:scale(.94)}.formc.ko{border-color:#ff6a5a88;background:#3a0e0a66}.formc.ko .pf{filter:grayscale(1) brightness(.55)}.formc.ko em{color:#ff9a8a}.formc.ko em+em{color:#ffe7a8;white-space:nowrap}.formr .empty{font-size:11px;color:var(--mut);font-weight:800}
 /* ===== carte du monde v2 : plein écran, interface intégrée (bois, or, parchemin) ===== */
 #app.homeon #view.t-map{padding:0!important}
 .wmap2 .wstage{width:max(100cqw,175cqh);height:max(100cqh,57.143cqw);left:calc((100cqw - max(100cqw,175cqh))*.5);top:calc((100cqh - max(100cqh,57.143cqw))*.22)}
@@ -2218,7 +2218,7 @@ let B=null;
 
 /* formation : chaque héros en première ligne (visée par les monstres) ou en arrière-garde (protégée) */
 function isFrontH(h){const v=S.form&&S.form[h.id];return v==null?['guerrier','gardien','assassin'].includes(HD[h.id].cls):v===1}
-function formHTML(list){window._formTeam=list;window._formR=formHTML;const chip=h=>`<button class="formc" onclick="formToggle('${h.id}')"><div class="pf">${heroSVG(HD[h.id],h.tier,{sk:h.sk,face:true})}</div>${HD[h.id].n}<em>${CLASS[HD[h.id].cls].ic} ${isFrontH(h)?'▼ reculer':'▲ avancer'}</em></button>`;
+function formHTML(list){window._formTeam=list;window._formR=formHTML;const back=Math.ceil((S.tower.f+1)/5)*5+1,isKo=h=>towerHpOf(h.id)<=0;const chip=h=>isKo(h)?`<button class="formc ko" onclick="toast('${HD[h.id].n} est K.O. : de retour à l\\'étage ${back}, après le repos. Remplace ce héros avec « Équipe ».')"><div class="pf">${heroSVG(HD[h.id],h.tier,{sk:h.sk,face:true})}</div>${HD[h.id].n}<em>K.O.</em><em>retour ét. ${back}</em></button>`:`<button class="formc" onclick="formToggle('${h.id}')"><div class="pf">${heroSVG(HD[h.id],h.tier,{sk:h.sk,face:true})}</div>${HD[h.id].n}<em>${CLASS[HD[h.id].cls].ic} ${isFrontH(h)?'▼ reculer':'▲ avancer'}</em></button>`;
  const f=list.filter(isFrontH),b=list.filter(h=>!isFrontH(h));
  return `<div class="formw" id="formw"><div class="formr f"><span>⚔️ Première ligne<small>Les monstres la visent</small></span>${f.map(chip).join('')||'<i class="empty">Personne : tout le groupe est exposé</i>'}</div><div class="formr b"><span>🏹 Arrière-garde<small>Protégée tant que la ligne tient</small></span>${b.map(chip).join('')||'<i class="empty">Touche un héros pour le reculer</i>'}</div></div>`}
 function formToggle(id){S.form=S.form||{};const h=(window._formTeam||[]).find(x=>x.id===id);if(!h)return;S.form[id]=isFrontH(h)?0:1;save();const el=document.getElementById('formw');if(el)el.outerHTML=(window._formR||formHTML)(window._formTeam);try{SFX.click()}catch(e){}}
@@ -2641,7 +2641,7 @@ function towerPrep(f){
  modal(`<h2 style="font-size:24px">🗼 Étage ${f}${si.boss?' · Gardien':''}</h2><div class="sub" style="margin:4px 0 8px">Combat sur place dans la salle de l'étage · Ennemis de : ${si.r.n} · ${si.r.rule} : ${si.r.rd}${si.mod?`<br><b style="color:#ff9df0">Règle de l'étage — ${si.mod.n} :</b> ${si.mod.d}`:''}</div>
  <div class="row" style="flex-wrap:wrap;gap:4px;justify-content:center;background:#0004;border-radius:14px;padding:8px">${types.map(m=>`<div style="width:${m.boss?110:70}px;text-align:center">${monVis(m.type,m.el,m.boss,si.r.id)}<div style="font-size:12px">${ELEM[m.el].ic}</div></div>`).join('')}</div>
  <div class="row" style="justify-content:space-between;margin:10px 2px;font-weight:900"><span>Ton équipe : ${fmt(tp)}</span><span style="color:${tp>=rp?'#7dff8a':'#ff8a8a'}">Conseillé : ${fmt(rp)}</span></div>
- ${towerHpHTML(f)}${tm.length?formHTML(tm):''}<div class="card" style="padding:8px 10px;font-size:12px;font-weight:800;margin-bottom:10px">🎁 ${fmt(towerRw(f).gold)} 🪙 · ${fmt(towerRw(f).xp)} XP${rwText(towerRw(f))?' · '+rwText(towerRw(f)):''}</div>
+ ${towerHpHTML(f)}${tm.length?formHTML(S.team.map(H).filter(Boolean)):''}<div class="card" style="padding:8px 10px;font-size:12px;font-weight:800;margin-bottom:10px">🎁 ${fmt(towerRw(f).gold)} 🪙 · ${fmt(towerRw(f).xp)} XP${rwText(towerRw(f))?' · '+rwText(towerRw(f)):''}</div>
  <div class="row"><button class="btn ghost" style="flex:1" onclick="closeM();go('her')">Équipe</button><button class="btn" style="flex:1.4" ${tm.length?'':'disabled'} onclick="closeM();start3D()">🗼 Monter</button></div><div style="text-align:center;margin-top:8px"><button class="lnk2d" ${tm.length?'':'disabled'} onclick="closeM();startBattle()">Combat rapide en 2D</button></div>`)}
 function tMod(ms){const m=B.si.mod;if(!m)return;ms.forEach(u=>{if(m.id==='blinde')u.def*=1.5;if(m.id==='rapide')u.spd*=1.35;if(m.id==='colosse'){u.maxHp*=1.4;u.hp=u.maxHp}if(m.id==='furie')u.atk*=1.25})}
 function towerEnd(win){
