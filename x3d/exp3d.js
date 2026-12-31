@@ -91,18 +91,38 @@ function mkShield(h=.86){const g=new THREE.Group(),n=SHIELD_P.length/2,R=[0,.16,
  const E=new THREE.MeshStandardMaterial({color:0x8a6426,metalness:.7,roughness:.4,side:THREE.DoubleSide}),K=new THREE.MeshStandardMaterial({color:0x8a5c36,emissive:0x2a180c,roughness:.85,side:THREE.DoubleSide});
  g.add(new THREE.Mesh(mk(bp,null,bi.slice(0,n*6)),E),new THREE.Mesh(mk(bp,null,bi.slice(n*6)),K));return g}
 let SHIELD_URL='x3d/tex/shield_dara.jpg';
-/* ailes d'ange : découpe peinte, bombée, à deux couches ; battement piloté par wingTick */
+/* ailes d'ange souples : la découpe peinte se courbe le long de son envergure (épaule → pointe), le bout suit avec retard,
+   les plumes du bord frémissent et l'inertie du corps plie l'aile ; piloté par wingTick */
 const _tx={};const cutTex=n=>{if(!_tx[n]){const t=_tx[n]=new THREE.TextureLoader().load('x3d/tex/'+n);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4}return _tx[n]};
-function mkWing(w=.8,col=[0xffffff,0x8a93a0],tx='wing_aria.webp'){const h=w*1118/768,out=new THREE.Group(),piv=new THREE.Group(),U={uB:{value:.2}};out.add(piv);
- for(const [k,dz] of [[1,0],[.94,-.022]]){const g=new THREE.PlaneGeometry(w*k,h*k,10,14);g.translate((.5-.03)*w*k,(.5-.18)*h*k,dz);
-  const m=new THREE.MeshStandardMaterial({map:cutTex(tx),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,color:col[0],emissiveMap:cutTex(tx),emissive:col[1],emissiveIntensity:.42});
-  m.onBeforeCompile=q=>{q.uniforms.uB=U.uB;q.vertexShader='uniform float uB;\n'+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);{float d=dot(position.xy,position.xy)/1.3;transformed.z-=uB*d+.05*sin(position.y*5.);}')};m.customProgramCacheKey=()=>'aile';
-  piv.add(new THREE.Mesh(g,m))}
+const WING_GL=`uniform float uB,uD,uA,uP,uL,uT,uW;
+vec3 aile(vec3 p,out vec3 N){
+ vec2 d=vec2(.62,.785),n=vec2(.785,-.62);float a=dot(p.xy,d),b=dot(p.xy,n),L=1.31*uW,ph=0.,th=0.,t=0.;vec3 q=vec3(0.);vec2 D=d,E=n;
+ if(a<0.){q=vec3(a*d,0.);}else{float ds=a/10.;for(int i=0;i<10;i++){t=(float(i)+.5)*ds/L;
+  ph=uD*t*(.55+.75*t);th=uB*(.25+t)+uA*t*1.5*sin(uP-2.3*t)+uL*t*t;D=d*cos(ph)+n*sin(ph);q+=ds*vec3(D*cos(th),-sin(th));}}
+ E=n*cos(ph)-d*sin(ph);float e=b/uW,lag=uA*.55*sin(uP-2.3*t-1.1)*(.25+t);
+ float fr=.012*(.3+t)*smoothstep(.02,.5,abs(e))*sin(uT*5.2+e*13.+t*17.);
+ float dz=-(uB*.55*e*abs(e)+lag*e)*uW-fr*uW;q+=vec3(E*b,dz);
+ float sl=-(uB*1.1*abs(e)+lag);N=normalize(cross(vec3(E,sl),vec3(D*cos(th),-sin(th))));return q+N*p.z;}
+`;
+function mkWing(w=.8,col=[0xffffff,0x8a93a0],tx='wing_aria.webp'){const h=w*1118/768,out=new THREE.Group(),piv=new THREE.Group(),U={uB:{value:.3},uD:{value:.6},uA:{value:0},uP:{value:0},uL:{value:0},uT:{value:0},uW:{value:w}};out.add(piv);
+ const patch=(m,nrm)=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader=WING_GL+q.vertexShader.replace('#include <begin_vertex>','vec3 aN;vec3 transformed=aile(position,aN);');if(nrm)q.vertexShader=q.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;aile(position,objectNormal);')};m.customProgramCacheKey=()=>nrm?'aile2':'aile2o';return m};
+ for(const [k,dz] of [[1,0],[.94,-.022]]){const g=new THREE.PlaneGeometry(w*k,h*k,16,24);g.translate((.5-.03)*w*k,(.5-.18)*h*k,dz);
+  const me=new THREE.Mesh(g,patch(new THREE.MeshStandardMaterial({map:cutTex(tx),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,color:col[0],emissiveMap:cutTex(tx),emissive:col[1],emissiveIntensity:.42}),true));
+  me.customDepthMaterial=patch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:cutTex(tx),alphaTest:.45,side:THREE.DoubleSide}),false);me.frustumCulled=false;piv.add(me)}
  out.userData={piv,U};return out}
-function wingTick(u,T,dt){const k=u.curK,W=u.wings;let yaw=.7,roll=-.62,sp=1.7,am=.07;
- if(k==='run'||k==='walk'){yaw=.95;roll=-.72;sp=6;am=.09}else if(k==='ult'){yaw=.1;roll=.12;sp=7;am=.34}else if(k==='atk'||k==='combo'){yaw=.35;roll=-.12;sp=4.5;am=.14}else if(k==='win'){yaw=.12;roll=.05;sp=3.4;am=.24}else if(k==='die'){yaw=.02;roll=-.35;am=0}
- const f=Math.min(1,dt*6);W.y+=(yaw-W.y)*f;W.r+=(roll-W.r)*f;W.a+=(am-W.a)*f;W.p+=dt*sp;const s=Math.sin(W.p);
- for(const w of W.l){const q=w.userData;q.piv.rotation.set(0,W.y-s*W.a,W.r+s*W.a*.8);q.U.uB.value=.2+.35*W.a*Math.sin(W.p-.9)}}
+/* réglages par action : orientation (yaw, roll), rythme, amplitude, cambrure, retombée des plumes */
+const WING_K={idle:[.62,-.42,1.35,.13,.42,.95],run:[.95,-.5,5.2,.2,.62,1.15],walk:[.85,-.48,3,.15,.5,1.05],atk:[.4,-.1,4.4,.3,.3,.6],combo:[.35,-.08,4.8,.34,.3,.55],ult:[.16,.1,5.4,.62,.2,.35],win:[.22,.02,3.1,.42,.25,.45],die:[.1,-.55,.01,0,.75,1.5]};
+function wingTick(u,T,dt){const W=u.wings,K=WING_K[u.curK]||WING_K.idle,t=W.t||(W.t=WING_K.idle.slice()),f=1-Math.exp(-dt*4.5);for(let i=0;i<6;i++)t[i]+=(K[i]-t[i])*f;
+ W.p+=dt*t[2];W.c=(W.c||0)+dt;
+ // inertie : un départ, un arrêt ou un demi-tour plient les ailes, puis elles reviennent en ressort
+ const P=u.pos,ry=u.root.rotation.y;if(W.o&&dt>0){const v=Math.min(6,Math.hypot(P.x-W.o[0],P.z-W.o[2])/dt),vy=(P.y-W.o[1])/dt;let dr=ry-W.o[3];dr=Math.atan2(Math.sin(dr),Math.cos(dr))/dt;W.v=(W.v||0)+(v-(W.v||0))*Math.min(1,dt*8);const h=Math.min(dt,.05);
+  const go=Math.max(-.6,Math.min(.7,W.v*.09+vy*.12)),sw=Math.max(-.5,Math.min(.5,dr*.06));W.l1=W.l1||[0,0,0,0];const q=W.l1;q[1]+=((go-q[0])*70-q[1]*7)*h;q[0]+=q[1]*h;q[3]+=((sw-q[2])*70-q[3]*7)*h;q[2]+=q[3]*h}
+ W.o=[P.x,P.y,P.z,ry];const q=W.l1||[0,0,0,0];
+ // battement : descente vive, remontée plus lente avec l'aile qui se replie
+ const ph=W.p+.38*Math.sin(W.p),s=Math.sin(ph),up=Math.max(0,Math.cos(ph)),br=.05*Math.sin(W.c*.9);
+ W.l.forEach((w,i)=>{const g=w.userData,U=g.U,sd=i?-1:1,o=i?.18:0;
+  g.piv.rotation.set(-.12*t[3]*Math.cos(ph),t[0]-s*t[3]*.8+br*.6,t[1]+s*t[3]*.75+br);
+  U.uP.value=ph-.7+o;U.uA.value=t[3]*1.25+.05;U.uB.value=t[4]+br;U.uD.value=t[5]+up*t[3]*1.1+br*1.6;U.uL.value=q[0]+q[2]*sd;U.uT.value=W.c+o*4})}
 /* harpe : couches découpées empilées pour donner de l'épaisseur ; même usage qu'un bâton de sort */
 const HARP_P=[[0.084,0.994,0.066,0.988,0.047,0.967,0.022,0.928,0.009,0.892,0.009,0.861,0.053,0.795,0.041,0.766,0.05,0.727,0.037,0.698,0.013,0.666,0.009,0.609,0.022,0.591,0.022,0.555,0.031,0.514,0.053,0.463,0.066,0.448,0.056,0.412,0.084,0.395,0.1,0.369,0.097,0.336,0.069,0.267,0.072,0.238,0.091,0.208,0.1,0.167,0.091,0.133,0.059,0.1,0.053,0.08,0.091,0.059,0.113,0.053,0.194,0.052,0.219,0.062,0.219,0.083,0.234,0.092,0.291,0.098,0.338,0.098,0.381,0.091,0.397,0.083,0.397,0.07,0.406,0.064,0.428,0.059,0.438,0.061,0.45,0.07,0.487,0.056,0.494,0.044,0.484,0.025,0.509,0.011,0.6,0.005,0.719,0.011,0.762,0.022,0.769,0.039,0.819,0.058,0.841,0.075,0.909,0.084,0.969,0.088,0.984,0.092,0.978,0.111,0.953,0.123,0.925,0.127,0.903,0.134,0.878,0.156,0.878,0.177,0.931,0.242,0.953,0.283,0.972,0.344,0.975,0.38,0.966,0.48,0.947,0.528,0.909,0.591,0.887,0.614,0.887,0.622,0.869,0.637,0.863,0.667,0.884,0.675,0.884,0.681,0.875,0.688,0.878,0.705,0.906,0.734,0.916,0.753,0.919,0.8,0.906,0.825,0.878,0.848,0.828,0.869,0.756,0.883,0.7,0.881,0.678,0.902,0.653,0.912,0.628,0.917,0.613,0.912,0.613,0.906,0.631,0.892,0.634,0.881,0.628,0.87,0.597,0.842,0.553,0.822,0.553,0.814,0.566,0.805,0.556,0.795,0.522,0.787,0.456,0.781,0.391,0.781,0.344,0.787,0.309,0.797,0.278,0.82,0.287,0.833,0.322,0.844,0.322,0.85,0.309,0.856,0.284,0.861,0.247,0.861,0.203,0.85,0.191,0.855,0.191,0.886,0.156,0.939,0.119,0.98,0.097,0.992],[0.256,0.691,0.334,0.666,0.381,0.658,0.459,0.652,0.506,0.653,0.559,0.661,0.616,0.68,0.65,0.672,0.7,0.67,0.75,0.641,0.762,0.625,0.759,0.619,0.744,0.613,0.741,0.581,0.778,0.566,0.812,0.537,0.841,0.483,0.85,0.43,0.847,0.378,0.825,0.323,0.803,0.297,0.744,0.253,0.731,0.255,0.681,0.283,0.681,0.287,0.616,0.319,0.537,0.363,0.537,0.369,0.525,0.372,0.487,0.397,0.463,0.406,0.444,0.425,0.431,0.428,0.397,0.445,0.394,0.453,0.366,0.464,0.347,0.488,0.281,0.533,0.253,0.569,0.231,0.617,0.234,0.666,0.247,0.686]];
 function mkHarp(h=.56){const w=h*467/934,g=new THREE.Group(),T=cutTex('harp_aria.webp'),th=.055,X=u=>(u-.5-.36)*w,Y=v=>(v-.5)*h+.02;
