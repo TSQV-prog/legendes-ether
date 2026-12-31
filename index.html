@@ -433,6 +433,28 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .rpgk{display:flex;gap:8px;margin-top:10px}.rpgk button{flex:1;min-height:42px;border-radius:9px;font:900 15px Cinzel,serif;letter-spacing:1px;cursor:pointer}
 .rpgk .g{background:linear-gradient(#fff0a0,#f2c84a 45%,#c98a1e);color:#3a2000;border:2px solid #fff3c0;box-shadow:0 0 0 2px #7a4a08,0 4px 10px #000a}
 .rpgk .d{background:linear-gradient(#3a2616,#1e120a);color:#ffe7a8;border:2px solid #8a6a2a}
+/* fenêtre de fin : plus carrée, grandes icônes, boutons toujours visibles */
+.sheet.rpg{max-width:min(620px,94vw)!important;border-radius:12px!important;padding:10px 12px 12px!important;display:flex;flex-direction:column;overflow:hidden}
+.sheet.rpg .rpgb{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto}
+.sheet.rpg .rpgk,.sheet.rpg .rpgh{flex:none}.sheet.rpg .rpgk button{font-size:14px;letter-spacing:.3px;padding:0 6px;min-height:46px}
+.sheet.rpg .rpgl{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+.sheet.rpg .rpgl div{padding:7px 2px 6px;border-radius:8px}.sheet.rpg .rpgl i{font-size:38px;line-height:1.12}.sheet.rpg .rpgl b{font-size:17px}.sheet.rpg .rpgl small{font-size:11px;display:block;line-height:1.15}
+.rpgit{margin-top:8px}.sheet.rpg .rpgit .iic{width:64px;height:64px;font-size:38px;border-radius:8px}.sheet.rpg .rpgit .iic img{width:100%;height:100%;object-fit:contain}
+.rpghs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rpghc{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);gap:5px 7px;align-items:center;background:radial-gradient(circle at 20% 10%,#5a3a1a,#2a180a);border:1.5px solid #c9a24f88;border-radius:8px;padding:6px}
+.rpghc .pf{width:58px;height:58px;border-radius:8px;overflow:hidden;border:2px solid #c9a24f;background:#1a1008}.rpghc .pf svg{width:100%;height:100%;display:block}.rpghc.ko .pf{filter:grayscale(1) brightness(.6)}
+.rpgn{min-width:0}.rpgn b{display:block;font:900 14px Cinzel,serif;color:#fff3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpgn em{font-style:normal;font-size:12px;font-weight:800;color:#c9b080}.rpghc.ko .rpgn em{color:#ff9a8a}.rpgn .rpgxp{width:auto}
+.rpgbds{position:absolute;left:2px;top:46px;display:flex;gap:2px;z-index:1}.rpgbds .rpgbd{margin:0;padding:0;width:22px;height:22px;display:grid;place-items:center;font-size:14px;border-radius:50%;box-shadow:0 1px 3px #000}
+.rpgst{grid-column:1/-1;display:grid;grid-template-columns:22px 1fr;gap:3px 4px;align-items:center;font-size:15px;line-height:1}.rpgst .rpgbar{height:16px;width:100%}.rpgst .rpgbar span{font-size:12px;line-height:16px;font-weight:900;color:#fff}
+.sheet.rpg .x{position:absolute;right:10px;top:10px;left:auto;margin:0;z-index:3;width:38px;height:38px;border-radius:9px}.sheet.rpg{position:relative}
+@media (max-height:599px) and (min-width:641px){.sheet.rpg{max-width:min(660px,94vw)!important;padding:6px 10px 10px!important}
+.sheet.rpg .rpgh{margin-bottom:4px}.sheet.rpg .rpgh h2{font-size:26px;padding:4px 40px}.sheet.rpg .rpgh::before{height:34px}.sheet.rpg .rpgh small{margin-top:2px;font-size:12px}
+.sheet.rpg .rpgp{padding:6px}.sheet.rpg .rpgp h3{margin:0 0 4px;font-size:11px;letter-spacing:1px}.sheet.rpg .rpgb{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px}
+.sheet.rpg .rpgl{grid-template-columns:repeat(3,1fr);gap:5px}.sheet.rpg .rpgl div{padding:5px 1px 4px}.sheet.rpg .rpgl i{font-size:36px;line-height:1.08}.sheet.rpg .rpgl b{font-size:15px;line-height:1.15}.sheet.rpg .rpgl small{font-size:9.5px}
+.sheet.rpg .rpgit .icard{gap:7px;padding:6px}.sheet.rpg .rpgk{margin-top:7px}
+.rpghs{gap:5px}.rpghc{grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto 1fr;padding:5px;gap:2px 6px;align-items:start}.rpghc .pf{width:62px;height:76px;grid-row:1/3}.rpghc .pf svg{height:62px}.rpghc .pf{height:62px}.rpgn b{font-size:13px;line-height:1.1}.rpgn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;align-items:center}.rpgn em{font-size:10.5px}.rpgn .rpgxp{grid-column:1/-1;height:5px;margin:1px 0 2px}
+.rpgst{grid-column:2;grid-template-columns:18px 1fr;gap:2px 3px;font-size:13px}.rpgst .rpgbar{height:14px}.rpgst .rpgbar span{font-size:11px;line-height:14px}.rpgbds{top:52px}}
+@media (min-width:900px) and (min-height:600px){.sheet.rpg{max-width:760px!important;padding:16px 18px 18px!important}.sheet.rpg .rpgl{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.sheet.rpg .rpgl i{font-size:52px}.sheet.rpg .rpgl b{font-size:20px}.rpghc{grid-template-columns:84px minmax(0,1fr);padding:9px}.rpghc .pf{width:84px;height:84px}.rpgbds{top:74px}.rpgn b{font-size:17px}.sheet.rpg .rpgit .iic{width:80px;height:80px}.sheet.rpg .rpgk button{min-height:54px;font-size:17px}}
 .rpgit .icard{margin-bottom:5px}
 .formw{display:grid;gap:6px;margin:8px 0 10px}.formr{display:flex;align-items:center;gap:6px;background:#0005;border:1px solid #ffffff22;border-radius:12px;padding:5px 8px;min-height:62px}
 .formr>span{flex:none;width:92px;font-size:11px;font-weight:900;line-height:1.2;color:#ffe7a8}.formr>span small{display:block;color:var(--mut);font-weight:800;font-size:10px}
@@ -2410,15 +2432,17 @@ function rpgResult(o){const rows=battleStats();const ups=o.ups||[];
  const mvp=top('d'),tank=top('t'),med=top('h');
  const bar=(v,m,c)=>`<span class="rpgbar"><i style="width:${Math.round(v/m*100)}%;background:${c}"></i><span>${fmt(v)}</span></span>`;
  const heroRows=rows.map(r=>{const u=r.u,h=u.h,up=(ups.find(x=>x.u===u)||{}).up||0,cap=CAP[h.tier-1],need=xpNeed(h.lvl);const pc=h.lvl>=cap?100:Math.round(h.xp/need*100);
-  const bd=(u===mvp?'<span class="rpgbd">🏆 Plus gros dégâts</span>':'')+(u===tank?'<span class="rpgbd t">🛡️ A encaissé le plus</span>':'')+(u===med&&r.h>0?'<span class="rpgbd h">💚 Meilleur soigneur</span>':'');
-  return `<tr><td><div class="rpgh2"><div class="pf"${r.alive?'':' style="filter:grayscale(1) brightness(.6)"'}>${heroSVG(u.d,h.tier,{sk:h.sk,face:true})}</div><div><b>${u.name}${r.alive?'':' <em>(K.O.)</em>'}</b><em>Nv ${h.lvl}${o.xp?` · +${fmt(o.xp)} XP`:''}</em>${up?`<span class="rpglv">▲ +${up} niv.</span>`:''}${bd}<div class="rpgxp"><i style="width:${pc}%"></i></div></div></div></td>
-  <td>${bar(r.d,mx('d'),'linear-gradient(90deg,#ff9a3a,#d0401a)')}</td><td>${bar(r.t,mx('t'),'linear-gradient(90deg,#7ab0ff,#3a5ab0)')}</td><td>${bar(r.h,mx('h'),'linear-gradient(90deg,#8dff9a,#2a9a3a)')}</td></tr>`}).join('');
+  const bd=(u===mvp?'<span class="rpgbd" title="Plus gros dégâts">🏆</span>':'')+(u===tank?'<span class="rpgbd t" title="A encaissé le plus">🛡️</span>':'')+(u===med&&r.h>0?'<span class="rpgbd h" title="Meilleur soigneur">💚</span>':'');
+  return `<div class="rpghc${r.alive?'':' ko'}"><div class="pf">${heroSVG(u.d,h.tier,{sk:h.sk,face:true})}</div>${bd?`<div class="rpgbds">${bd}</div>`:''}<div class="rpgn"><b>${u.name}</b><em>${r.alive?'Nv '+h.lvl:'K.O.'}${up?` <span class="rpglv">▲ +${up}</span>`:''}</em><div class="rpgxp"><i style="width:${pc}%"></i></div></div>
+  <div class="rpgst"><span>⚔️</span>${bar(r.d,mx('d'),'linear-gradient(90deg,#ff9a3a,#d0401a)')}<span>🛡️</span>${bar(r.t,mx('t'),'linear-gradient(90deg,#d9b56a,#8a6a2a)')}<span>💚</span>${bar(r.h,mx('h'),'linear-gradient(90deg,#8dff9a,#2a9a3a)')}</div></div>`}).join('');
  const loot=(o.loot||[]).filter(x=>x&&x[2]).map((x,i)=>`<div style="animation-delay:${.15+i*.08}s"><i>${x[0]}</i><b>${x[2]}</b><small>${x[1]}</small></div>`).join('');
  const btn=(o.buttons||[]).map(b=>`<button class="${b.main?'g':'d'}" onclick="${b.on}">${b.t}</button>`).join('');
  return `<div class="rpgh"><h2 class="${o.lose?'lose':''}">${o.title}</h2><small>${o.sub||''}</small></div>
  <div class="rpgb"><div class="rpgp"><h3>${o.lose?'Conseils':'Butin'}</h3>${loot?`<div class="rpgl">${loot}</div>`:''}${o.extra||''}<div class="rpgit">${o.items||''}</div></div>
- <div class="rpgp"><h3>Hauts faits du combat</h3><table class="rpgt"><tr><th>Héros</th><th>⚔️ Dégâts</th><th>🛡️ Reçus</th><th>💚 Soins</th></tr>${heroRows}</table></div></div>
+ <div class="rpgp"><h3>⚔️ Dégâts · 🛡️ Reçus · 💚 Soins</h3><div class="rpghs">${heroRows}</div></div></div>
  <div class="rpgk">${btn}</div>`}
+/* relance directe du même niveau, dans le même mode (3D ou 2D) */
+function replayFight(){const si=B&&B.si;if(!si)return;const d3=!!B.is3d;closeM();quitBattle();window._si=si.tower?towerInfo(si.tower):stageInfo(si.p);if(d3)start3D();else startBattle()}
 function rpgModal(html){modal(html,'center');const sh=document.querySelector('#modal .sheet');if(sh)sh.classList.add('rpg');try{SFX.success()}catch(e){}}
 function endBattle(win){
  if(B.mode)return modeEnd(win);
@@ -2440,9 +2464,9 @@ function endBattle(win){
   html=rpgResult({title:'Victoire',sub:`${si.r.n} — ${si.boss?'Boss vaincu':'Étape '+(si.j+1)}${first?' · première victoire':''}${rw.stars?' · '+'★'.repeat(rw.stars)+'☆'.repeat(3-rw.stars):''}`,xp:rw.xp,ups,
    loot:[['🪙','Or','+'+fmt(rw.gold)],['✨','XP / héros','+'+fmt(rw.xp)],['💎','Cristaux',rw.cr?'+'+rw.cr:''],['🧪','Élixirs',rw.pot?'+'+rw.pot:''],['📜','Parchemins',rw.scroll?'+'+rw.scroll:''],['🎟️','Ticket de roue',rw.tick?'+1':''],...Object.entries(rw.ess||{}).filter(e=>e[1]).map(([k,v])=>['✴️','Essence '+RAR[k].n,'+'+v])],
    extra:rw.skin?`<div class="rpgx">👗 Nouvelle tenue : <b>${rw.skin.n}</b> (garde-robe de tous tes héros)</div>`:'',items:rw.items.map(it=>itemCard(it,{cls:'drop'})).join(''),
-   buttons:[{t:'Carte',on:'closeM();quitBattle()'},...(p+1<=S.cleared&&p+1<REGIONS.length*STAGES?[{t:'Étape suivante ▶',main:1,on:`closeM();quitBattle();prep(${p+1})`}]:[])]})}
+   buttons:[{t:'Carte',on:'closeM();quitBattle()'},{t:'🔄 Recommencer',on:'replayFight()'},...(p+1<=S.cleared&&p+1<REGIONS.length*STAGES?[{t:'Étape suivante ▶',main:1,on:`closeM();quitBattle();prep(${p+1})`}]:[])]})}
  else html=rpgResult({title:'Défaite',lose:1,sub:`${si.r.n} — ${si.boss?'Boss':'Étape '+(si.j+1)}`,extra:`<div style="font-weight:800;font-size:13px;line-height:1.65;color:#f3e2b5">🧪 Utilise des élixirs pour monter de niveau<br>⚔️ Équipe les objets récupérés sur les monstres<br>🌟 Éveille tes héros au palier suivant<br>🔮 Invoque de nouveaux héros<br>🔥 Joue l'avantage élémentaire : 🔥 &gt; 🌿 &gt; 💧 &gt; 🔥, ☀️ ⇄ 🌙<br>🧭 Place tes héros fragiles en arrière dans la formation</div>`,
-  buttons:[{t:'Carte',on:'closeM();quitBattle()'},{t:'Mes héros',main:1,on:"closeM();quitBattle();go('her')"}]});
+  buttons:[{t:'Carte',on:'closeM();quitBattle()'},{t:'Mes héros',on:"closeM();quitBattle();go('her')"},{t:'🔄 Recommencer',main:1,on:'replayFight()'}]});
 
  if(win){rpgModal(html)}else{modal(html,'center');const sh=document.querySelector('#modal .sheet');if(sh)sh.classList.add('rpg')}$('#modal').onclick=null}
 
@@ -2635,7 +2659,7 @@ function towerEnd(win){
    extra:sk?`<div class="rpgx">👗 Nouvelle tenue : <b>${sk.n}</b></div>`:'',items:it?itemCard(it,{cls:'drop'}):'',
    buttons:[{t:'Carte',on:'closeM();quitBattle()'},...(f<100?[{t:'Étage '+(f+1)+' ▶',main:1,on:`closeM();quitBattle();towerPrep(${f+1})`}]:[])]})}
  else html=rpgResult({title:'La Tour résiste',lose:1,sub:B.towerRest||'',extra:`<div style="font-weight:800;font-size:13px;line-height:1.6;color:#f3e2b5">L'étage ${f} t'attend. Change d'équipe selon la règle de l'étage, place tes héros fragiles en arrière, éveille tes héros ou améliore leur équipement.</div>`,
-  buttons:[{t:'Carte',on:'closeM();quitBattle()'},{t:'Réessayer',main:1,on:`closeM();quitBattle();towerPrep(${f})`}]});
+  buttons:[{t:'Carte',on:'closeM();quitBattle()'},{t:'Changer l\'équipe',on:`closeM();quitBattle();towerPrep(${f})`},{t:'🔄 Recommencer',main:1,on:'replayFight()'}]});
  if(win)rpgModal(html);else{modal(html,'center');const sh=document.querySelector('#modal .sheet');if(sh)sh.classList.add('rpg')}$('#modal').onclick=null}
 
 /* ---- Taverne : connexion et quêtes du jour ---- */
