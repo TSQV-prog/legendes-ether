@@ -1631,14 +1631,19 @@ const HAVRE=[
  {k:'carte',n:'Carte du monde',ic:'🗺️',x:60,y:73.5,c:'#6fd0ff',s:56,go:()=>go('map'),b:()=>''}
 ];
 function soonModal(ic,t,d){modal(`<div style="text-align:center"><div style="font-size:56px">${ic}</div><h2 style="font-size:26px;margin:4px 0 8px">${t}</h2><p style="color:var(--mut);font-weight:700;font-size:14px;line-height:1.45">${d}</p><div class="tag" style="display:inline-block;background:#7a3dff;margin:6px 0 14px">Bientôt</div><br><button class="btn" onclick="closeM()">D'accord</button></div>`)}
+/* taille à l'accueil : calée sur le corps (visage → pieds), pas sur l'image entière (ailes, bâton, halo) ; la carrure suit la race */
+const HOMESZ={nain:.8,halfelin:.74,taurin:1.1};
+function homeH(h,m,base){const body=(m[1]-m[3])/m[1];return base*.86/body*(HOMESZ[HRACE[h.id]]||1)}
 function vHavre(){
  // accueil : terrasse céleste, l'équipe sur l'estrade, ressources en haut, menus en bas
  const all=S.team.map(u=>H(u)).filter(Boolean);
  let tm=all.slice();const N=window.HOMEN||(tm.length>=3?tm.length:2);
  if(N<=2)tm=all.slice().sort((a,b)=>power(b)-power(a)).slice(0,2);else tm=tm.slice(0,4);
  const POS={1:[[50,20,52,4]],2:[[36,20,52,4],[64,20,52,4]],3:[[25,20,47,4],[50,21.5,45,4],[75,20,47,4]],4:[[19,19.5,46,4],[37.5,21,45,4],[62.5,21,45,4],[81,19.5,46,4]]}[tm.length]||[];
+ // écrans moins larges que le décor (iPad) : l'équipe est répartie sur la partie visible, personne n'est coupé
+ {const W=innerWidth,Hh=innerHeight,vf=W/(1.75*Hh);if(W>Hh&&vf<.95){const l0=.62*(1-vf),SP={1:[.5],2:[.33,.67],3:[.18,.5,.82],4:[.135,.385,.625,.865]}[tm.length]||[];POS.forEach((q,i)=>{if(SP[i]!=null)q[0]=+((l0+vf*SP[i])*100).toFixed(1)})}}
  const heroes=tm.map((h,i)=>{const key=h.id+'_'+h.tier,m=ARTM[key];const p=POS[i];if(!m||!p)return '';
-  return `<div class="hhero2" style="left:${p[0]}%;bottom:${p[1]}%;height:${p[2]}%;z-index:${p[3]};aspect-ratio:${m[0]}/${m[1]}${p[3]<4?';filter:brightness(.9) drop-shadow(0 6px 10px #0006)':''}" onclick="openHero('${h.u}')"><i class="hsh"></i><img src="art/${key}_c.webp" alt=""></div>`}).join('');
+  return `<div class="hhero2" style="left:${p[0]}%;bottom:${p[1]}%;height:${homeH(h,m,p[2]).toFixed(1)}%;z-index:${p[3]};aspect-ratio:${m[0]}/${m[1]}${p[3]<4?';filter:brightness(.9) drop-shadow(0 6px 10px #0006)':''}" onclick="openHero('${h.u}')"><i class="hsh"></i><img src="art/${key}_c.webp" alt=""></div>`}).join('');
  const lead=all[0],ld=lead&&HD[lead.id];
  const pw=fmt(all.reduce((a,h)=>a+power(h),0));
  const res=[['🪙',fmtA(S.gold),"go('bz')"],['💎',fmt(S.cr),"go('sum')"],['📜',fmt(S.scroll),"go('sum')"],['🧪',fmt(S.pot),"go('her')"]].map(([i,v,f])=>`<div class="hres"><i>${i}</i><b>${v}</b><button onclick="${f}" aria-label="Obtenir">+</button></div>`).join('');
