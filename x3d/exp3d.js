@@ -50,7 +50,7 @@ const HERO3D={
  brunhild:{glb:'hero/brunhild.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Right_Hand_Sword_Slash','combo':'Weapon_Combo','ult':'Sword_Judgment','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'sword',hand:'Right',scale:.95,inHandAlways:true},
  cael:{glb:'hero/cael.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Right_Hand_Sword_Slash','combo':'Weapon_Combo','ult':'Sword_Judgment','dodge':'Stand_Dodge','pick':'Male_Bend_Over_Pick_Up','die':'dying_backwards','win':'Victory_Fist_Pump'},weapon:'sword',hand:'Right',scale:1,inHandAlways:true},
  seraphine:{glb:'hero/seraphine.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'staff',hand:'Right',scale:.95,inHandAlways:true},
- ophaniel:{glb:'hero/ophaniel.json?v=2',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'staff',hand:'Right',scale:.95,inHandAlways:true,backTint:[.62,.64,.68]},
+ ophaniel:{glb:'hero/ophaniel.json?v=3',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'staff',hand:'Right',scale:.95,inHandAlways:true,wings:.78,wingZ:.2,wingCol:[0xffffff,0xa39a88],wingTex:'wing_ophaniel.webp',sun:true,lift:.08},
  kharuun:{glb:'hero/kharuun.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Victory_Cheer','dodge':'Stand_Dodge','pick':'Male_Bend_Over_Pick_Up','die':'dying_backwards','win':'Victory_Fist_Pump'},weapon:'staff',hand:'Right',scale:1.08,inHandAlways:true},
  aria:{glb:'hero/aria.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'mage_soell_cast','combo':'mage_soell_cast_2','ult':'Charged_Spell_Cast','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'harp',wings:.72,lift:.13,hand:'Left',scale:.95,inHandAlways:true},
  dara:{glb:'hero/dara.json',clipMap:{'idle':'Combat_Stance','walk':'Walking','run':'Running','atk':'Right_Hand_Sword_Slash','combo':'Weapon_Combo','ult':'Sword_Judgment','dodge':'Stand_Dodge','pick':'Female_Bend_Over_Pick_Up_Inspect','die':'dying_backwards','win':'victory'},weapon:'sword',shield:.86,lift:.13,hand:'Right',scale:.95,inHandAlways:true},
@@ -93,9 +93,9 @@ function mkShield(h=.86){const g=new THREE.Group(),n=SHIELD_P.length/2,R=[0,.16,
 let SHIELD_URL='x3d/tex/shield_dara.jpg';
 /* ailes d'ange : découpe peinte, bombée, à deux couches ; battement piloté par wingTick */
 const _tx={};const cutTex=n=>{if(!_tx[n]){const t=_tx[n]=new THREE.TextureLoader().load('x3d/tex/'+n);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4}return _tx[n]};
-function mkWing(w=.8){const h=w*1118/768,out=new THREE.Group(),piv=new THREE.Group(),U={uB:{value:.2}};out.add(piv);
+function mkWing(w=.8,col=[0xffffff,0x8a93a0],tx='wing_aria.webp'){const h=w*1118/768,out=new THREE.Group(),piv=new THREE.Group(),U={uB:{value:.2}};out.add(piv);
  for(const [k,dz] of [[1,0],[.94,-.022]]){const g=new THREE.PlaneGeometry(w*k,h*k,10,14);g.translate((.5-.03)*w*k,(.5-.18)*h*k,dz);
-  const m=new THREE.MeshStandardMaterial({map:cutTex('wing_aria.webp'),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,color:0xffffff,emissiveMap:cutTex('wing_aria.webp'),emissive:0x8a93a0,emissiveIntensity:.42});
+  const m=new THREE.MeshStandardMaterial({map:cutTex(tx),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,color:col[0],emissiveMap:cutTex(tx),emissive:col[1],emissiveIntensity:.42});
   m.onBeforeCompile=q=>{q.uniforms.uB=U.uB;q.vertexShader='uniform float uB;\n'+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);{float d=dot(position.xy,position.xy)/1.3;transformed.z-=uB*d+.05*sin(position.y*5.);}')};m.customProgramCacheKey=()=>'aile';
   piv.add(new THREE.Mesh(g,m))}
  out.userData={piv,U};return out}
@@ -127,6 +127,12 @@ function mkStaff(){const g=new THREE.Group();
  for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.TorusGeometry(.06,.008,6,16,Math.PI*.9),MAT.gold);p.position.y=.74;p.rotation.set(0,i*Math.PI*2/3,Math.PI/2);g.add(p)}
  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.05),new THREE.MeshStandardMaterial({color:0x6fe8ff,emissive:0x2aa8d8,emissiveIntensity:1.4,roughness:.1}));cr.scale.y=1.8;cr.position.y=.8;g.add(cr);
  const gl=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),glowMat(0x7ff0ff));gl.position.y=.8;g.add(gl);g.userData={glow:gl,seg:[-.72,.88],crystal:cr};return g}
+/* bâton-soleil : hampe dorée, étoile à 8 rayons et cœur lumineux */
+function mkSunStaff(){const g=new THREE.Group(),G=new THREE.MeshStandardMaterial({color:0xe0a83c,metalness:.75,roughness:.3,emissive:0x5a3606,emissiveIntensity:.7}),W=new THREE.MeshStandardMaterial({color:0x6a4320,roughness:.6}),A=(geo,m,y=0)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;g.add(o);return o};
+ A(new THREE.CylinderGeometry(.015,.018,1.42,10),W,-.06);for(const y of [-.76,-.3,.08,.5])A(new THREE.CylinderGeometry(.023,.023,.035,10),G,y);A(new THREE.ConeGeometry(.02,.1,8),G,-.83).rotation.x=Math.PI;A(new THREE.CylinderGeometry(.034,.017,.12,10),G,.6);
+ const s=new THREE.Group();s.position.y=.8;g.add(s);const P=(geo,m)=>{const o=new THREE.Mesh(geo,m);s.add(o);return o};P(new THREE.TorusGeometry(.085,.014,8,28),G);P(new THREE.TorusGeometry(.055,.007,6,24),G);
+ for(let i=0;i<8;i++){const L=i%2?.085:.15,c=P(new THREE.ConeGeometry(i%2?.018:.025,L,4),G),a=i*Math.PI/4;c.scale.z=.5;c.position.set(Math.sin(a)*(.09+L/2),Math.cos(a)*(.09+L/2),0);c.rotation.z=-a}
+ const cr=A(new THREE.OctahedronGeometry(.042),new THREE.MeshStandardMaterial({color:0xfff0b0,emissive:0xffb52e,emissiveIntensity:1.6,roughness:.1}),.8);const gl=A(new THREE.SphereGeometry(.15,16,12),glowMat(0xffd98a),.8);g.userData={glow:gl,seg:[-.76,.98],crystal:cr};return g}
 function mkBow(){const g=new THREE.Group();const R0=.5,a=1.0;
  const arc=new THREE.Mesh(new THREE.TorusGeometry(R0,.014,8,40,a*2),MAT.wood);arc.rotation.z=Math.PI-a;arc.position.x=R0-.06;g.add(arc);
  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.11,8),MAT.leather));
@@ -584,7 +590,7 @@ export async function startExpedition3D(cfg){
   const S=d.hand,sg=S==='Right'?1:-1;u.fistQ={};
   const curl=(n,ax,a)=>{const b=B(n);if(!b)return;const Pq=new THREE.Quaternion();b.parent.getWorldQuaternion(Pq);const Qw=new THREE.Quaternion().setFromAxisAngle(ax,a);b.quaternion.copy(Pq.clone().invert().multiply(Qw).multiply(Pq).multiply(b.quaternion));b.updateMatrixWorld(true);u.fistQ[b.name]=b.quaternion.clone()};
   curl(S+'HandMiddle1',V(0,0,1),1.35*sg);curl(S+'HandMiddle2',V(0,0,1),1.3*sg);curl(S+'HandMiddle3',V(0,0,1),1.0*sg);curl(S+'HandThumb1',V(1,0,0),.35);curl(S+'HandThumb2',V(0,0,1),.55*sg);curl(S+'HandThumb3',V(0,0,1),.35*sg);
-  const w=d.weapon==='sword'?mkSword():d.weapon==='dagger'?mkDagger():d.weapon==='harp'?mkHarp():d.weapon==='staff'?mkStaff():mkBow();w.traverse(o=>o.castShadow=true);u.w=w;
+  const w=d.weapon==='sword'?mkSword():d.weapon==='dagger'?mkDagger():d.weapon==='harp'?mkHarp():d.weapon==='staff'?(d.sun?mkSunStaff():mkStaff()):mkBow();w.traverse(o=>o.castShadow=true);u.w=w;
   const h=B(S+'Hand'),m1=B(S+'HandMiddle1'),t1=B(S+'HandThumb1');
   const hp=V().setFromMatrixPosition(h.matrixWorld),mp=V().setFromMatrixPosition(m1.matrixWorld),tp=V().setFromMatrixPosition(t1.matrixWorld);
   const fing=mp.clone().sub(hp).normalize(),palmN=V(0,-1,0);const thumbSide=V().crossVectors(fing,palmN).normalize();if(thumbSide.dot(tp.clone().sub(hp))<0)thumbSide.negate();
@@ -600,7 +606,7 @@ export async function startExpedition3D(cfg){
     const want2=f2.clone().sub(ax2.clone().multiplyScalar(f2.dot(ax2))).normalize();const xn2=V(1,0,0).applyQuaternion(D2);D2.premultiply(new THREE.Quaternion().setFromAxisAngle(ax2,Math.atan2(V().crossVectors(xn2,want2).dot(ax2),xn2.dot(want2))));
     h2.add(w2);w2.position.copy(h2.worldToLocal(g2.clone()));w2.quaternion.copy(Hq2.clone().invert().multiply(D2));u.w2=w2}}
   if(d.wings){const s2=B('Spine2'),p=V().setFromMatrixPosition(s2.matrixWorld),Q=new THREE.Quaternion();s2.getWorldQuaternion(Q);Q.invert();u.wings={l:[],y:.6,r:-.38,a:.07,p:Math.random()*6};
-   for(const sd of [1,-1]){const w=mkWing(d.wings);w.traverse(o=>o.castShadow=true);s2.add(w);w.position.copy(s2.worldToLocal(V(p.x+sd*.045*d.scale,p.y+.1*d.scale,p.z-(d.wingZ||.13)*d.scale)));w.quaternion.copy(Q);w.scale.x=sd;u.wings.l.push(w)}}
+   for(const sd of [1,-1]){const w=mkWing(d.wings,d.wingCol,d.wingTex);w.traverse(o=>o.castShadow=true);s2.add(w);w.position.copy(s2.worldToLocal(V(p.x+sd*.045*d.scale,p.y+.1*d.scale,p.z-(d.wingZ||.13)*d.scale)));w.quaternion.copy(Q);w.scale.x=sd;u.wings.l.push(w)}}
   if(d.shield){/* sanglé à l'avant-bras gauche : face vers le dos de la main, pointe vers le bas une fois le coude plié */
    curl('LeftHandMiddle1',V(0,0,1),-1.2);curl('LeftHandMiddle2',V(0,0,1),-1.1);const sh=mkShield(d.shield);sh.traverse(o=>o.castShadow=true);const fa=B('LeftForeArm'),lh=B('LeftHand'),fp=V().setFromMatrixPosition(fa.matrixWorld),hp3=V().setFromMatrixPosition(lh.matrixWorld);
    const fd=hp3.clone().sub(fp).normalize(),nn=V(0,1,0).addScaledVector(fd,-fd.y).normalize(),upv=V().crossVectors(fd,nn).normalize();
